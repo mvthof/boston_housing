@@ -61,7 +61,7 @@ if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
 
 if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
-    st.session_state.display_delete_success_message = False
+    st.session_state.display_delete_success_message = None
 
 @st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
 def confirmation_dialog(message):
@@ -88,8 +88,11 @@ if st.button("Delete Models", width="content"):
 
 if st.session_state.display_delete_success_message:
     st.success(f"Deleted all trained Models successfully!", width=FIELD_WIDTH)
+    
     st.session_state.display_delete_success_message = False
+    
     time.sleep(1.75)
+    
     st.rerun()
 
 if st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH):

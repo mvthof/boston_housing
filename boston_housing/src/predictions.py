@@ -2,6 +2,7 @@
 import streamlit as st
 import numpy as np
 import pandas as pd
+import time
 import joblib
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
@@ -45,6 +46,7 @@ high_price_range_minus = HIGH_PRICE_RANGE - 0.01
 FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
+DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
@@ -92,6 +94,9 @@ if PREDICTION_PRICE_ROUNDED not in st.session_state:
 if MACHINE_LEARNING_MODEL not in st.session_state:
     st.session_state.machine_learning_model = None
 
+if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
+    st.session_state.display_prediction_info_message = None
+
 if st.button("Predict", width="content"):
     form_input_data = np.array([[first_column_input,
                         second_column_input,
@@ -127,6 +132,8 @@ if st.button("Predict", width="content"):
             if prediction_price_rounded == 0.0:
                 prediction_price_rounded = DEFAULT_HOUSE_PRICE
 
+                st.session_state.display_prediction_info_message = True
+
             # Set prediction price rounded to string with default $
             st.session_state.prediction_price_rounded = str(prediction_price_rounded) + "$"
 
@@ -144,6 +151,15 @@ if st.button("Predict", width="content"):
                 price_range_text = "High"
 
             st.success(f"Estimated House Price Range: {price_range_text}", width=FIELD_WIDTH)
+
+if st.session_state.display_prediction_info_message:
+    st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
+
+    st.session_state.display_prediction_info_message = False
+
+    time.sleep(1.75)
+    
+    st.rerun()
 
 st.space("xxsmall")
 
