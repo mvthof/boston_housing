@@ -15,19 +15,29 @@ wheels/
 *.egg-info/
 *.egg
 
-venv/
-.venv/
-env/
-ENV/
-
 .ipynb_checkpoints/
 
 .streamlit/secrets.toml
 .streamlit/credentials.toml
 
+venv/
+.venv/
+env/
+ENV/
+
 .env
 .env.*
 !.env.example
+env3.10/
+.env3.10
+.env3.10.*
+.env3.10/Scripts
+.env3.10/share
+env3.11/
+.env3.11
+.env3.11.*
+.env3.11/Scripts
+.env3.11/share
 
 logs/
 *.log

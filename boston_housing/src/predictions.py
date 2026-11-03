@@ -45,6 +45,7 @@ high_price_range_minus = HIGH_PRICE_RANGE - 0.01
 FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
+DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
@@ -54,7 +55,10 @@ if linear_model is None and relu_model is None:
 
 st.subheader("Description")
 
-st.write("This app predicts house prices based on features of a house using a (non-)linear regression model.")
+st.write("""
+This app predicts house prices based on features of a house using a (non-)linear regression model.\n
+Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
+""")
 
 st.subheader("Boston House Price Ranges")
 
@@ -63,22 +67,6 @@ st.write(f"Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}
 st.write(f"High Price Range: {HIGH_PRICE_RANGE}$+")
 
 st.subheader("Input Features")
-
-first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-fourth_column_input = st.number_input(label="CHAS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-fifth_column_input = st.number_input(label="NOX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-sixth_column_input = st.number_input(label="RM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-seventh_column_input = st.number_input(label="AGE", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-eighth_column_input = st.number_input(label="DIS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-ninth_column_input = st.number_input(label="RAD", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-tenth_column_input = st.number_input(label="TAX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-eleventh_column_input = st.number_input(label="PTRATIO", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-
-selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
 
 if FORM_INPUT_DATA not in st.session_state:
     st.session_state.form_input_data = None
@@ -89,7 +77,29 @@ if PREDICTION_PRICE_ROUNDED not in st.session_state:
 if MACHINE_LEARNING_MODEL not in st.session_state:
     st.session_state.machine_learning_model = None
 
-if st.button("Predict", width="content"):
+if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
+    st.session_state.display_prediction_info_message = None
+
+with st.form(key="input_data_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+    first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    fourth_column_input = st.number_input(label="CHAS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    fifth_column_input = st.number_input(label="NOX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    sixth_column_input = st.number_input(label="RM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    seventh_column_input = st.number_input(label="AGE", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    eighth_column_input = st.number_input(label="DIS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    ninth_column_input = st.number_input(label="RAD", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    tenth_column_input = st.number_input(label="TAX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    eleventh_column_input = st.number_input(label="PTRATIO", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    
+    selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
+
+    predict_button = st.form_submit_button("Predict", width="content")
+
+if predict_button:
     form_input_data = np.array([[first_column_input,
                         second_column_input,
                         third_column_input,
@@ -109,7 +119,7 @@ if st.button("Predict", width="content"):
     if np.all(form_input_data == DEFAULT_FORM_VALUE):
         st.error("Form input fields can't all be equal to 0.0", width=FIELD_WIDTH)
     else:        
-        if linear_model is not None and standard_scaler is not None:
+        if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
             
             prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == linear_model_placeholder else relu_model.predict(input_scaled)[0][0] * 1000
@@ -123,6 +133,8 @@ if st.button("Predict", width="content"):
             # Set house price to default house price since house price can never be 0.0$
             if prediction_price_rounded == 0.0:
                 prediction_price_rounded = DEFAULT_HOUSE_PRICE
+
+                st.session_state.display_prediction_info_message = True
 
             # Set prediction price rounded to string with default $
             st.session_state.prediction_price_rounded = str(prediction_price_rounded) + "$"
@@ -141,6 +153,11 @@ if st.button("Predict", width="content"):
                 price_range_text = "High"
 
             st.success(f"Estimated House Price Range: {price_range_text}", width=FIELD_WIDTH)
+
+if st.session_state.display_prediction_info_message:
+    st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
+
+    st.session_state.display_prediction_info_message = False
 
 st.space("xxsmall")
 
