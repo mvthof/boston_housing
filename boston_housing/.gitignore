@@ -86,3 +86,8 @@ nosetests.xml
 tmp/
 temp/
 *.tmp
+
+.vs/
+TestResults/
+bin/
+obj/
