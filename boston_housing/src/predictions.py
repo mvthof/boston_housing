@@ -55,7 +55,7 @@ if linear_model is None and relu_model is None:
 st.subheader("Description")
 
 st.write("""
-This app predicts house prices based on features of a house using a (non-)linear regression model. 
+This app predicts house prices based on features of a house using a (non-)linear regression model.\n
 Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
 """)
 
@@ -112,7 +112,7 @@ if st.button("Predict", width="content"):
     if np.all(form_input_data == DEFAULT_FORM_VALUE):
         st.error("Form input fields can't all be equal to 0.0", width=FIELD_WIDTH)
     else:        
-        if linear_model is not None and standard_scaler is not None:
+        if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
             
             prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == linear_model_placeholder else relu_model.predict(input_scaled)[0][0] * 1000
