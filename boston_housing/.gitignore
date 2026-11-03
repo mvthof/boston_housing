@@ -28,6 +28,10 @@ ENV/
 .env
 .env.*
 !.env.example
+.env3.10
+.env3.10.*
+.env3.11
+.env3.11.*
 
 logs/
 *.log
