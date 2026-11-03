@@ -69,22 +69,6 @@ st.write(f"High Price Range: {HIGH_PRICE_RANGE}$+")
 
 st.subheader("Input Features")
 
-first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-fourth_column_input = st.number_input(label="CHAS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-fifth_column_input = st.number_input(label="NOX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-sixth_column_input = st.number_input(label="RM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-seventh_column_input = st.number_input(label="AGE", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-eighth_column_input = st.number_input(label="DIS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-ninth_column_input = st.number_input(label="RAD", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-tenth_column_input = st.number_input(label="TAX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-eleventh_column_input = st.number_input(label="PTRATIO", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-
-selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
-
 if FORM_INPUT_DATA not in st.session_state:
     st.session_state.form_input_data = None
 
@@ -97,7 +81,26 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
 
-if st.button("Predict", width="content"):
+with st.form(key="input_data_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+    first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    fourth_column_input = st.number_input(label="CHAS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    fifth_column_input = st.number_input(label="NOX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    sixth_column_input = st.number_input(label="RM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    seventh_column_input = st.number_input(label="AGE", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    eighth_column_input = st.number_input(label="DIS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    ninth_column_input = st.number_input(label="RAD", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    tenth_column_input = st.number_input(label="TAX", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    eleventh_column_input = st.number_input(label="PTRATIO", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+    
+    selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
+
+    predict_button = st.form_submit_button("Predict", width="content")
+
+if predict_button:
     form_input_data = np.array([[first_column_input,
                         second_column_input,
                         third_column_input,
@@ -156,10 +159,6 @@ if st.session_state.display_prediction_info_message:
     st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
 
     st.session_state.display_prediction_info_message = False
-
-    time.sleep(1.75)
-    
-    st.rerun()
 
 st.space("xxsmall")
 
