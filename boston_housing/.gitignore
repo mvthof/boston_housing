@@ -30,6 +30,8 @@ ENV/
 !.env.example
 .env3.10
 .env3.10.*
+.env3.10/Scripts
+.env3.10/share
 .env3.11
 .env3.11.*
 .env3.11/Scripts
