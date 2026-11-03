@@ -15,15 +15,15 @@ wheels/
 *.egg-info/
 *.egg
 
-venv/
-.venv/
-env/
-ENV/
-
 .ipynb_checkpoints/
 
 .streamlit/secrets.toml
 .streamlit/credentials.toml
+
+venv/
+.venv/
+env/
+ENV/
 
 .env
 .env.*
