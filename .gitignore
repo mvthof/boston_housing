@@ -1,4 +1,9 @@
 .vs/
 TestResults/
+env3.10/
+venv/
+.venv/
+__pycache__/
+*.pyc
 bin/
 obj/
