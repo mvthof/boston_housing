@@ -11,7 +11,7 @@
     <OutputPath>.</OutputPath>
     <Name>boston_housing</Name>
     <RootNamespace>boston_housing</RootNamespace>
-    <InterpreterId>MSBuild|env3.11|$(MSBuildProjectFullPath)</InterpreterId>
+    <InterpreterId>MSBuild|env3.10|$(MSBuildProjectFullPath)</InterpreterId>
     <TestFramework>Pytest</TestFramework>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
