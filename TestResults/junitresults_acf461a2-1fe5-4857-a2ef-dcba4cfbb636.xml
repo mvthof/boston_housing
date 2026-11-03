@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="2" time="7.312" timestamp="2026-10-15T13:19:07.514017+02:00" hostname="Brasbits_Max"><testcase classname="tests.test_model" name="test_linear_model_loads" file="tests\test_model.py" line="6" time="0.351"><system-out>--------------------------------- Captured Log ---------------------------------
+WARNING  tensorflow:config.py:464 TensorFlow GPU support is not available on native Windows for TensorFlow &gt;= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+I0000 00:00:1792063154.440358    4940 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+
+</system-err></testcase><testcase classname="tests.test_model" name="test_relu_model_loads" file="tests\test_model.py" line="12" time="0.078"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

@@ -1,0 +1,41 @@
+﻿import os
+import streamlit as st
+import datetime
+
+from constants import SRC_FOLDER_NAME
+
+
+STREAMLIT_PAGE_TITLE = "Machine Learning Application"
+
+st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sidebar_state="expanded")
+
+STREAMLIT_STYLE_CSS_FILE_NAME = "streamlit_style.css"
+
+SRC_FOLDER_STYLE_CSS_FILE_PATH = os.path.join(SRC_FOLDER_NAME, STREAMLIT_STYLE_CSS_FILE_NAME)
+
+if os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
+    with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
+        st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
+
+if os.path.isfile(path=SRC_FOLDER_STYLE_CSS_FILE_PATH):
+    with open(SRC_FOLDER_STYLE_CSS_FILE_PATH) as file:
+        st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
+
+train_models_page = st.Page(page="train_models.py", title="Train Models", url_path=None)
+predictions_page = st.Page(page="predictions.py", title="Predictions", url_path="predictions")
+data_frame_page = st.Page(page="data_frame.py", title="Data Frame", url_path="data-frame")
+visualization_page = st.Page(page="visualizations.py", title="Visualizations", url_path="visualizations")
+administrator_panel_page = st.Page(page="administrator_panel.py", title="Administrator Panel", url_path="administrator-panel")
+settings_page = st.Page(page="settings.py", title="Settings", url_path="settings")
+
+current_year = datetime.datetime.now().year
+
+with st.sidebar:
+    st.logo(image="https://streamlit.io/images/brand/streamlit-mark-color.png", size="large")
+    st.write(f"© {current_year} Machine Learning Application")
+
+page = st.navigation(
+    pages=[train_models_page, predictions_page, data_frame_page, visualization_page, administrator_panel_page, settings_page], 
+    position="sidebar")
+
+page.run()

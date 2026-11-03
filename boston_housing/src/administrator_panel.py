@@ -1,0 +1,76 @@
+﻿import streamlit as st
+import pandas as pd
+import os
+import time
+
+from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
+
+
+LOGOUT_BUTTON_WIDTH = 94
+
+ADMINISTRATOR_PANEL_PASSWORD = "administrator_panel_password"
+
+AUTHENTICATED = "authenticated"
+
+st.title("🛠 Administrator Panel")
+
+if AUTHENTICATED not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    st.subheader("Login Form")
+
+    with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
+        password = st.text_input(
+            label="Enter your password", 
+            type="password", 
+            width=FIELD_WIDTH)
+        
+        login_form_submit_button = st.form_submit_button("Submit Password")
+
+        if login_form_submit_button:
+            if password != st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
+                st.error("Incorrect password. Please try again.")
+
+            if password == st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
+                st.session_state.authenticated = True
+                st.success("Login successfull!")
+                time.sleep(0.75)
+                st.rerun()
+
+def remove_last_character(series: pd.Series):
+    return series.apply(
+        lambda value: value[:-1] if isinstance(value, str) and len(value) > 0 else value
+    )
+
+if st.session_state.authenticated:    
+    feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
+
+    feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+
+    if os.path.isfile(path=feedback_file_full_path):
+        feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+
+        if feedback_data_frame.empty:
+            st.warning("Feedback Data Frame is empty.", width=FIELD_WIDTH)
+            
+            st.space("xxsmall")
+
+        if not feedback_data_frame.empty:
+            st.subheader("Feedback Data Frame")
+
+            st.dataframe(data=feedback_data_frame)
+
+            st.subheader("Feedback Data Frame Summary And Statistics")
+
+            feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
+            
+            feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
+
+            feedback_data_frame_summary = feedback_data_frame.describe().T
+
+            st.table(data=feedback_data_frame_summary)
+
+    if st.button("Logout", width=LOGOUT_BUTTON_WIDTH):
+        st.session_state.authenticated = False
+        st.rerun()

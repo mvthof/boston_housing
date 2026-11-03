@@ -1,0 +1,96 @@
+﻿import os
+import streamlit as st
+import datetime
+import time
+import joblib
+from pathlib import Path
+
+from boston_housing import execute as train_models
+from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
+from constants import DATETIME_STRING_FORMAT, FIELD_WIDTH
+from framework_extensions import load_keras_model
+
+
+DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
+
+DELETE_MODELS_BUTTON_WIDTH = 108
+
+linear_model = None
+linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
+
+relu_model = None
+relu_model = load_keras_model(file_path=RELU_MODEL_FILE_NAME)
+
+linear_model_file = None
+relu_model_file = None
+
+standard_scaler = None
+
+if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
+    standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
+
+st.title("🖥️ Train Boston Housing Machine Learning Models")
+
+if linear_model is None and relu_model is None:
+    st.warning("No Models have been trained yet! Train the Models!", width=FIELD_WIDTH)
+
+if linear_model is not None and relu_model is not None:
+    st.info("Models already trained! No action needed.", width=FIELD_WIDTH)
+
+if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
+    linear_model_file = Path(LINEAR_MODEL_FILE_NAME)
+
+if os.path.isfile(path=RELU_MODEL_FILE_NAME):
+    relu_model_file = Path(RELU_MODEL_FILE_NAME)
+
+if linear_model_file is not None and relu_model_file is not None:
+    linear_model_file_last_edited_timestamp = linear_model_file.stat().st_mtime
+    relu_model_file_last_edited_timestamp = relu_model_file.stat().st_mtime
+
+    linear_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_model_file_last_edited_timestamp)
+    relu_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_model_file_last_edited_timestamp)
+
+    linear_model_file_last_edited_date = linear_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_model_file_last_edited_date = relu_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+
+    st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=FIELD_WIDTH)
+
+if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
+    with st.spinner("Training Models..."):
+        train_models()    
+        st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
+
+if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
+    st.session_state.display_delete_success_message = False
+
+@st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
+def confirmation_dialog(message):
+    st.write(message)
+    st.space("small")
+   
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button("Yes", width=DELETE_MODELS_BUTTON_WIDTH):
+            os.remove(path=LINEAR_MODEL_FILE_NAME)
+            os.remove(path=RELU_MODEL_FILE_NAME)
+            os.remove(path=STANDARD_SCALER_FILE_NAME)
+            st.session_state.display_delete_success_message = True
+            st.rerun()
+
+    with col2:
+        if st.button("No", width=DELETE_MODELS_BUTTON_WIDTH):
+            st.rerun()
+
+if st.button("Delete Models", width="content"):
+    if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
+        confirmation_dialog(message="Are you sure you want to delete all the trained Models?")
+
+if st.session_state.display_delete_success_message:
+    st.success(f"Deleted all trained Models successfully!", width=FIELD_WIDTH)
+    st.session_state.display_delete_success_message = False
+    time.sleep(1.75)
+    st.rerun()
+
+if st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH):
+    st.rerun()

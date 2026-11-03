@@ -1,0 +1,31 @@
+#MainMenu {
+    visibility: hidden;
+}
+
+.stAppDeployButton {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+[data-testid="stHeader"] img {
+    display: none !important;
+}
+
+[data-testid="stSidebar"] {
+    width: 330px !important;
+}
+
+[data-testid="stSidebar"] * {
+    font-size: 18px !important;
+}
+
+[data-testid="stSidebarNavSeparator"] {
+    display: none !important;
+}
+
+[data-testid="stStatusWidget"] {
+    display: none !important;
+}

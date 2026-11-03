@@ -1,0 +1,394 @@
+import numpy as np
+import pandas as pd
+import tensorflow as tf
+import seaborn as sns
+import keras
+import random
+import os
+import joblib
+
+from keras.layers import Input
+from keras.layers import Dense
+from matplotlib import pyplot as plt
+from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+os.environ["TF_DETERMINISTIC_OPS"] = "1"
+os.environ["PYTHONHASHSEED"] = "0"
+
+pd.set_option('display.max_columns', None)
+
+LINEAR_MODEL_FILE_NAME = "linear_model.keras"
+RELU_MODEL_FILE_NAME = "relu_model.keras"
+STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
+
+BOSTON_HOUSING_DATASET_NAME = "boston"
+BOSTON_HOUSING_DATASET_VERSION = 1
+
+
+def execute():    
+    print(f"Keras version: {keras.__version__}")
+    print(f"Tensorflow version: {tf.__version__}")
+    print()
+    
+    RANDOM_STATE = 0
+
+    random.seed(RANDOM_STATE)
+    np.random.seed(RANDOM_STATE)
+    tf.random.set_seed(RANDOM_STATE)
+
+    boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
+    
+    print()
+    print("Dataset shape: ", boston_housing.data.shape)
+
+    print()
+    print("Dataset feature names: ", boston_housing.feature_names)
+
+    print()
+    print("Dataset details: ", boston_housing.details)
+
+    boston_housing_data_frame = pd.DataFrame(boston_housing.data)
+    boston_housing_data_frame.columns = boston_housing.feature_names
+
+    # Transform 'category' column to 'float' column for boston_housing_data_frame
+    category_columns = boston_housing_data_frame.select_dtypes(include=['category']).columns
+    for category_column in category_columns:
+        boston_housing_data_frame[category_column] = boston_housing_data_frame[category_column].astype(float)
+
+    print()
+    print("Dataframe head: ")
+    print(boston_housing_data_frame.head())
+
+    print()
+    print("Dataframe tail: ")
+    print(boston_housing_data_frame.tail())
+
+    print()
+    print("Dataframe count: ")
+    print(boston_housing_data_frame.count())
+
+    print()
+    print("Target shape: ")
+    print(boston_housing.target.shape)
+
+    boston_housing_data_frame["PRICE"] = boston_housing.target
+
+    print()
+    print("Dataframe head: ")
+    print(boston_housing_data_frame.head())
+
+    print()
+    print("Dataframe descriptions: ")
+    print(boston_housing_data_frame.describe(include="all"))
+
+    print()
+    print("Dataframe info: ")
+    print(boston_housing_data_frame.info())
+
+    print()
+    print("Any duplicates: ", boston_housing_data_frame.duplicated().values.any().item())
+    print("Any NaN values: ", boston_housing_data_frame.isna().values.any().item())
+    print("Any Null values: ", boston_housing_data_frame.isnull().values.any().item())
+
+    mean_values = []
+    minimum_values = []
+    maximum_values = []
+
+    for data_frame_column in boston_housing_data_frame.columns:
+        mean_values.append(boston_housing_data_frame[data_frame_column].mean().item())
+        minimum_values.append(boston_housing_data_frame[data_frame_column].min().item())
+        maximum_values.append(boston_housing_data_frame[data_frame_column].max().item())
+
+    print()
+    print("Mean values: ", mean_values)
+    
+    print()
+    print("Minimum values: ", minimum_values)
+    
+    print()
+    print("Maximum values: ", maximum_values)
+
+    X = boston_housing_data_frame.drop(labels="PRICE", axis=1).values
+    y = boston_housing_data_frame["PRICE"].values
+
+    TEST_SIZE = 0.2
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE)
+
+    print()
+    print("X_train shape: ")
+    print(X_train.shape) 
+
+    print("X_test shape: ")
+    print(X_test.shape) 
+
+    print("y_train shape: ")
+    print(y_train.shape) 
+
+    print("y_test shape: ")
+    print(y_test.shape)
+
+    standard_scaler = StandardScaler()
+    
+    X_train_scaled = standard_scaler.fit_transform(X_train)
+    X_test_scaled = standard_scaler.transform(X_test)
+    
+    def get_linear_model():
+        model = keras.Sequential([
+            Input(shape=(X_train_scaled.shape[1],)),
+            Dense(units=64, activation=None),
+            Dense(units=1, activation="softplus")
+        ])
+
+        model.compile(
+            optimizer="adam",
+            loss="mse",
+            metrics=["mae"]
+        )
+
+        return model
+
+    def get_relu_model():
+        model = keras.Sequential([
+            Input(shape=(X_train_scaled.shape[1],)),
+            Dense(units=64, activation="relu"),
+            Dense(units=1, activation="softplus")
+        ])
+
+        model.compile(
+            optimizer="adam",
+            loss="mse",
+            metrics=["mae"]
+        )
+
+        return model
+
+    linear_model = get_linear_model()
+    linear_model.summary()
+
+    relu_model = get_relu_model()
+    relu_model.summary()
+
+    print()
+    print("Linear model name: ", linear_model.name)
+
+    print()
+    print("RELU model name: ", linear_model.name)
+
+    VALIDATIONS_SPLIT = 0.2
+    EPOCHS = 50
+
+    linear_model_history = linear_model.fit(
+        x=X_train_scaled,
+        y=y_train,
+        validation_split=VALIDATIONS_SPLIT,
+        epochs=EPOCHS,
+        verbose=1)
+
+    relu_model_history = relu_model.fit(
+        x=X_train_scaled,
+        y=y_train,
+        validation_split=VALIDATIONS_SPLIT,
+        epochs=EPOCHS,
+        verbose=1)
+
+    def plot_loss(history):
+        plt.figure(figsize=(20, 5))
+        plt.plot(history.history['loss'], 'g', label='Training Loss')
+        plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
+        plt.xlim([0, 50])
+        plt.ylim([0, 1000])
+        plt.xlabel('Epoch')
+        plt.ylabel('Loss')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+    plot_loss(history=linear_model_history)
+    plot_loss(history=relu_model_history)
+
+    linear_model_loss, linear_model_mean_absolute_error_variable = linear_model.evaluate(
+        x=X_test_scaled, 
+        y=y_test, 
+        verbose=1)
+
+    relu_model_loss, relu_model_mean_absolute_error_variable = relu_model.evaluate(
+        x=X_test_scaled, 
+        y=y_test, 
+        verbose=1)
+
+    print()
+    print("Linear Model Loss: ", linear_model_loss)
+    print("Linear Model MAE: ", linear_model_mean_absolute_error_variable)
+
+    print()
+    print("RELU Model Loss: ", relu_model_loss)
+    print("RELU Model MAE: ", relu_model_mean_absolute_error_variable)
+
+    linear_model_weights, linear_model_bias = linear_model.layers[0].get_weights()
+    relu_model_weights, relu_model_bias = relu_model.layers[0].get_weights()
+
+    print("Linear Model weights: ", linear_model_weights)
+    print("Linear Model bias:" , linear_model_bias)
+
+    print("RELU Model weights: ", relu_model_weights)
+    print("RELU Model bias:" , relu_model_bias)
+
+    linear_model.save(filepath=LINEAR_MODEL_FILE_NAME)
+    relu_model.save(filepath=RELU_MODEL_FILE_NAME)
+    joblib.dump(value=standard_scaler, filename=STANDARD_SCALER_FILE_NAME)
+
+    samples = [
+        np.array([[0.0504123, 0, 1.4, 0.0, 0.25, 3.555, 43.0, 1.90675, 1.0, 133.0, 12.0, 201.191, 4.61]]),
+        np.array([[-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]]),
+        np.array([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]),
+        np.array([[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]]),
+        np.array([mean_values[:-1]]),
+        np.array([minimum_values[:-1]]),
+        np.array([maximum_values[:-1]]),
+        np.array([list(random.uniform(minimum_values[number], maximum_values[number]) for number in range(X_train_scaled.shape[1]))]),
+    ]
+
+    # Linear Model predictions
+
+    for sample in samples:
+        sample_scaled = standard_scaler.transform(sample)
+    
+        prediction = linear_model.predict(sample_scaled)
+
+        prediction_price_rounded = round(prediction[0][0] * 1000, 2)
+
+        print("Sample: ")
+        print(sample)
+    
+        print("Sample scaled: ")
+        print(sample_scaled)
+    
+        print("Linear prediction (Price in Dollars): ")
+        print(f"${prediction_price_rounded}")
+
+        if prediction_price_rounded <= 0:
+            print("Prediction (Price in Dollars) is negative!")
+
+        print()
+
+    # RELU Model (Non-linear) predictions
+
+    for sample in samples:
+        sample_scaled = standard_scaler.transform(sample)
+    
+        prediction = relu_model.predict(sample_scaled)
+
+        prediction_price_rounded = round(prediction[0][0] * 1000, 2)
+
+        print("Sample: ")
+        print(sample)
+    
+        print("Sample scaled: ")
+        print(sample_scaled)
+    
+        print("RELU prediction (Price in Dollars): ")
+        print(f"${prediction_price_rounded}")
+
+        if prediction_price_rounded <= 0:
+            print("Prediction (Price in Dollars) is negative!")
+
+        print()
+
+
+    # Correlation matrix heatmap seaborn
+
+    plt.figure(figsize=(14, 10))
+
+    correlation_matrix = boston_housing_data_frame.corr(numeric_only=True)
+
+    sns.heatmap(
+        correlation_matrix,
+        annot=True,
+        fmt=".2f",
+        cmap="coolwarm",
+        linewidths=0.5,
+        square=True
+    )
+    
+    plt.title("Correlation Heatmap of Housing Dataset", fontsize=16)
+    plt.tight_layout()
+    plt.show()
+
+    # Feature vs Target Scatter plot with Regression Line
+
+    for feature in boston_housing_data_frame.columns[:-1]: # boston_housing_data_frame.columns = ['CRIM', 'ZN', 'INDUS', 'CHAS', 'NOX', 'RM', 'AGE', 'DIS', 'RAD', 'TAX', 'PTRATIO', 'B', 'LSTAT', 'PRICE']
+        target = boston_housing_data_frame.columns[-1] # PRICE
+
+        plt.figure(figsize=(10, 6))
+
+        sns.regplot(
+            x=boston_housing_data_frame[feature],
+            y=boston_housing_data_frame[target],
+            scatter_kws={"alpha": 0.4},
+            line_kws={"color": "red", "linewidth": 2}
+        )
+
+        plt.title(f"Feature: {feature} vs {target}", fontsize=16)
+        plt.xlabel(feature)
+        plt.ylabel(target)
+        plt.tight_layout()
+        plt.show()
+
+    # Residual plot
+    
+    y_pred = linear_model.predict(X_test_scaled)
+
+    residuals = y_test - y_pred.flatten()
+
+    plt.figure(figsize=(10, 6))
+
+    sns.scatterplot(
+        x=y_pred.flatten(),
+        y=residuals,
+        alpha=0.5
+    )
+
+    plt.axhline(0, color='red', linestyle='--', linewidth=2)
+
+    plt.xlabel("Predicted Price")
+    plt.ylabel("Residual (Actual - Predicted)")
+    plt.title("Residual Plot for Linear Regression")
+    plt.tight_layout()
+    plt.show()
+
+    # Residual Distribution (Histogram + KDE)
+
+    residuals = y_test - y_pred.flatten()
+
+    plt.figure(figsize=(10, 6))
+
+    sns.histplot(
+        residuals,
+        kde=True,
+        bins=40,
+        color="steelblue",
+        alpha=0.7
+    )
+
+    plt.axvline(0, color='red', linestyle='--', linewidth=2)
+
+    plt.title("Distribution of Residuals", fontsize=16)
+    plt.xlabel("Residual (Actual - Predicted)")
+    plt.ylabel("Frequency")
+    plt.tight_layout()
+    plt.show()
+
+    # Outlier detection plot
+
+    plt.figure(figsize=(16, 10))
+    sns.boxplot(data=boston_housing_data_frame, orient="h", palette="viridis")
+    plt.title("Outlier Detection Across Housing Dataset Features")
+    plt.xlabel("Value Range")
+    plt.ylabel("Features")
+    plt.tight_layout()
+    plt.show()
