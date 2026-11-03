@@ -24,6 +24,8 @@ def get_data_frame():
 
 st.title("📈 Boston Housing Dataset Visualizations")
 
+st.space("xxsmall")
+
 tab_one, tab_two = st.tabs(tabs=["Correlation Heatmap", "Boston Map"], width=FIELD_WIDTH)
 
 with tab_one:
@@ -46,19 +48,13 @@ with tab_two:
     view_state = pdk.ViewState(
         latitude=BOSTON_LATITUDE,
         longitude=BOSTON_LONGITUDE,
-        zoom=11,
-        pitch=0)
+        zoom=12,
+        pitch=0
+        )
 
     st.pydeck_chart(
         pdk.Deck(
             initial_view_state=view_state,
-            layers=[
-                pdk.Layer(
-                    "ScatterplotLayer",
-                    data=boston_longitude_and_latitude_data_frame,
-                    get_position=["longitude", "latitude"],
-                    get_radius=1000,
-                    get_fill_color=[255, 0, 0])
-                ]
+            layers=[]
             )
         )
