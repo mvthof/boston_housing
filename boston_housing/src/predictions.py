@@ -54,7 +54,10 @@ if linear_model is None and relu_model is None:
 
 st.subheader("Description")
 
-st.write("This app predicts house prices based on features of a house using a (non-)linear regression model.")
+st.write("""
+This app predicts house prices based on features of a house using a (non-)linear regression model. 
+Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
+""")
 
 st.subheader("Boston House Price Ranges")
 

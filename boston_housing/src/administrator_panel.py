@@ -20,6 +20,8 @@ if AUTHENTICATED not in st.session_state:
 if not st.session_state.authenticated:
     st.subheader("Login Form")
 
+    st.write("Login to gain access to the feedback data administrator panel!")
+
     with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
         password = st.text_input(
             label="Enter your password", 

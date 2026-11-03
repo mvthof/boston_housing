@@ -45,3 +45,5 @@ st.space("xsmall")
 st.button("Dark Mode / Light Mode", on_click=change_theme)
 
 st.write("Version: 1.4.2")
+
+st.write("Made with Python and Streamlit")
