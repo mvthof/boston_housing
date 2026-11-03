@@ -32,6 +32,8 @@ ENV/
 .env3.10.*
 .env3.11
 .env3.11.*
+.env3.11/Scripts
+.env3.11/share
 
 logs/
 *.log
