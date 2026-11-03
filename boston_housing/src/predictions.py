@@ -2,7 +2,6 @@
 import streamlit as st
 import numpy as np
 import pandas as pd
-import time
 import joblib
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
