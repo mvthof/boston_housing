@@ -11,7 +11,8 @@
     <OutputPath>.</OutputPath>
     <Name>boston_housing</Name>
     <RootNamespace>boston_housing</RootNamespace>
-    <InterpreterId>MSBuild|env3.11|$(MSBuildProjectFullPath)</InterpreterId>
+    <InterpreterId>
+    </InterpreterId>
     <TestFramework>Pytest</TestFramework>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
@@ -41,15 +42,6 @@
       <Id>env3.10</Id>
       <Version>3.10</Version>
       <Description>env3.10 (Python 3.10 (64-bit))</Description>
-      <InterpreterPath>Scripts\python.exe</InterpreterPath>
-      <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
-      <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
-      <Architecture>X64</Architecture>
-    </Interpreter>
-    <Interpreter Include="env3.11\">
-      <Id>env3.11</Id>
-      <Version>3.11</Version>
-      <Description>env3.11 (Python 3.11 (64-bit))</Description>
       <InterpreterPath>Scripts\python.exe</InterpreterPath>
       <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
       <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
