@@ -15,6 +15,7 @@ RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
+
 linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
 
