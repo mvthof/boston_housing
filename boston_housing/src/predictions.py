@@ -9,10 +9,12 @@ from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
 from framework_extensions import load_keras_model
 
 
-select_model_placeholder = "Choose Machine Learning Model"
+SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
+LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
+RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
-linear_model_placeholder = "Linear Model"
-relu_model_placeholder = "RELU Model"
+REASON_COMMENT_MAXIMUM_LENGTH = 150
+
 
 linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
@@ -47,26 +49,27 @@ PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
+
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
 if linear_model is None and relu_model is None:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=FIELD_WIDTH)
     st.stop()
 
-st.subheader("Description")
+st.header("Description")
 
 st.write("""
 This app predicts house prices based on features of a house using a (non-)linear regression model.\n
 Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
 """)
 
-st.subheader("Boston House Price Ranges")
+st.header("Boston House Price Ranges")
 
 st.write(f"Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$")
 st.write(f"Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$")
 st.write(f"High Price Range: {HIGH_PRICE_RANGE}$+")
 
-st.subheader("Input Features")
+st.header("Input Features")
 
 if FORM_INPUT_DATA not in st.session_state:
     st.session_state.form_input_data = None
@@ -80,7 +83,7 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
 
-with st.form(key="input_data_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+with st.form(key="input_features_form", clear_on_submit=False, border=False, width=FIELD_WIDTH):
     first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
@@ -95,7 +98,7 @@ with st.form(key="input_data_form", clear_on_submit=True, border=False, width=FI
     twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-    selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
+    selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
     predict_button = st.form_submit_button("Predict", width="content")
 
@@ -122,9 +125,9 @@ if predict_button:
         if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
             
-            prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == linear_model_placeholder else relu_model.predict(input_scaled)[0][0] * 1000
+            prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else relu_model.predict(input_scaled)[0][0] * 1000
 
-            machine_learning_model = linear_model_placeholder if selected_model == linear_model_placeholder else relu_model_placeholder
+            machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER
 
             st.session_state.machine_learning_model = machine_learning_model
 
@@ -141,18 +144,18 @@ if predict_button:
 
             st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=FIELD_WIDTH)
 
-            price_range_text = "Low"
+            house_price_range_text = "Low"
 
             if prediction_price_rounded >= LOW_PRICE_RANGE and prediction_price_rounded < AVERAGE_PRICE_RANGE:
-                price_range_text = "Low"
+                house_price_range_text = "Low"
 
             if prediction_price_rounded >= AVERAGE_PRICE_RANGE and prediction_price_rounded < HIGH_PRICE_RANGE:
-                price_range_text = "Average"
+                house_price_range_text = "Average"
 
             if prediction_price_rounded >= HIGH_PRICE_RANGE:
-                price_range_text = "High"
+                house_price_range_text = "High"
 
-            st.success(f"Estimated House Price Range: {price_range_text}", width=FIELD_WIDTH)
+            st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
 
 if st.session_state.display_prediction_info_message:
     st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
@@ -161,7 +164,7 @@ if st.session_state.display_prediction_info_message:
 
 st.space("xxsmall")
 
-st.subheader("Feedback")
+st.header("Feedback")
 
 with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
     st.write("Was the prediction helpful? Please let us know your feedback.")
@@ -176,18 +179,18 @@ with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIEL
         label="**Reason**",
         width=FIELD_WIDTH)
 
-    feedback_form_submit_button = st.form_submit_button("Submit Feedback")
+    submit_feedback_button = st.form_submit_button("Submit Feedback", width="content")
 
-if feedback_form_submit_button:
+if submit_feedback_button:
     if st.session_state.form_input_data is None:
         st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
         st.stop()
 
-    if reason_comment != "" and len(reason_comment) > 150:
+    if reason_comment != "" and len(reason_comment) > REASON_COMMENT_MAXIMUM_LENGTH:
         st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
         st.stop()
 
-    st.success("Thanks for providing us your feedback!", width=FIELD_WIDTH)
+    st.success("Thank you for your feedback!", width=FIELD_WIDTH)
 
     if reason_comment == "":
         reason_comment = "No Reason Provided"

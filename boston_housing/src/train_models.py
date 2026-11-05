@@ -15,6 +15,7 @@ DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 DELETE_MODELS_BUTTON_WIDTH = 108
 
+
 linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
 

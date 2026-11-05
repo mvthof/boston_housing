@@ -22,6 +22,7 @@ THEMES = {
     },
 }
 
+
 if THEME not in st.session_state:
     st.session_state.theme = LIGHT
 
@@ -44,6 +45,9 @@ st.space("xsmall")
 
 st.button("Dark Mode / Light Mode", on_click=change_theme)
 
-st.write("Version: 1.4.2")
+st.space("xxsmall")
 
-st.write("Made with Python and Streamlit")
+st.write("""
+Version: 1.4.2\n
+Made with Python and Streamlit.
+""")

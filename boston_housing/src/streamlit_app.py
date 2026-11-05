@@ -13,6 +13,7 @@ STREAMLIT_STYLE_CSS_FILE_NAME = "streamlit_style.css"
 
 SRC_FOLDER_STYLE_CSS_FILE_PATH = os.path.join(SRC_FOLDER_NAME, STREAMLIT_STYLE_CSS_FILE_NAME)
 
+
 if os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
     with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)

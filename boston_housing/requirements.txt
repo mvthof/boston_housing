@@ -64,7 +64,7 @@ seaborn==0.13.2
 setuptools==57.4.0
 six==1.17.0
 starlette==1.6.0
-streamlit==1.66.1
+streamlit==1.63.0
 tensorflow==2.21.0
 termcolor==3.3.0
 threadpoolctl==3.6.0

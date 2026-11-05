@@ -6,6 +6,10 @@
     visibility: hidden;
 }
 
+.stTabs p {
+    font-size: 22px !important;
+}
+
 footer {
     visibility: hidden;
 }
@@ -20,6 +24,10 @@ footer {
 
 [data-testid="stSidebar"] * {
     font-size: 18px !important;
+}
+
+[data-testid="stSidebarNav"] {
+    padding-top: 0.5rem;
 }
 
 [data-testid="stSidebarNavSeparator"] {

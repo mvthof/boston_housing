@@ -12,13 +12,16 @@ ADMINISTRATOR_PANEL_PASSWORD = "administrator_panel_password"
 
 AUTHENTICATED = "authenticated"
 
+
 st.title("🛠 Administrator Panel")
 
 if AUTHENTICATED not in st.session_state:
     st.session_state.authenticated = False
 
 if not st.session_state.authenticated:
-    st.subheader("Login Form")
+    st.header("Login Form")
+
+    st.space("xxsmall")
 
     with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
         password = st.text_input(
@@ -26,9 +29,9 @@ if not st.session_state.authenticated:
             type="password", 
             width=FIELD_WIDTH)
         
-        login_form_submit_button = st.form_submit_button("Submit Password")
+        submit_password_button = st.form_submit_button("Submit Password", width="content")
 
-        if login_form_submit_button:
+        if submit_password_button:
             if password != st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
                 st.error("Incorrect password. Please try again.")
 
@@ -57,14 +60,13 @@ if st.session_state.authenticated:
             st.space("xxsmall")
 
         if not feedback_data_frame.empty:
-            st.subheader("Feedback Data Frame")
+            st.header("Feedback Data Frame")
 
             st.dataframe(data=feedback_data_frame)
 
-            st.subheader("Feedback Data Frame Summary And Statistics")
+            st.header("Feedback Data Frame Summary And Statistics")
 
             feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
-            
             feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
             feedback_data_frame_summary = feedback_data_frame.describe().T
