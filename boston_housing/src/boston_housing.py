@@ -33,12 +33,12 @@ REQUIRED_PYTHON_VERSION = "3.10"
 
 
 def execute():    
-    python_version = platform.python_version()
-    python_version = python_version[:4]
+    python_version = platform.python_version()[:4]
 
     if python_version != REQUIRED_PYTHON_VERSION:
         exit()
 
+    print(f"Python version: {python_version}")
     print(f"Keras version: {keras.__version__}")
     print(f"Tensorflow version: {tf.__version__}")
     print()
