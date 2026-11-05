@@ -16,7 +16,7 @@ AUTHENTICATED = "authenticated"
 st.title("🛠 Administrator Panel")
 
 if AUTHENTICATED not in st.session_state:
-    st.session_state.authenticated = False
+    st.session_state.authenticated = None
 
 if not st.session_state.authenticated:
     st.header("Login Form")
@@ -67,6 +67,7 @@ if st.session_state.authenticated:
             st.header("Feedback Data Frame Summary And Statistics")
 
             feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
+
             feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
             feedback_data_frame_summary = feedback_data_frame.describe().T

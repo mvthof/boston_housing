@@ -49,7 +49,7 @@ def execute():
     np.random.seed(RANDOM_STATE)
     tf.random.set_seed(RANDOM_STATE)
 
-    # This is Python 3.10 or earlier specific code
+    # This is Python 3.10 or earlier Python version specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
     
     print()
