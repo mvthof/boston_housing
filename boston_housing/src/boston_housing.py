@@ -6,6 +6,7 @@ import keras
 import random
 import os
 import joblib
+import platform
 
 from keras.layers import Input
 from keras.layers import Dense
@@ -28,8 +29,16 @@ STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 BOSTON_HOUSING_DATASET_NAME = "boston"
 BOSTON_HOUSING_DATASET_VERSION = 1
 
+REQUIRED_PYTHON_VERSION = "3.10"
+
 
 def execute():    
+    python_version = platform.python_version()
+    python_version = python_version[:4]
+
+    if python_version != REQUIRED_PYTHON_VERSION:
+        exit()
+
     print(f"Keras version: {keras.__version__}")
     print(f"Tensorflow version: {tf.__version__}")
     print()
@@ -40,6 +49,7 @@ def execute():
     np.random.seed(RANDOM_STATE)
     tf.random.set_seed(RANDOM_STATE)
 
+    # This is Python 3.10 or earlier specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
     
     print()

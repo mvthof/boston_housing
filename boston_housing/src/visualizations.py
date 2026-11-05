@@ -14,6 +14,7 @@ BOSTON_LONGITUDE = -71.0589
 
 
 def get_data_frame():
+    # This is Python 3.10 or earlier specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
 
     data_frame = pd.DataFrame(data=boston_housing.data)
