@@ -22,6 +22,10 @@ footer {
     font-size: 18px !important;
 }
 
+[data-testid="stSidebarNav"] {
+    padding-top: 0.5rem;
+}
+
 [data-testid="stSidebarNavSeparator"] {
     display: none !important;
 }
