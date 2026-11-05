@@ -6,6 +6,10 @@
     visibility: hidden;
 }
 
+.stTabs p {
+    font-size: 22px !important;
+}
+
 footer {
     visibility: hidden;
 }
