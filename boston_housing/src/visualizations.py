@@ -12,6 +12,9 @@ from constants import FIELD_WIDTH
 BOSTON_LATITUDE = 42.3601
 BOSTON_LONGITUDE = -71.0589
 
+CORRELATION_HEATMAP_TAB = "Correlation Heatmap"
+BOSTON_MAP_TAB = "Boston Map"
+
 
 def get_data_frame():
     # This is Python 3.10 or earlier specific code
@@ -27,7 +30,7 @@ st.title("📈 Boston Housing Dataset Visualizations")
 
 st.space("xxsmall")
 
-tab_one, tab_two = st.tabs(tabs=["Correlation Heatmap", "Boston Map"], width=FIELD_WIDTH)
+tab_one, tab_two = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
 
 with tab_one:
     data_frame = get_data_frame()
@@ -51,11 +54,11 @@ with tab_two:
         longitude=BOSTON_LONGITUDE,
         zoom=12,
         pitch=0
-        )
+    )
 
     st.pydeck_chart(
         pdk.Deck(
             initial_view_state=view_state,
             layers=[]
-            )
         )
+    )
