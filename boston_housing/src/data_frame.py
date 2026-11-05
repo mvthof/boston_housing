@@ -20,7 +20,7 @@ data_frame = get_data_frame()
 
 st.title("🏡 Boston Housing Dataset Data Frame")
 
-st.subheader("Data Frame")
+st.header("Data Frame")
 
 st.space("xsmall")
 
@@ -29,7 +29,7 @@ st.dataframe(data=data_frame)
 with st.expander("Show More Information About Data Frame", expanded=False, width=FIELD_WIDTH):
     st.write("This Data Frame was used to train the Machine Learning Model behind the [Predictions](/predictions) Page.")
 
-st.subheader("Data Frame Summary And Statistics")
+st.header("Data Frame Summary And Statistics")
 
 st.space("xsmall")
 

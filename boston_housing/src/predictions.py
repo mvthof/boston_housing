@@ -53,20 +53,20 @@ if linear_model is None and relu_model is None:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=FIELD_WIDTH)
     st.stop()
 
-st.subheader("Description")
+st.header("Description")
 
 st.write("""
 This app predicts house prices based on features of a house using a (non-)linear regression model.\n
 Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
 """)
 
-st.subheader("Boston House Price Ranges")
+st.header("Boston House Price Ranges")
 
 st.write(f"Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$")
 st.write(f"Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$")
 st.write(f"High Price Range: {HIGH_PRICE_RANGE}$+")
 
-st.subheader("Input Features")
+st.header("Input Features")
 
 if FORM_INPUT_DATA not in st.session_state:
     st.session_state.form_input_data = None
@@ -161,7 +161,7 @@ if st.session_state.display_prediction_info_message:
 
 st.space("xxsmall")
 
-st.subheader("Feedback")
+st.header("Feedback")
 
 with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
     st.write("Was the prediction helpful? Please let us know your feedback.")
