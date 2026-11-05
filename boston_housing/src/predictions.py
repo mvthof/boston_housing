@@ -80,7 +80,7 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
 
-with st.form(key="input_data_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+with st.form(key="input_data_form", clear_on_submit=False, border=False, width=FIELD_WIDTH):
     first_column_input = st.number_input(label="CRIM", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     second_column_input = st.number_input(label="ZN", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     third_column_input = st.number_input(label="INDUS", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
