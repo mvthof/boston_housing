@@ -12,6 +12,7 @@ ADMINISTRATOR_PANEL_PASSWORD = "administrator_panel_password"
 
 AUTHENTICATED = "authenticated"
 
+
 st.title("🛠 Administrator Panel")
 
 if AUTHENTICATED not in st.session_state:

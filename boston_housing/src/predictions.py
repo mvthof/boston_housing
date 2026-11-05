@@ -47,6 +47,7 @@ PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
+
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
 if linear_model is None and relu_model is None:
