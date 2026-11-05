@@ -29,7 +29,7 @@ if not st.session_state.authenticated:
             type="password", 
             width=FIELD_WIDTH)
         
-        submit_password_button = st.form_submit_button("Submit Password")
+        submit_password_button = st.form_submit_button("Submit Password", width="content")
 
         if submit_password_button:
             if password != st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
