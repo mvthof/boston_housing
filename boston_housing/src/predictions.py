@@ -9,10 +9,10 @@ from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
 from framework_extensions import load_keras_model
 
 
-select_model_placeholder = "Choose Machine Learning Model"
+SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
+LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
+RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
-linear_model_placeholder = "Linear Model"
-relu_model_placeholder = "RELU Model"
 
 linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
@@ -96,7 +96,7 @@ with st.form(key="input_data_form", clear_on_submit=False, border=False, width=F
     twelfth_column_input = st.number_input(label="B", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     thirteenth_column_input = st.number_input(label="LSTAT", min_value=MINIMUM_INPUT_VALUE, max_value=MAXIMUM_INPUT_VALUE, value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-    selected_model = st.selectbox(label=select_model_placeholder, options=[linear_model_placeholder, relu_model_placeholder], width=FIELD_WIDTH)
+    selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
     predict_button = st.form_submit_button("Predict", width="content")
 
@@ -123,9 +123,9 @@ if predict_button:
         if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
             
-            prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == linear_model_placeholder else relu_model.predict(input_scaled)[0][0] * 1000
+            prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else relu_model.predict(input_scaled)[0][0] * 1000
 
-            machine_learning_model = linear_model_placeholder if selected_model == linear_model_placeholder else relu_model_placeholder
+            machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER
 
             st.session_state.machine_learning_model = machine_learning_model
 
