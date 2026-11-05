@@ -142,18 +142,18 @@ if predict_button:
 
             st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=FIELD_WIDTH)
 
-            price_range_text = "Low"
+            house_price_range_text = "Low"
 
             if prediction_price_rounded >= LOW_PRICE_RANGE and prediction_price_rounded < AVERAGE_PRICE_RANGE:
-                price_range_text = "Low"
+                house_price_range_text = "Low"
 
             if prediction_price_rounded >= AVERAGE_PRICE_RANGE and prediction_price_rounded < HIGH_PRICE_RANGE:
-                price_range_text = "Average"
+                house_price_range_text = "Average"
 
             if prediction_price_rounded >= HIGH_PRICE_RANGE:
-                price_range_text = "High"
+                house_price_range_text = "High"
 
-            st.success(f"Estimated House Price Range: {price_range_text}", width=FIELD_WIDTH)
+            st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
 
 if st.session_state.display_prediction_info_message:
     st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
@@ -188,7 +188,7 @@ if feedback_form_submit_button:
         st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
         st.stop()
 
-    st.success("Thanks for providing us your feedback!", width=FIELD_WIDTH)
+    st.success("Thank you for your feedback!", width=FIELD_WIDTH)
 
     if reason_comment == "":
         reason_comment = "No Reason Provided"
