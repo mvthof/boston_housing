@@ -179,9 +179,9 @@ with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIEL
         label="**Reason**",
         width=FIELD_WIDTH)
 
-    feedback_form_submit_button = st.form_submit_button("Submit Feedback", width="content")
+    submit_feedback_button = st.form_submit_button("Submit Feedback", width="content")
 
-if feedback_form_submit_button:
+if submit_feedback_button:
     if st.session_state.form_input_data is None:
         st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
         st.stop()
