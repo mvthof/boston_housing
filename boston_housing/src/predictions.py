@@ -13,6 +13,7 @@ SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
 LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
 RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
+REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
@@ -184,7 +185,7 @@ if feedback_form_submit_button:
         st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
         st.stop()
 
-    if reason_comment != "" and len(reason_comment) > 150:
+    if reason_comment != "" and len(reason_comment) > REASON_COMMENT_MAXIMUM_LENGTH:
         st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
         st.stop()
 
