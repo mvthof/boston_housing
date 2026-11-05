@@ -33,15 +33,16 @@ st.space("xxsmall")
 tab_one, tab_two = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
 
 with tab_one:
-    data_frame = get_data_frame()
+    with st.spinner("Loading visualization..."):
+        data_frame = get_data_frame()
 
-    data_frame_correlation_matrix = data_frame.corr()
+        data_frame_correlation_matrix = data_frame.corr()
 
-    figure, axes = plt.subplots(figsize=(12, 10))
+        figure, axes = plt.subplots(figsize=(12, 10))
 
-    sns.heatmap(data_frame_correlation_matrix, annot=True, cmap="coolwarm", fmt=".2f", square=True, ax=axes)
+        sns.heatmap(data_frame_correlation_matrix, annot=True, cmap="coolwarm", fmt=".2f", square=True, ax=axes)
 
-    st.pyplot(figure)
+        st.pyplot(figure)
 
 with tab_two:
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
