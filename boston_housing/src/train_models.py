@@ -77,8 +77,8 @@ if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
 def metrics_dialog():
     st.space("xxsmall")
-    
-    st.write("Linear Model")
+
+    st.write("Linear Model (Model #1)")
 
     left_column, middle_column, right_column = st.columns(3)
 
@@ -91,7 +91,7 @@ def metrics_dialog():
     with right_column:
         st.metric(label="R squared (R2)", value=st.session_state.metrics_array[2])
 
-    st.write("RELU Model")
+    st.write("RELU Model (Model #2)")
 
     left_column, middle_column, right_column = st.columns(3)
 
