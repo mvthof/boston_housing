@@ -14,6 +14,10 @@ from framework_extensions import load_keras_model
 
 METRICS_COUNT = 6
 
+LOSS_LABEL = "Loss"
+MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
+R_SQUARED_LABEL = "R squared (R2)"
+
 METRICS_ARRAY = "metrics_array"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
@@ -83,26 +87,26 @@ def metrics_dialog():
     left_column, middle_column, right_column = st.columns(3)
 
     with left_column:
-        st.metric(label="Loss", value=st.session_state.metrics_array[0])
+        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[0])
 
     with middle_column:
-        st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[1])
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[1])
 
     with right_column:
-        st.metric(label="R squared (R2)", value=st.session_state.metrics_array[2])
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2])
 
     st.write("RELU Model (Model #2)")
 
     left_column, middle_column, right_column = st.columns(3)
 
     with left_column:
-        st.metric(label="Loss", value=st.session_state.metrics_array[3])
+        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[3])
 
     with middle_column:
-        st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[4])
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[4])
 
     with right_column:
-        st.metric(label="R squared (R2)", value=st.session_state.metrics_array[5])
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[5])
 
     st.space("xxsmall")
         
