@@ -246,15 +246,20 @@ def execute():
     r2_score_linear = r2_score(y_test, y_pred_linear)
     r2_score_relu = r2_score(y_test, y_pred_relu)
 
+    print()
     print("Linear Model R2: ", r2_score_linear)
+    
+    print()
     print("RELU Model R2:" , r2_score_relu)
 
     linear_model_weights, linear_model_bias = linear_model.layers[0].get_weights()
     relu_model_weights, relu_model_bias = relu_model.layers[0].get_weights()
 
+    print()
     print("Linear Model weights: ", linear_model_weights)
     print("Linear Model bias:" , linear_model_bias)
 
+    print()
     print("RELU Model weights: ", relu_model_weights)
     print("RELU Model bias:" , relu_model_bias)
 

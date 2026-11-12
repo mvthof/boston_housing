@@ -19,7 +19,7 @@ if AUTHENTICATED not in st.session_state:
     st.session_state.authenticated = None
 
 if not st.session_state.authenticated:
-    st.header("Login Form")
+    st.header("Login")
 
     st.space("xxsmall")
 
@@ -62,7 +62,19 @@ if st.session_state.authenticated:
         if not feedback_data_frame.empty:
             st.header("Feedback Data Frame")
 
-            st.dataframe(data=feedback_data_frame)
+            rows_per_page = 10
+            total_pages = (len(feedback_data_frame) + rows_per_page - 1) // rows_per_page
+
+            feedback_data_frame_slot = st.empty()
+
+            with st.container(horizontal_alignment="right"):
+                page = st.pagination(num_pages=total_pages)
+
+            start_index = (page - 1) * rows_per_page
+            end_index = start_index + rows_per_page
+    
+            feedback_data_frame_slot.dataframe(
+                data=feedback_data_frame.iloc[start_index:end_index])
 
             st.header("Feedback Data Frame Summary And Statistics")
 
