@@ -1,9 +1,9 @@
 ﻿import os
+import numpy as np
 import streamlit as st
 import datetime
 import time
 import joblib
-import numpy as np
 from pathlib import Path
 
 from boston_housing import execute as train_models
@@ -87,7 +87,7 @@ def metrics_dialog():
         st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[1])
 
     with right_column:
-        st.metric(label="R2", value=st.session_state.metrics_array[2])
+        st.metric(label="R squared (R2)", value=st.session_state.metrics_array[2])
 
     st.write("RELU Model")
 
@@ -100,7 +100,7 @@ def metrics_dialog():
         st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[4])
 
     with right_column:
-        st.metric(label="R2", value=st.session_state.metrics_array[5])
+        st.metric(label="R squared (R2)", value=st.session_state.metrics_array[5])
 
     st.space("xxsmall")
         
