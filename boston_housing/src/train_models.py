@@ -12,6 +12,8 @@ from constants import DATETIME_STRING_FORMAT, FIELD_WIDTH
 from framework_extensions import load_keras_model
 
 
+METRICS_COUNT = 6
+
 METRICS_ARRAY = "metrics_array"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
@@ -59,7 +61,7 @@ if linear_model_file is not None and relu_model_file is not None:
     st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=FIELD_WIDTH)
 
 if METRICS_ARRAY not in st.session_state:
-    st.session_state.metrics_array = np.zeros(6, dtype=int)
+    st.session_state.metrics_array = np.zeros(METRICS_COUNT, dtype=int)
 
 if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
     with st.spinner("Training Models..."):
