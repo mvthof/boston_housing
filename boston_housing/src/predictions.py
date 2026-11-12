@@ -65,9 +65,11 @@ Complete all parameters of the form below and the machine learning model will pr
 
 st.header("Boston House Price Ranges")
 
-st.write(f"Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$")
-st.write(f"Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$")
-st.write(f"High Price Range: {HIGH_PRICE_RANGE}$+")
+st.write(f"""
+Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$\n
+Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$\n
+High Price Range: {HIGH_PRICE_RANGE}$+
+""")
 
 st.header("Input Features")
 

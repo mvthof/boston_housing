@@ -13,7 +13,7 @@ with column_two:
 
     st.space("xxsmall")
 
-    st.write("Get fast predictions in seconds.")
+    st.write("Get fast house price predictions in seconds.")
 
     st.space("xxsmall")
 
