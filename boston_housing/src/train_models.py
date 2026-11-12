@@ -65,11 +65,11 @@ if METRICS_ARRAY not in st.session_state:
 
 if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
     with st.spinner("Training Models..."):
-        linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear, relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu = train_models()    
+        linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score = train_models()    
         
         st.session_state.metrics_array = np.array([
-            linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear,
-            relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu
+            linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score,
+            relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score
         ])
         
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)

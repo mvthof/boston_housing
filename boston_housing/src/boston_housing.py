@@ -243,14 +243,14 @@ def execute():
     y_pred_linear = linear_model.predict(X_test)
     y_pred_relu = relu_model.predict(X_test)
 
-    r2_score_linear = r2_score(y_test, y_pred_linear)
-    r2_score_relu = r2_score(y_test, y_pred_relu)
+    linear_r2_score = r2_score(y_test, y_pred_linear)
+    relu_r2_score = r2_score(y_test, y_pred_relu)
 
     print()
-    print("Linear Model R2: ", r2_score_linear)
+    print("Linear Model R squared (R2): ", linear_r2_score)
     
     print()
-    print("RELU Model R2:" , r2_score_relu)
+    print("RELU Model R squared (R2):" , relu_r2_score)
 
     linear_model_weights, linear_model_bias = linear_model.layers[0].get_weights()
     relu_model_weights, relu_model_bias = relu_model.layers[0].get_weights()
@@ -418,4 +418,4 @@ def execute():
     plt.tight_layout()
     plt.show()
 
-    return linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear, relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu
+    return linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score
