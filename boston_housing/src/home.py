@@ -17,5 +17,7 @@ with column_two:
 
     st.space("xxsmall")
 
-    if st.button("Get Started", width=FIELD_WIDTH):
+    get_started_button = st.button("Get Started", width=FIELD_WIDTH)
+
+    if get_started_button:
         st.switch_page(page="train_models.py")

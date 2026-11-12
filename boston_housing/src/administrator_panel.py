@@ -88,6 +88,8 @@ if st.session_state.authenticated:
 
             st.table(data=feedback_data_frame_summary)
 
-    if st.button("Logout", width=LOGOUT_BUTTON_WIDTH):
+    logout_button = st.button("Logout", width=LOGOUT_BUTTON_WIDTH)
+
+    if logout_button:
         st.session_state.authenticated = False
         st.rerun()

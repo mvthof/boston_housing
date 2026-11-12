@@ -67,7 +67,9 @@ if linear_model_file is not None and relu_model_file is not None:
 if METRICS_ARRAY not in st.session_state:
     st.session_state.metrics_array = np.zeros(METRICS_COUNT, dtype=int)
 
-if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
+train_models_button = st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH)
+
+if train_models_button:
     with st.spinner("Training Models..."):
         linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score = train_models()    
         
@@ -110,7 +112,9 @@ def metrics_dialog():
 
     st.space("xxsmall")
         
-if st.button("View Metrics", width=DELETE_MODELS_BUTTON_WIDTH):
+view_metrics_button = st.button("View Metrics", width=DELETE_MODELS_BUTTON_WIDTH)
+
+if view_metrics_button:
     metrics_dialog()
 
 if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
@@ -135,7 +139,9 @@ def confirmation_dialog(message):
         if st.button("No", width=DELETE_MODELS_BUTTON_WIDTH):
             st.rerun()
 
-if st.button("Delete Models", width="content"):
+delete_models_button = st.button("Delete Models", width="content")
+
+if delete_models_button:
     if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
         confirmation_dialog(message="Are you sure you want to delete all the trained Models?")
 
@@ -148,5 +154,7 @@ if st.session_state.display_delete_success_message:
     
     st.rerun()
 
-if st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH):
+refresh_button = st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
+
+if refresh_button:
     st.rerun()
