@@ -417,3 +417,5 @@ def execute():
     plt.ylabel("Features")
     plt.tight_layout()
     plt.show()
+
+    return linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear, relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu

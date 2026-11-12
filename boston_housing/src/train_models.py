@@ -3,6 +3,7 @@ import streamlit as st
 import datetime
 import time
 import joblib
+import numpy as np
 from pathlib import Path
 
 from boston_housing import execute as train_models
@@ -11,6 +12,7 @@ from constants import DATETIME_STRING_FORMAT, FIELD_WIDTH
 from framework_extensions import load_keras_model
 
 
+METRICS_ARRAY = "metrics_array"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 DELETE_MODELS_BUTTON_WIDTH = 108
@@ -56,10 +58,54 @@ if linear_model_file is not None and relu_model_file is not None:
 
     st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=FIELD_WIDTH)
 
+if METRICS_ARRAY not in st.session_state:
+    st.session_state.metrics_array = np.zeros(6, dtype=int)
+
 if st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH):
     with st.spinner("Training Models..."):
-        train_models()    
+        linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear, relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu = train_models()    
+        
+        st.session_state.metrics_array = np.array([
+            linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear,
+            relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu
+        ])
+        
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
+
+@st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
+def metrics_dialog():
+    st.space("xxsmall")
+    
+    st.write("Linear Model")
+
+    left_column, middle_column, right_column = st.columns(3)
+
+    with left_column:
+        st.metric(label="Loss", value=st.session_state.metrics_array[0])
+
+    with middle_column:
+        st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[1])
+
+    with right_column:
+        st.metric(label="R2", value=st.session_state.metrics_array[2])
+
+    st.write("RELU Model")
+
+    left_column, middle_column, right_column = st.columns(3)
+
+    with left_column:
+        st.metric(label="Loss", value=st.session_state.metrics_array[3])
+
+    with middle_column:
+        st.metric(label="Mean Absolute Error", value=st.session_state.metrics_array[4])
+
+    with right_column:
+        st.metric(label="R2", value=st.session_state.metrics_array[5])
+
+    st.space("xxsmall")
+        
+if st.button("View Metrics", width=DELETE_MODELS_BUTTON_WIDTH):
+    metrics_dialog()
 
 if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
     st.session_state.display_delete_success_message = None

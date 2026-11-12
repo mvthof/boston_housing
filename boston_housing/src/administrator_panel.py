@@ -21,9 +21,9 @@ if AUTHENTICATED not in st.session_state:
 if not st.session_state.authenticated:
     st.header("Login")
 
-    st.write("Your password contains atleast 6 characters.")
-
     st.space("xxsmall")
+
+    st.write("Your password contains atleast 6 characters.")
 
     with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
         password = st.text_input(
