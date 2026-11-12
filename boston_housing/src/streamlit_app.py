@@ -22,7 +22,8 @@ if os.path.isfile(path=SRC_FOLDER_STYLE_CSS_FILE_PATH):
     with open(SRC_FOLDER_STYLE_CSS_FILE_PATH) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
 
-train_models_page = st.Page(page="train_models.py", title="Train Models", url_path=None)
+home_page = st.Page(page="home.py", title="Home", url_path=None)
+train_models_page = st.Page(page="train_models.py", title="Train Models", url_path="train-models")
 predictions_page = st.Page(page="predictions.py", title="Predictions", url_path="predictions")
 data_frame_page = st.Page(page="data_frame.py", title="Data Frame", url_path="data-frame")
 visualization_page = st.Page(page="visualizations.py", title="Visualizations", url_path="visualizations")
@@ -36,7 +37,7 @@ with st.sidebar:
     st.write(f"© {current_year} Machine Learning Application")
 
 page = st.navigation(
-    pages=[train_models_page, predictions_page, data_frame_page, visualization_page, administrator_panel_page, settings_page], 
+    pages=[home_page, train_models_page, predictions_page, data_frame_page, visualization_page, administrator_panel_page, settings_page], 
     position="sidebar")
 
 page.run()

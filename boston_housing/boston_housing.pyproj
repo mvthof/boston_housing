@@ -28,6 +28,7 @@
     <Compile Include="src\constants.py" />
     <Compile Include="src\data_frame.py" />
     <Compile Include="src\framework_extensions.py" />
+    <Compile Include="src\home.py" />
     <Compile Include="src\predictions.py" />
     <Compile Include="src\main.py" />
     <Compile Include="src\settings.py" />
