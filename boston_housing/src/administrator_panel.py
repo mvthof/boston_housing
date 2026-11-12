@@ -16,12 +16,14 @@ AUTHENTICATED = "authenticated"
 st.title("🛠 Administrator Panel")
 
 if AUTHENTICATED not in st.session_state:
-    st.session_state.authenticated = False
+    st.session_state.authenticated = None
 
 if not st.session_state.authenticated:
-    st.header("Login Form")
+    st.header("Login")
 
     st.space("xxsmall")
+
+    st.write("Your password contains atleast 6 characters.")
 
     with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
         password = st.text_input(
@@ -62,11 +64,24 @@ if st.session_state.authenticated:
         if not feedback_data_frame.empty:
             st.header("Feedback Data Frame")
 
-            st.dataframe(data=feedback_data_frame)
+            rows_per_page = 10
+            total_pages = (len(feedback_data_frame) + rows_per_page - 1) // rows_per_page
+
+            feedback_data_frame_slot = st.empty()
+
+            with st.container(horizontal_alignment="right"):
+                page = st.pagination(num_pages=total_pages)
+
+            start_index = (page - 1) * rows_per_page
+            end_index = start_index + rows_per_page
+    
+            feedback_data_frame_slot.dataframe(
+                data=feedback_data_frame.iloc[start_index:end_index])
 
             st.header("Feedback Data Frame Summary And Statistics")
 
             feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
+
             feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
             feedback_data_frame_summary = feedback_data_frame.describe().T

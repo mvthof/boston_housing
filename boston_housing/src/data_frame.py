@@ -7,7 +7,7 @@ from constants import FIELD_WIDTH
 
 
 def get_data_frame():
-    # This is Python 3.10 or earlier specific code
+    # This is Python 3.10 or earlier Python version specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
 
     data_frame = pd.DataFrame(data=boston_housing.data)
@@ -24,7 +24,19 @@ st.header("Data Frame")
 
 st.space("xsmall")
 
-st.dataframe(data=data_frame)
+rows_per_page = 10
+total_pages = (len(data_frame) + rows_per_page - 1) // rows_per_page
+
+data_frame_slot = st.empty()
+
+with st.container(horizontal_alignment="right"):
+    page = st.pagination(num_pages=total_pages)
+
+start_index = (page - 1) * rows_per_page
+end_index = start_index + rows_per_page
+    
+data_frame_slot.dataframe(
+    data=data_frame.iloc[start_index:end_index])
 
 with st.expander("Show More Information About Data Frame", expanded=False, width=FIELD_WIDTH):
     st.write("This Data Frame was used to train the Machine Learning Model behind the [Predictions](/predictions) Page.")
