@@ -60,7 +60,7 @@ st.header("Description")
 
 st.write("""
 This app predicts house prices based on features of a house using a (non-)linear regression model.\n
-Complete all parameters of the form below and the machine learning model will predict a housing price based on various parameters.
+Complete all parameters of the form below and the machine learning model will predict a house price based on various parameters.
 """)
 
 st.header("Boston House Price Ranges")
@@ -100,9 +100,9 @@ with st.form(key="input_features_form", clear_on_submit=False, border=False, wid
     
     selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
-    predict_button = st.form_submit_button("Predict", width="content")
+    generate_prediction_button = st.form_submit_button("Generate Prediction", width="content")
 
-if predict_button:
+if generate_prediction_button:
     form_input_data = np.array([[first_column_input,
                         second_column_input,
                         third_column_input,
@@ -190,10 +190,10 @@ if submit_feedback_button:
         st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
         st.stop()
 
-    st.success("Thank you for your feedback!", width=FIELD_WIDTH)
-
     if reason_comment == "":
         reason_comment = "No Reason Provided"
+
+    st.success("Thank you for your feedback!", width=FIELD_WIDTH)
 
     form_and_feedback_data = np.append(
         arr=st.session_state.form_input_data, 
