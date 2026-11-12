@@ -46,8 +46,8 @@ with tab_one:
 
 with tab_two:
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
-    "latitude": [BOSTON_LATITUDE],
-    "longitude": [BOSTON_LONGITUDE]
+        "latitude": [BOSTON_LATITUDE],
+        "longitude": [BOSTON_LONGITUDE]
     })
 
     view_state = pdk.ViewState(
