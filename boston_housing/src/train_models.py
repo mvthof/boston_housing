@@ -123,6 +123,7 @@ if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
 @st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
 def confirmation_dialog(message):
     st.write(message)
+    
     st.space("small")
    
     col1, col2 = st.columns(2)
