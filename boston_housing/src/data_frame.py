@@ -16,13 +16,13 @@ def get_data_frame():
 
     return data_frame
 
-data_frame = get_data_frame()
-
 st.title("🏡 Boston Housing Dataset Data Frame")
 
 st.header("Data Frame")
 
 st.space("xsmall")
+
+data_frame = get_data_frame()
 
 rows_per_page = 10
 total_pages = (len(data_frame) + rows_per_page - 1) // rows_per_page
