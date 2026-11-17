@@ -81,7 +81,7 @@ if train_models_button:
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
-def display_metrics_dialog():
+def view_metrics_dialog():
     st.space("xxsmall")
 
     st.write("Linear Model (Model #1)")
@@ -115,7 +115,7 @@ def display_metrics_dialog():
 view_metrics_button = st.button("View Metrics", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
-    display_metrics_dialog()
+    view_metrics_dialog()
 
 if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
     st.session_state.display_delete_success_message = None
