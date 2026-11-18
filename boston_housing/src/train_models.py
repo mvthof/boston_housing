@@ -88,7 +88,7 @@ if train_models_button:
 def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
-    st.write("Linear Model (Model #1)")
+    st.write("**Linear Model** (Model #1)")
 
     columns = st.columns(3)
 
@@ -101,7 +101,7 @@ def view_metrics_dialog() -> None:
     with columns[2]:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
-    st.write("RELU Model (Model #2)")
+    st.write("**RELU Model** (Model #2)")
 
     columns = st.columns(3)
 
