@@ -6,7 +6,7 @@ import joblib
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
-from framework_extensions import load_keras_model
+from extensions.framework_extensions import load_keras_model
 
 
 SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
@@ -51,11 +51,6 @@ PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
-FEEDBACK_CHOICE = "feedback_choice"
-REASON_COMMENT = "reason_comment"
-
-ARRAY_FEATURES_COUNT = 17
-
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
 if linear_model is None and relu_model is None:
@@ -80,7 +75,7 @@ High Price Range: {HIGH_PRICE_RANGE}$+
 st.header("Input Features")
 
 if FORM_INPUT_DATA not in st.session_state:
-    st.session_state.form_input_data = np.zeros(ARRAY_FEATURES_COUNT, dtype=float)
+    st.session_state.form_input_data = None
 
 if PREDICTION_PRICE_ROUNDED not in st.session_state:
     st.session_state.prediction_price_rounded = None
@@ -90,12 +85,6 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
-
-if FEEDBACK_CHOICE not in st.session_state:
-    st.session_state.feedback_choice = None
-
-if REASON_COMMENT not in st.session_state:
-    st.session_state.reason_comment = None
 
 @st.fragment
 def input_features_form() -> None:
@@ -199,6 +188,8 @@ def input_features_form() -> None:
 
                 st.session_state.machine_learning_model = machine_learning_model
 
+                st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values=machine_learning_model)
+
                 prediction_price_rounded = round(prediction, 2)
             
                 # Set house price to default house price since house price can never be 0.0$
@@ -208,7 +199,7 @@ def input_features_form() -> None:
                     st.session_state.display_prediction_info_message = True
 
                 # Set prediction price rounded to string with default $
-                st.session_state.prediction_price_rounded = str(prediction_price_rounded) + "$"
+                st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values=str(prediction_price_rounded) + "$")
 
                 st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=FIELD_WIDTH)
 
@@ -265,38 +256,33 @@ def feedback_form() -> None:
         if reason_comment == "":
             reason_comment = "No Reason Provided"
 
-        st.session_state.feedback_choice = feedback_choice
-        st.session_state.reason_comment = reason_comment
+        st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values=feedback_choice)
+        st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values=reason_comment)
 
         st.success("Thank you for your feedback!", width=FIELD_WIDTH)
 
-feedback_form()
+        feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-st.session_state.form_input_data[13] = st.session_state.machine_learning_model
-st.session_state.form_input_data[14] = st.session_state.prediction_price_rounded
-st.session_state.form_input_data[15] = st.session_state.feedback_choice
-st.session_state.form_input_data[16] = st.session_state.reason_comment
-
-feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
-
-feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
-if os.path.isfile(path=feedback_file_full_path):
-    feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+        if os.path.isfile(path=feedback_file_full_path):
+            feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
         
-    feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
+            feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
 
-    feedback_data_new_row = {
-        "CRIM": st.session_state.form_input_data[0], "ZN": st.session_state.form_input_data[1], "INDUS": st.session_state.form_input_data[2], 
-        "CHAS": st.session_state.form_input_data[3], "NOX": st.session_state.form_input_data[4], "RM": st.session_state.form_input_data[5], 
-        "AGE": st.session_state.form_input_data[6], "DIS": st.session_state.form_input_data[7], "RAD": st.session_state.form_input_data[8], 
-        "TAX": st.session_state.form_input_data[9], "PTRATIO": st.session_state.form_input_data[10], "B": st.session_state.form_input_data[11], 
-        "LSTAT": st.session_state.form_input_data[12], "MachineLearningModel": st.session_state.form_input_data[13], "Prediction": st.session_state.form_input_data[14], 
-        "FeedbackChoice": st.session_state.form_input_data[15], "Comment": st.session_state.form_input_data[16]
-    }
+            feedback_data_new_row = {
+                "CRIM": st.session_state.form_input_data[0], "ZN": st.session_state.form_input_data[1], "INDUS": st.session_state.form_input_data[2], 
+                "CHAS": st.session_state.form_input_data[3], "NOX": st.session_state.form_input_data[4], "RM": st.session_state.form_input_data[5], 
+                "AGE": st.session_state.form_input_data[6], "DIS": st.session_state.form_input_data[7], "RAD": st.session_state.form_input_data[8], 
+                "TAX": st.session_state.form_input_data[9], "PTRATIO": st.session_state.form_input_data[10], "B": st.session_state.form_input_data[11], 
+                "LSTAT": st.session_state.form_input_data[12], "MachineLearningModel": st.session_state.form_input_data[13], "Prediction": st.session_state.form_input_data[14], 
+                "FeedbackChoice": st.session_state.form_input_data[15], "Comment": st.session_state.form_input_data[16]
+            }
     
-    feedback_data_frame_dictionaries.append(feedback_data_new_row)
+            feedback_data_frame_dictionaries.append(feedback_data_new_row)
     
-    new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
+            new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
 
-    new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
+            new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
+
+feedback_form()
