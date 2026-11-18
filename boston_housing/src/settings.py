@@ -34,14 +34,15 @@ def change_theme():
     for key, value in THEMES[st.session_state.theme].items():
         st._config.set_option(key, value)
     
-    return
+    st.rerun()
 
-for key, value in THEMES[st.session_state.theme].items():
-    st._config.set_option(key, value)
+    return
 
 st.title("⚙️ Settings")
 
 st.space("xsmall")
+
+st.badge(label="New", icon=None, color="green", width="content", help=None)
 
 st.button("Dark Mode / Light Mode", on_click=change_theme)
 
