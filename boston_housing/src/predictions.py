@@ -87,109 +87,19 @@ if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
 
 with st.form(key="input_features_form", clear_on_submit=False, border=False, width=FIELD_WIDTH):
     first_column_input = st.number_input(label="CRIM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if first_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if first_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-
     second_column_input = st.number_input(label="ZN", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if second_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if second_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     third_column_input = st.number_input(label="INDUS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if third_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if third_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     fourth_column_input = st.number_input(label="CHAS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if fourth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if fourth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     fifth_column_input = st.number_input(label="NOX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if fifth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if fifth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     sixth_column_input = st.number_input(label="RM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if sixth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if sixth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     seventh_column_input = st.number_input(label="AGE", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if seventh_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if seventh_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     eighth_column_input = st.number_input(label="DIS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if eighth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if eighth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     ninth_column_input = st.number_input(label="RAD", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if ninth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if ninth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     tenth_column_input = st.number_input(label="TAX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if tenth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if tenth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
     eleventh_column_input = st.number_input(label="PTRATIO", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if eleventh_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if eleventh_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
-    twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    
-    if twelfth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if twelfth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-    
+    twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)   
     thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-    if thirteenth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.")
-
-    if thirteenth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.")
-
     selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
     generate_prediction_button = st.form_submit_button("Generate Prediction", width="content")
@@ -213,6 +123,38 @@ if generate_prediction_button:
 
     if np.all(form_input_data == DEFAULT_FORM_VALUE):
         st.error("Form input fields can't all be equal to 0.0", width=FIELD_WIDTH)
+    elif first_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif first_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif second_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif second_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif third_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif third_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif fourth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif fourth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif fifth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif fifth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif sixth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif sixth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif seventh_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif seventh_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif eighth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif eighth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
     else:        
         if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
