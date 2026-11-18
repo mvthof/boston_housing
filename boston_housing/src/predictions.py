@@ -13,6 +13,8 @@ SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
 LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
 RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
+GENERATE_PREDICTIONS_BUTTON_WIDTH = 150
+
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
@@ -49,6 +51,10 @@ PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
+FEEDBACK_CHOICE = "feedback_choice"
+REASON_COMMENT = "reason_comment"
+
+ARRAY_FEATURES_COUNT = 17
 
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
@@ -60,7 +66,7 @@ st.header("Description")
 
 st.write("""
 This app predicts house prices based on features of a house using a (non-)linear regression model.\n
-Complete all parameters of the form below and the machine learning model will predict a house price based on various parameters.
+Complete all parameters of the form below and the machine learning model will predict a house price in dollars ($) based on various parameters.
 """)
 
 st.header("Boston House Price Ranges")
@@ -74,7 +80,7 @@ High Price Range: {HIGH_PRICE_RANGE}$+
 st.header("Input Features")
 
 if FORM_INPUT_DATA not in st.session_state:
-    st.session_state.form_input_data = None
+    st.session_state.form_input_data = np.zeros(ARRAY_FEATURES_COUNT, dtype=float)
 
 if PREDICTION_PRICE_ROUNDED not in st.session_state:
     st.session_state.prediction_price_rounded = None
@@ -85,27 +91,35 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
 
-with st.form(key="input_features_form", clear_on_submit=False, border=False, width=FIELD_WIDTH):
-    first_column_input = st.number_input(label="CRIM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    second_column_input = st.number_input(label="ZN", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    third_column_input = st.number_input(label="INDUS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    fourth_column_input = st.number_input(label="CHAS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    fifth_column_input = st.number_input(label="NOX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    sixth_column_input = st.number_input(label="RM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    seventh_column_input = st.number_input(label="AGE", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    eighth_column_input = st.number_input(label="DIS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    ninth_column_input = st.number_input(label="RAD", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    tenth_column_input = st.number_input(label="TAX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    eleventh_column_input = st.number_input(label="PTRATIO", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
-    twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)   
-    thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+if FEEDBACK_CHOICE not in st.session_state:
+    st.session_state.feedback_choice = None
+
+if REASON_COMMENT not in st.session_state:
+    st.session_state.reason_comment = None
+
+@st.fragment
+def input_features_form() -> None:
+    with st.form(key="input_features_form", clear_on_submit=False, border=False, width=FIELD_WIDTH):
+        first_column_input = st.number_input(label="CRIM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        second_column_input = st.number_input(label="ZN", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        third_column_input = st.number_input(label="INDUS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        fourth_column_input = st.number_input(label="CHAS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        fifth_column_input = st.number_input(label="NOX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        sixth_column_input = st.number_input(label="RM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        seventh_column_input = st.number_input(label="AGE", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        eighth_column_input = st.number_input(label="DIS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        ninth_column_input = st.number_input(label="RAD", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        tenth_column_input = st.number_input(label="TAX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        eleventh_column_input = st.number_input(label="PTRATIO", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
+        twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)   
+        thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-    selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
+        selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
-    generate_prediction_button = st.form_submit_button("Generate Prediction", width="content")
+        generate_prediction_button = st.form_submit_button("Generate Prediction", width=GENERATE_PREDICTIONS_BUTTON_WIDTH)
 
-if generate_prediction_button:
-    form_input_data = np.array([[first_column_input,
+    if generate_prediction_button:
+        form_input_data = np.array([[first_column_input,
                         second_column_input,
                         third_column_input,
                         fourth_column_input, 
@@ -119,97 +133,99 @@ if generate_prediction_button:
                         twelfth_column_input,
                         thirteenth_column_input]])
 
-    st.session_state.form_input_data = form_input_data
+        st.session_state.form_input_data = form_input_data
 
-    if np.all(form_input_data == DEFAULT_FORM_VALUE):
-        st.error("Form input fields can't all be equal to 0.0", width=FIELD_WIDTH)
-    elif first_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif first_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif second_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif second_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif third_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif third_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif fourth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif fourth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif fifth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif fifth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif sixth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif sixth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif seventh_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif seventh_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif eighth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif eighth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif ninth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif ninth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif tenth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif tenth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif eleventh_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif eleventh_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif twelfth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif twelfth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif thirteenth_column_input < MINIMUM_INPUT_VALUE:
-        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
-        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
-    else:        
-        if linear_model is not None and relu_model is not None and standard_scaler is not None:
-            input_scaled = standard_scaler.transform(form_input_data)
+        if np.all(form_input_data == DEFAULT_FORM_VALUE):
+            st.error("Form input fields can't all be equal to 0.0", width=FIELD_WIDTH)
+        elif first_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif first_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif second_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif second_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif third_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif third_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif fourth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif fourth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif fifth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif fifth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif sixth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif sixth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif seventh_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif seventh_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif eighth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif eighth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif ninth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif ninth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif tenth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif tenth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif eleventh_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif eleventh_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif twelfth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif twelfth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif thirteenth_column_input < MINIMUM_INPUT_VALUE:
+            st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
+            st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+        else:        
+            if linear_model is not None and relu_model is not None and standard_scaler is not None:
+                input_scaled = standard_scaler.transform(form_input_data)
             
-            prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else relu_model.predict(input_scaled)[0][0] * 1000
+                prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else relu_model.predict(input_scaled)[0][0] * 1000
 
-            machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER
+                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER
 
-            st.session_state.machine_learning_model = machine_learning_model
+                st.session_state.machine_learning_model = machine_learning_model
 
-            prediction_price_rounded = round(prediction, 2)
+                prediction_price_rounded = round(prediction, 2)
             
-            # Set house price to default house price since house price can never be 0.0$
-            if prediction_price_rounded == 0.0:
-                prediction_price_rounded = DEFAULT_HOUSE_PRICE
+                # Set house price to default house price since house price can never be 0.0$
+                if prediction_price_rounded == 0.0:
+                    prediction_price_rounded = DEFAULT_HOUSE_PRICE
 
-                st.session_state.display_prediction_info_message = True
+                    st.session_state.display_prediction_info_message = True
 
-            # Set prediction price rounded to string with default $
-            st.session_state.prediction_price_rounded = str(prediction_price_rounded) + "$"
+                # Set prediction price rounded to string with default $
+                st.session_state.prediction_price_rounded = str(prediction_price_rounded) + "$"
 
-            st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=FIELD_WIDTH)
+                st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=FIELD_WIDTH)
 
-            house_price_range_text = "Low"
-
-            if prediction_price_rounded >= LOW_PRICE_RANGE and prediction_price_rounded < AVERAGE_PRICE_RANGE:
                 house_price_range_text = "Low"
 
-            if prediction_price_rounded >= AVERAGE_PRICE_RANGE and prediction_price_rounded < HIGH_PRICE_RANGE:
-                house_price_range_text = "Average"
+                if prediction_price_rounded >= LOW_PRICE_RANGE and prediction_price_rounded < AVERAGE_PRICE_RANGE:
+                    house_price_range_text = "Low"
 
-            if prediction_price_rounded >= HIGH_PRICE_RANGE:
-                house_price_range_text = "High"
+                if prediction_price_rounded >= AVERAGE_PRICE_RANGE and prediction_price_rounded < HIGH_PRICE_RANGE:
+                    house_price_range_text = "Average"
 
-            st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
+                if prediction_price_rounded >= HIGH_PRICE_RANGE:
+                    house_price_range_text = "High"
+
+                st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
+
+input_features_form()
 
 if st.session_state.display_prediction_info_message:
     st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
@@ -220,59 +236,67 @@ st.space("xxsmall")
 
 st.header("Feedback")
 
-with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
-    st.write("Was the prediction helpful? Please let us know your feedback.")
+@st.fragment
+def feedback_form() -> None:
+    with st.form(key="feedback_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+        st.write("Was the prediction helpful? Please let us know your feedback.")
 
-    feedback_choice = st.radio(
-        label="**Option**",
-        options=["Correct", "Incorrect", "Unsure"],
-        index=0,
-        width=FIELD_WIDTH)
+        feedback_choice = st.radio(
+            label="**Option**",
+            options=["Correct", "Incorrect", "Unsure"],
+            index=0,
+            width=FIELD_WIDTH)
 
-    reason_comment = st.text_area(
-        label="**Reason**",
-        width=FIELD_WIDTH)
+        reason_comment = st.text_area(
+            label="**Reason**",
+            width=FIELD_WIDTH)
 
-    submit_feedback_button = st.form_submit_button("Submit Feedback", width="content")
+        submit_feedback_button = st.form_submit_button("Submit Feedback", width="content")
 
-if submit_feedback_button:
-    if st.session_state.form_input_data is None:
-        st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
-        st.stop()
+    if submit_feedback_button:
+        if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
+            st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
+            st.stop()
 
-    if reason_comment != "" and len(reason_comment) > REASON_COMMENT_MAXIMUM_LENGTH:
-        st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
-        st.stop()
+        if reason_comment != "" and len(reason_comment) > REASON_COMMENT_MAXIMUM_LENGTH:
+            st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
+            st.stop()
 
-    if reason_comment == "":
-        reason_comment = "No Reason Provided"
+        if reason_comment == "":
+            reason_comment = "No Reason Provided"
 
-    st.success("Thank you for your feedback!", width=FIELD_WIDTH)
+        st.session_state.feedback_choice = feedback_choice
+        st.session_state.reason_comment = reason_comment
 
-    form_and_feedback_data = np.append(
-        arr=st.session_state.form_input_data, 
-        values=[st.session_state.machine_learning_model, st.session_state.prediction_price_rounded, feedback_choice, reason_comment])
+        st.success("Thank you for your feedback!", width=FIELD_WIDTH)
 
-    feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
+feedback_form()
 
-    feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+st.session_state.form_input_data[13] = st.session_state.machine_learning_model
+st.session_state.form_input_data[14] = st.session_state.prediction_price_rounded
+st.session_state.form_input_data[15] = st.session_state.feedback_choice
+st.session_state.form_input_data[16] = st.session_state.reason_comment
+
+feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
+
+feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
-    if os.path.isfile(path=feedback_file_full_path):
-        feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+if os.path.isfile(path=feedback_file_full_path):
+    feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
         
-        feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
+    feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
 
-        feedback_data_new_row = {
-            "CRIM": form_and_feedback_data[0], "ZN": form_and_feedback_data[1], "INDUS": form_and_feedback_data[2], 
-            "CHAS": form_and_feedback_data[3], "NOX": form_and_feedback_data[4], "RM": form_and_feedback_data[5], 
-            "AGE": form_and_feedback_data[6], "DIS": form_and_feedback_data[7], "RAD": form_and_feedback_data[8], 
-            "TAX": form_and_feedback_data[9], "PTRATIO": form_and_feedback_data[10], "B": form_and_feedback_data[11], 
-            "LSTAT": form_and_feedback_data[12], "MachineLearningModel": form_and_feedback_data[13], "Prediction": form_and_feedback_data[14], 
-            "FeedbackChoice": form_and_feedback_data[15], "Comment": form_and_feedback_data[16]
-        }
-
-        feedback_data_frame_dictionaries.append(feedback_data_new_row)
+    feedback_data_new_row = {
+        "CRIM": st.session_state.form_input_data[0], "ZN": st.session_state.form_input_data[1], "INDUS": st.session_state.form_input_data[2], 
+        "CHAS": st.session_state.form_input_data[3], "NOX": st.session_state.form_input_data[4], "RM": st.session_state.form_input_data[5], 
+        "AGE": st.session_state.form_input_data[6], "DIS": st.session_state.form_input_data[7], "RAD": st.session_state.form_input_data[8], 
+        "TAX": st.session_state.form_input_data[9], "PTRATIO": st.session_state.form_input_data[10], "B": st.session_state.form_input_data[11], 
+        "LSTAT": st.session_state.form_input_data[12], "MachineLearningModel": st.session_state.form_input_data[13], "Prediction": st.session_state.form_input_data[14], 
+        "FeedbackChoice": st.session_state.form_input_data[15], "Comment": st.session_state.form_input_data[16]
+    }
     
-        new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
+    feedback_data_frame_dictionaries.append(feedback_data_new_row)
+    
+    new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
 
-        new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
+    new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
