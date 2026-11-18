@@ -155,6 +155,26 @@ if generate_prediction_button:
         st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
     elif eighth_column_input > MAXIMUM_INPUT_VALUE:
         st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif ninth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif ninth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif tenth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif tenth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif eleventh_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif eleventh_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif twelfth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif twelfth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif thirteenth_column_input < MINIMUM_INPUT_VALUE:
+        st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
+    elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
+        st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=FIELD_WIDTH)
     else:        
         if linear_model is not None and relu_model is not None and standard_scaler is not None:
             input_scaled = standard_scaler.transform(form_input_data)
