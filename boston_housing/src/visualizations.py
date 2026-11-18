@@ -33,6 +33,12 @@ st.space("xxsmall")
 tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
 
 with tabs[0]:
+    st.space("xxsmall")
+    
+    st.markdown("#### Description")
+    
+    st.write("This visualization is about the Boston housing dataset Data Frame correlation heatmap.")
+    
     with st.spinner("Loading visualization..."):
         data_frame = get_data_frame()
 
@@ -45,6 +51,12 @@ with tabs[0]:
         st.pyplot(figure)
 
 with tabs[1]:
+    st.space("xxsmall")
+    
+    st.markdown("#### Description")
+    
+    st.write("This visualization is about a Boston map with the Boston latitude and longitude.")
+    
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
         "latitude": [BOSTON_LATITUDE],
         "longitude": [BOSTON_LONGITUDE]
