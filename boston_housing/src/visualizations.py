@@ -57,6 +57,8 @@ with tabs[1]:
     
     st.write("This visualization is about a Boston map with the Boston latitude and longitude.")
     
+    st.space("xxsmall")
+
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
         "latitude": [BOSTON_LATITUDE],
         "longitude": [BOSTON_LONGITUDE]
