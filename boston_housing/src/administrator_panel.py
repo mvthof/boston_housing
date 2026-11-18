@@ -43,7 +43,7 @@ if not st.session_state.authenticated:
                 time.sleep(0.75)
                 st.rerun()
 
-def remove_last_character(series: pd.Series):
+def remove_last_character(series: pd.Series) -> pd.Series:
     return series.apply(
         lambda value: value[:-1] if isinstance(value, str) and len(value) > 0 else value
     )

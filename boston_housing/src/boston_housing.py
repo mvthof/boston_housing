@@ -33,7 +33,7 @@ BOSTON_HOUSING_DATASET_VERSION = 1
 REQUIRED_PYTHON_VERSION = "3.10"
 
 
-def execute():    
+def execute() -> tuple[float, float, float, float, float, float]:    
     python_version = platform.python_version()[:4]
 
     if python_version != REQUIRED_PYTHON_VERSION:
@@ -148,7 +148,7 @@ def execute():
     X_train_scaled = standard_scaler.fit_transform(X_train)
     X_test_scaled = standard_scaler.transform(X_test)
     
-    def get_linear_model():
+    def get_linear_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation=None),
@@ -163,7 +163,7 @@ def execute():
 
         return model
 
-    def get_relu_model():
+    def get_relu_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation="relu"),
@@ -207,7 +207,7 @@ def execute():
         epochs=EPOCHS,
         verbose=1)
 
-    def plot_loss(history):
+    def plot_loss(history) -> None:
         plt.figure(figsize=(20, 5))
         plt.plot(history.history['loss'], 'g', label='Training Loss')
         plt.plot(history.history['val_loss'], 'b', label='Validation Loss')

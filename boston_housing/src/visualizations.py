@@ -16,7 +16,7 @@ CORRELATION_HEATMAP_TAB = "Correlation Heatmap"
 BOSTON_MAP_TAB = "Boston Map"
 
 
-def get_data_frame():
+def get_data_frame() -> pd.DataFrame:
     # This is Python 3.10 or earlier Python version specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
 

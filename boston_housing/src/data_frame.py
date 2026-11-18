@@ -6,7 +6,7 @@ from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_V
 from constants import FIELD_WIDTH
 
 
-def get_data_frame():
+def get_data_frame()  -> pd.DataFrame:
     # This is Python 3.10 or earlier Python version specific code
     boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
 

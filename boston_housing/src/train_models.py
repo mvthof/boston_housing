@@ -85,7 +85,7 @@ if train_models_button:
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
-def view_metrics_dialog():
+def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
     st.write("Linear Model (Model #1)")
@@ -125,8 +125,8 @@ if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
     st.session_state.display_delete_success_message = None
 
 @st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
-def delete_models_confirmation_dialog(message):
-    st.write(message)
+def delete_models_confirmation_dialog() -> None:
+    st.write("Are you sure you want to delete all the trained Models?")
     
     st.space("small")
    
@@ -148,7 +148,7 @@ delete_models_button = st.button("Delete Models", width="content")
 
 if delete_models_button:
     if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
-        delete_models_confirmation_dialog(message="Are you sure you want to delete all the trained Models?")
+        delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:
     st.success(f"Deleted all trained Models successfully!", width=FIELD_WIDTH)

@@ -26,7 +26,7 @@ THEMES = {
 if THEME not in st.session_state:
     st.session_state.theme = LIGHT
 
-def change_theme():
+def change_theme() -> None:
     current_theme = st.session_state.theme
     
     st.session_state.theme = DARK if current_theme == LIGHT else LIGHT
