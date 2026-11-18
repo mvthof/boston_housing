@@ -1,4 +1,8 @@
-﻿import streamlit as st
+﻿import os
+import streamlit as st
+import pandas as pd
+
+from constants import CONTACT_US_FILE_PATH, FIELD_WIDTH, SRC_FOLDER_NAME
 
 
 THEME = "theme"
@@ -21,6 +25,8 @@ THEMES = {
         "theme.textColor": WHITE,
     },
 }
+
+MESSAGE_MAXIMUM_LENGTH = 300
 
 
 if THEME not in st.session_state:
@@ -45,6 +51,57 @@ st.space("xsmall")
 st.badge(label="New", icon=None, color="green", width="content", help=None)
 
 st.button("Dark Mode / Light Mode", on_click=change_theme)
+
+st.space("xxsmall")
+
+st.write("Troubleshooting?")
+
+@st.dialog(title="Send us a message if you're troubleshooting on our website!", width="medium", dismissible=True)
+def contact_us_dialog() -> None:
+    st.space("xxsmall")
+
+    with st.form(key="contact_us_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+        name = st.text_input(label="**Name**", type="default", help=None)
+        email = st.text_input(label="**Email address**", type="email", help=None)
+        message = st.text_area(label="**Message**", help=None)
+
+        send_message_button = st.form_submit_button("Send Message", width="content")
+
+    if send_message_button:
+        if "@" not in email:
+            st.error("Specify an @ character in your email address.")
+            st.stop()
+        elif message != "" and len(message) > MESSAGE_MAXIMUM_LENGTH:
+            st.error(f"The message from the form must be specified in less than {MESSAGE_MAXIMUM_LENGTH} characters.", width=FIELD_WIDTH)
+            st.stop()
+        else:
+            st.success("Thank you for your message!", width=FIELD_WIDTH)
+
+            contact_us_full_path = os.path.abspath(CONTACT_US_FILE_PATH)
+
+            contact_us_full_path = contact_us_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+    
+            if os.path.isfile(path=contact_us_full_path):
+                contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_full_path, sep=",", header=0)
+        
+                contact_us_data_frame_dictionaries = contact_us_data_frame.to_dict("records")
+
+            contact_us_data_new_row = {
+                "Name": name, 
+                "Email": email, 
+                "Message": message
+            }
+    
+            contact_us_data_frame_dictionaries.append(contact_us_data_new_row)
+    
+            new_contact_us_data_frame = pd.DataFrame(data=contact_us_data_frame_dictionaries)
+
+            new_contact_us_data_frame.to_csv(path_or_buf=contact_us_full_path, index=False)
+
+contact_us_button = st.button("Contact Us", width="content")
+
+if contact_us_button:
+    contact_us_dialog()
 
 st.space("xxsmall")
 

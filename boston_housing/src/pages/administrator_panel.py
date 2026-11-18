@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import time
 
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
+from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH, CONTACT_US_FILE_PATH
 
 
 LOGOUT_BUTTON_WIDTH = 94
@@ -87,6 +87,35 @@ if st.session_state.authenticated:
             feedback_data_frame_summary = feedback_data_frame.describe().T
 
             st.table(data=feedback_data_frame_summary)
+
+    contact_us_full_path = os.path.abspath(CONTACT_US_FILE_PATH)
+
+    contact_us_full_path = contact_us_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+
+    if os.path.isfile(path=contact_us_full_path):
+        contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_full_path, sep=",", header=0)
+
+        if contact_us_data_frame.empty:
+            st.warning("Contact Us Data Frame is empty.", width=FIELD_WIDTH)
+            
+            st.space("xxsmall")
+
+        if not contact_us_data_frame.empty:
+            st.header("Contact Us Data Frame")
+
+            rows_per_page = 10
+            total_pages = (len(contact_us_data_frame) + rows_per_page - 1) // rows_per_page
+
+            contact_us_data_frame_slot = st.empty()
+
+            with st.container(horizontal_alignment="right"):
+                page = st.pagination(num_pages=total_pages)
+
+            start_index = (page - 1) * rows_per_page
+            end_index = start_index + rows_per_page
+    
+            contact_us_data_frame_slot.dataframe(
+                data=contact_us_data_frame.iloc[start_index:end_index])
 
     logout_button = st.button("Logout", width=LOGOUT_BUTTON_WIDTH)
 
