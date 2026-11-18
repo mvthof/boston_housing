@@ -2,7 +2,7 @@
 import streamlit as st
 import datetime
 
-from constants import SRC_FOLDER_NAME
+from constants import CSS_FOLDER_NAME
 
 
 STREAMLIT_PAGE_TITLE = "Machine Learning Application"
@@ -11,24 +11,24 @@ st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sideb
 
 STREAMLIT_STYLE_CSS_FILE_NAME = "streamlit_style.css"
 
-SRC_FOLDER_STYLE_CSS_FILE_PATH = os.path.join(SRC_FOLDER_NAME, STREAMLIT_STYLE_CSS_FILE_NAME)
+SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH = os.path.join(os.getcwd(), CSS_FOLDER_NAME, STREAMLIT_STYLE_CSS_FILE_NAME)
 
 
 if os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
     with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
 
-if os.path.isfile(path=SRC_FOLDER_STYLE_CSS_FILE_PATH):
-    with open(SRC_FOLDER_STYLE_CSS_FILE_PATH) as file:
+if os.path.isfile(path=SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH):
+    with open(SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
 
-home_page = st.Page(page="home.py", title="Home", url_path=None)
-train_models_page = st.Page(page="train_models.py", title="Train Models", url_path="train-models")
-predictions_page = st.Page(page="predictions.py", title="Predictions", url_path="predictions")
-data_frame_page = st.Page(page="data_frame.py", title="Data Frame", url_path="data-frame")
-visualization_page = st.Page(page="visualizations.py", title="Visualizations", url_path="visualizations")
-administrator_panel_page = st.Page(page="administrator_panel.py", title="Administrator Panel", url_path="administrator-panel")
-settings_page = st.Page(page="settings.py", title="Settings", url_path="settings")
+home_page = st.Page(page="pages/home.py", title="Home", url_path=None)
+train_models_page = st.Page(page="pages/train_models.py", title="Train Models", url_path="train-models")
+predictions_page = st.Page(page="pages/predictions.py", title="Predictions", url_path="predictions")
+data_frame_page = st.Page(page="pages/data_frame.py", title="Data Frame", url_path="data-frame")
+visualization_page = st.Page(page="pages/visualizations.py", title="Visualizations", url_path="visualizations")
+administrator_panel_page = st.Page(page="pages/administrator_panel.py", title="Administrator Panel", url_path="administrator-panel")
+settings_page = st.Page(page="pages/settings.py", title="Settings", url_path="settings")
 
 current_year = datetime.datetime.now().year
 

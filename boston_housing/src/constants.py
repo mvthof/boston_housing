@@ -1,6 +1,7 @@
 import os
 
 
+CSS_FOLDER_NAME = "css"
 DATA_FOLDER_NAME = "data"
 SRC_FOLDER_NAME = "src"
 

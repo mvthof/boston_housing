@@ -2,7 +2,7 @@ import tensorflow as tf
 import joblib
 
 from src.boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
-from src.framework_extensions import load_keras_model
+from src.extensions.framework_extensions import load_keras_model
 
 
 def test_linear_model():
