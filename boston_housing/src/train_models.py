@@ -18,6 +18,10 @@ LOSS_LABEL = "Loss"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
 R_SQUARED_LABEL = "R squared (R2)"
 
+LOSS_METRIC_HELP_PARAMETER = "Loss is a function that measures how far a machine learning model's predictions are from the actual values during training, with lower loss indicating better performance."
+MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
+R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
+
 METRICS_ARRAY = "metrics_array"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
@@ -89,26 +93,26 @@ def view_metrics_dialog():
     left_column, middle_column, right_column = st.columns(3)
 
     with left_column:
-        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[0])
+        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[0], help=LOSS_METRIC_HELP_PARAMETER)
 
     with middle_column:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[1])
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
     with right_column:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2])
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.write("RELU Model (Model #2)")
 
     left_column, middle_column, right_column = st.columns(3)
 
     with left_column:
-        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[3])
+        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[3], help=LOSS_METRIC_HELP_PARAMETER)
 
     with middle_column:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[4])
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
     with right_column:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[5])
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.space("xxsmall")
         

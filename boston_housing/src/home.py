@@ -14,7 +14,7 @@ with column_two:
 
     st.space("xxsmall")
 
-    st.write("Get fast house price predictions in seconds.")
+    st.write("Get house price predictions in seconds.")
 
     st.space("xxsmall")
 
