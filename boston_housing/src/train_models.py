@@ -90,28 +90,28 @@ def view_metrics_dialog() -> None:
 
     st.write("Linear Model (Model #1)")
 
-    left_column, middle_column, right_column = st.columns(3)
+    columns = st.columns(3)
 
-    with left_column:
+    with columns[0]:
         st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[0], help=LOSS_METRIC_HELP_PARAMETER)
 
-    with middle_column:
+    with columns[1]:
         st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
-    with right_column:
+    with columns[2]:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.write("RELU Model (Model #2)")
 
-    left_column, middle_column, right_column = st.columns(3)
+    columns = st.columns(3)
 
-    with left_column:
+    with columns[0]:
         st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[3], help=LOSS_METRIC_HELP_PARAMETER)
 
-    with middle_column:
+    with columns[1]:
         st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
-    with right_column:
+    with columns[2]:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.space("xxsmall")

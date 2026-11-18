@@ -30,9 +30,9 @@ st.title("📈 Boston Housing Dataset Visualizations")
 
 st.space("xxsmall")
 
-tab_one, tab_two = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
+tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
 
-with tab_one:
+with tabs[0]:
     with st.spinner("Loading visualization..."):
         data_frame = get_data_frame()
 
@@ -44,7 +44,7 @@ with tab_one:
 
         st.pyplot(figure)
 
-with tab_two:
+with tabs[1]:
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
         "latitude": [BOSTON_LATITUDE],
         "longitude": [BOSTON_LONGITUDE]

@@ -7,9 +7,9 @@ st.space("xxlarge")
 
 st.space("xxlarge")
 
-column_one, column_two, column_three = st.columns([2, 3, 2])
+columns = st.columns([2, 3, 2])
 
-with column_two:
+with columns[1]:
     st.title("🏡 Boston Housing House Predictions")
 
     st.space("xxsmall")
