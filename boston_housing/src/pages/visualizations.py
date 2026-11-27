@@ -9,6 +9,9 @@ from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_V
 from constants import FIELD_WIDTH
 
 
+LATITUDE = "latitude"
+LONGITUDE = "longitude"
+
 BOSTON_LATITUDE = 42.3601
 BOSTON_LONGITUDE = -71.0589
 
@@ -59,9 +62,11 @@ with tabs[1]:
     
     st.space("xxsmall")
 
+    st.badge(label="Graph not fully implemented", icon=None, color="gray", width="content", help=None)
+    
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
-        "latitude": [BOSTON_LATITUDE],
-        "longitude": [BOSTON_LONGITUDE]
+        LATITUDE: [BOSTON_LATITUDE],
+        LONGITUDE: [BOSTON_LONGITUDE]
     })
 
     view_state = pdk.ViewState(
