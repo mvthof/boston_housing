@@ -60,11 +60,10 @@
     <Content Include="Dockerfile" />
     <Content Include="pytest.ini" />
     <Content Include="requirements.txt" />
-    <Content Include="src\css\streamlit_style.css" />
+    <Content Include="src\streamlit_style.css" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="infra\" />
-    <Folder Include="src\css\" />
     <Folder Include="src\extensions\" />
     <Folder Include="src\pages\" />
     <Folder Include="tests\" />

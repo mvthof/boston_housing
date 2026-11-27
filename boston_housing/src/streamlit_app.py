@@ -2,24 +2,22 @@
 import streamlit as st
 import datetime
 
-from constants import CSS_FOLDER_NAME
-
 
 STREAMLIT_PAGE_TITLE = "Machine Learning Application"
 
-st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sidebar_state="expanded")
-
 STREAMLIT_STYLE_CSS_FILE_NAME = "streamlit_style.css"
 
-SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH = os.path.join(os.getcwd(), CSS_FOLDER_NAME, STREAMLIT_STYLE_CSS_FILE_NAME)
+CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH = os.path.join(os.getcwd(), STREAMLIT_STYLE_CSS_FILE_NAME)
 
+
+st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sidebar_state="expanded")
 
 if os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
     with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
 
-if os.path.isfile(path=SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH):
-    with open(SRC_CSS_FOLDER_STYLE_CSS_FILE_PATH) as file:
+if os.path.isfile(path=CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH):
+    with open(CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH) as file:
         st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
 
 home_page = st.Page(page="pages/home.py", title="Home", url_path=None)
