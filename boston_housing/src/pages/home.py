@@ -10,7 +10,7 @@ st.space("xxlarge")
 columns = st.columns([2, 3, 2])
 
 with columns[1]:
-    st.title("🏡 Boston Housing House Predictions")
+    st.title("🏡 Boston Housing House Price Predictions")
 
     st.space("xxsmall")
 
