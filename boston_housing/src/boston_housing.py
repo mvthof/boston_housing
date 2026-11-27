@@ -416,7 +416,6 @@ def execute() -> tuple[float, float, float, float, float, float]:
     )
 
     plt.axhline(0, color='red', linestyle='--', linewidth=2)
-
     plt.xlabel("Predicted Price")
     plt.ylabel("Residual (Actual - Predicted)")
     plt.title("Residual Plot for Linear Regression")
@@ -438,7 +437,6 @@ def execute() -> tuple[float, float, float, float, float, float]:
     )
 
     plt.axvline(0, color='red', linestyle='--', linewidth=2)
-
     plt.title("Distribution of Residuals", fontsize=16)
     plt.xlabel("Residual (Actual - Predicted)")
     plt.ylabel("Frequency")
@@ -448,7 +446,9 @@ def execute() -> tuple[float, float, float, float, float, float]:
     # Outlier detection plot
 
     plt.figure(figsize=(16, 10))
+
     sns.boxplot(data=boston_housing_data_frame, orient="h", palette="viridis")
+    
     plt.title("Outlier Detection Across Housing Dataset Features")
     plt.xlabel("Value Range")
     plt.ylabel("Features")
