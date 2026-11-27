@@ -130,9 +130,9 @@ def delete_models_confirmation_dialog() -> None:
     
     st.space("small")
    
-    col1, col2 = st.columns(2)
+    columns = st.columns(2)
 
-    with col1:
+    with columns[0]:
         if st.button("Yes", width=DELETE_MODELS_BUTTON_WIDTH):
             os.remove(path=LINEAR_MODEL_FILE_NAME)
             os.remove(path=RELU_MODEL_FILE_NAME)
@@ -140,7 +140,7 @@ def delete_models_confirmation_dialog() -> None:
             st.session_state.display_delete_success_message = True
             st.rerun()
 
-    with col2:
+    with columns[1]:
         if st.button("No", width=DELETE_MODELS_BUTTON_WIDTH):
             st.rerun()
 
