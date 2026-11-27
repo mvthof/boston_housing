@@ -338,7 +338,9 @@ def execute() -> tuple[float, float, float, float, float, float]:
     shap.summary_plot(
         shap_values.values,
         X_train,
-        feature_names=boston_housing.feature_names
+        feature_names=boston_housing.feature_names,
+        color_bar=True,
+        show=False
     )
 
     shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
