@@ -81,15 +81,22 @@ def contact_us_dialog() -> None:
 
             contact_us_full_path = contact_us_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
+            contact_us_data_frame = None
+            contact_us_data_frame_columns = ["Name", "Email", "Message"]
+
             if os.path.isfile(path=contact_us_full_path):
                 contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_full_path, sep=",", header=0)
-        
-                contact_us_data_frame_dictionaries = contact_us_data_frame.to_dict("records")
+            else:
+                contact_us_data_frame = pd.DataFrame(data=None, columns=contact_us_data_frame_columns)
+
+                contact_us_data_frame.to_csv(path_or_buf=contact_us_full_path, sep=",", index=False)
+
+            contact_us_data_frame_dictionaries = contact_us_data_frame.to_dict("records")
 
             contact_us_data_new_row = {
-                "Name": name, 
-                "Email": email, 
-                "Message": message
+                contact_us_data_frame_columns[0]: name, 
+                contact_us_data_frame_columns[1]: email, 
+                contact_us_data_frame_columns[2]: message
             }
     
             contact_us_data_frame_dictionaries.append(contact_us_data_new_row)
