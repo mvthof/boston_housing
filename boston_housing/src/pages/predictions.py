@@ -216,7 +216,8 @@ def input_features_form() -> None:
 
                 st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
 
-input_features_form()
+with st.skeleton(height=600):
+    input_features_form()
 
 if st.session_state.display_prediction_info_message:
     st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
@@ -285,4 +286,5 @@ def feedback_form() -> None:
 
             new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
 
-feedback_form()
+with st.skeleton(height=600):
+    feedback_form()

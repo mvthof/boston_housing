@@ -56,7 +56,7 @@ st.space("xxsmall")
 
 st.write("Troubleshooting?")
 
-@st.dialog(title="Send us a message if you're troubleshooting on our website!", width="medium", dismissible=True)
+@st.dialog(title="If you're troubleshooting or have any questions, send us a message!", width="medium", dismissible=True)
 def contact_us_dialog() -> None:
     st.space("xxsmall")
 
