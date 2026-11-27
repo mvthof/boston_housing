@@ -1,4 +1,5 @@
 ﻿import os
+import time
 import streamlit as st
 import pandas as pd
 
@@ -104,6 +105,10 @@ def contact_us_dialog() -> None:
             new_contact_us_data_frame = pd.DataFrame(data=contact_us_data_frame_dictionaries)
 
             new_contact_us_data_frame.to_csv(path_or_buf=contact_us_full_path, index=False)
+
+            time.sleep(1.75)
+
+            st.rerun()
 
 contact_us_button = st.button("Contact Us", width="content")
 
