@@ -265,24 +265,39 @@ def feedback_form() -> None:
 
         feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
+        feedback_data_frame_columns = ["CRIM", "ZN", "INDUS", 
+                                       "CHAS", "NOX", "RM",
+                                       "AGE", "DIS", "RAD",
+                                       "TAX", "PTRATIO", "B",
+                                       "LSTAT",  "MachineLearningModel", "Prediction",
+                                       "FeedbackChoice", "Comment"]
+        feedback_data_frame = None
+
         if os.path.isfile(path=feedback_file_full_path):
             feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
-        
-            feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
+        else:
+            feedback_data_frame = pd.DataFrame(data=None, columns=feedback_data_frame_columns)
 
-            feedback_data_new_row = {
-                "CRIM": st.session_state.form_input_data[0], "ZN": st.session_state.form_input_data[1], "INDUS": st.session_state.form_input_data[2], 
-                "CHAS": st.session_state.form_input_data[3], "NOX": st.session_state.form_input_data[4], "RM": st.session_state.form_input_data[5], 
-                "AGE": st.session_state.form_input_data[6], "DIS": st.session_state.form_input_data[7], "RAD": st.session_state.form_input_data[8], 
-                "TAX": st.session_state.form_input_data[9], "PTRATIO": st.session_state.form_input_data[10], "B": st.session_state.form_input_data[11], 
-                "LSTAT": st.session_state.form_input_data[12], "MachineLearningModel": st.session_state.form_input_data[13], "Prediction": st.session_state.form_input_data[14], 
-                "FeedbackChoice": st.session_state.form_input_data[15], "Comment": st.session_state.form_input_data[16]
-            }
-    
-            feedback_data_frame_dictionaries.append(feedback_data_new_row)
-    
-            new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
+            feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, sep=",", index=False)
 
-            new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
+        feedback_data_frame_dictionaries = feedback_data_frame.to_dict("records")
+
+        feedback_data_new_row = {
+            feedback_data_frame_columns[0]: st.session_state.form_input_data[0], feedback_data_frame_columns[1]: st.session_state.form_input_data[1], 
+            feedback_data_frame_columns[2]: st.session_state.form_input_data[2], feedback_data_frame_columns[3]: st.session_state.form_input_data[3], 
+            feedback_data_frame_columns[4]: st.session_state.form_input_data[4], feedback_data_frame_columns[5]: st.session_state.form_input_data[5], 
+            feedback_data_frame_columns[6]: st.session_state.form_input_data[6], feedback_data_frame_columns[7]: st.session_state.form_input_data[7], 
+            feedback_data_frame_columns[8]: st.session_state.form_input_data[8], feedback_data_frame_columns[9]: st.session_state.form_input_data[9], 
+            feedback_data_frame_columns[10]: st.session_state.form_input_data[10], feedback_data_frame_columns[11]: st.session_state.form_input_data[11], 
+            feedback_data_frame_columns[12]: st.session_state.form_input_data[12], feedback_data_frame_columns[13]: st.session_state.form_input_data[13], 
+            feedback_data_frame_columns[14]: st.session_state.form_input_data[14], feedback_data_frame_columns[15]: st.session_state.form_input_data[15], 
+            feedback_data_frame_columns[16]: st.session_state.form_input_data[16]
+        }
+    
+        feedback_data_frame_dictionaries.append(feedback_data_new_row)
+    
+        new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
+
+        new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
 
 feedback_form()
