@@ -7,6 +7,7 @@ import random
 import os
 import joblib
 import platform
+import shap
 
 from keras.layers import Input
 from keras.layers import Dense
@@ -15,6 +16,7 @@ from sklearn.datasets import fetch_openml
 from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+from constants import SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
@@ -324,6 +326,34 @@ def execute() -> tuple[float, float, float, float, float, float]:
 
         print()
 
+    # SHAP Feature importance plot
+
+    explainer = shap.Explainer(
+        linear_model,
+        X_train[:100]
+    )
+
+    shap_values = explainer(X_train)
+
+    shap.summary_plot(
+        shap_values.values,
+        X_train,
+        feature_names=boston_housing.feature_names
+    )
+
+    shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
+
+    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+    plt.legend().remove()
+
+    plt.savefig(
+        shap_plot_full_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
 
     # Correlation matrix heatmap seaborn
 
