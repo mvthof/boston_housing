@@ -78,8 +78,8 @@ if train_models_button:
         linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score = train_models()    
         
         st.session_state.metrics_array = np.array([
-            linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score,
-            relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score
+            round(linear_model_loss, 6), round(linear_model_mean_absolute_error_variable, 6), round(linear_r2_score, 6),
+            round(relu_model_loss, 6), round(relu_model_mean_absolute_error_variable, 6), round(relu_r2_score, 6),
         ])
         
         st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
