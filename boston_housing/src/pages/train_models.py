@@ -163,12 +163,12 @@ if st.session_state.display_delete_success_message:
     
     st.rerun()
 
-refresh_button = st.button(label="Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
-
-if refresh_button:
-    st.rerun()
-
 clear_cache_button = st.button(label="Clear Cache", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if clear_cache_button:
     st.session_state.clear()
+
+refresh_button = st.button(label="Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
+
+if refresh_button:
+    st.rerun()

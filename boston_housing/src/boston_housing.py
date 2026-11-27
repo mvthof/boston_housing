@@ -347,6 +347,13 @@ def execute() -> tuple[float, float, float, float, float, float]:
 
     shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
 
+    ax = plt.gca()
+    
+    legend = ax.get_legend()
+    
+    if legend:
+        legend.remove()
+
     plt.savefig(
         shap_plot_full_path,
         dpi=300,
