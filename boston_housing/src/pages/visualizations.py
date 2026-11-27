@@ -1,4 +1,5 @@
-﻿import streamlit as st
+﻿import os
+import streamlit as st
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -6,7 +7,7 @@ import pydeck as pdk
 
 from sklearn.datasets import fetch_openml
 from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_VERSION
-from constants import FIELD_WIDTH
+from constants import FIELD_WIDTH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 LATITUDE = "latitude"
@@ -16,6 +17,7 @@ BOSTON_LATITUDE = 42.3601
 BOSTON_LONGITUDE = -71.0589
 
 CORRELATION_HEATMAP_TAB = "Correlation Heatmap"
+SHAP_PLOT_TAB = "Shap Plot"
 BOSTON_MAP_TAB = "Boston Map"
 
 
@@ -33,7 +35,7 @@ st.title("📈 Boston Housing Dataset Visualizations")
 
 st.space("xxsmall")
 
-tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
+tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, SHAP_PLOT_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
 
 with tabs[0]:
     st.space("xxsmall")
@@ -54,6 +56,24 @@ with tabs[0]:
         st.pyplot(figure)
 
 with tabs[1]:
+    st.space("xxsmall")
+    
+    st.markdown("#### Description")
+    
+    st.write("""
+    This visualization is about a SHAP feature importances plot based on the Boston Housing dataset.
+    Ignore the legend.
+    """)
+    
+    st.space("xxsmall")
+
+    shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
+
+    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+    st.image(shap_plot_full_path, caption=None, width="content")
+
+with tabs[2]:
     st.space("xxsmall")
     
     st.markdown("#### Description")
