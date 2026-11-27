@@ -163,3 +163,8 @@ refresh_button = st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if refresh_button:
     st.rerun()
+
+clear_cache_button = st.button("Clear Cache", width=DELETE_MODELS_BUTTON_WIDTH)
+
+if clear_cache_button:
+    st.session_state.clear()
