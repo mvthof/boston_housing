@@ -71,7 +71,7 @@ if linear_model_file is not None and relu_model_file is not None:
 if METRICS_ARRAY not in st.session_state:
     st.session_state.metrics_array = np.zeros(METRICS_COUNT, dtype=int)
 
-train_models_button = st.button("Train Models", width=DELETE_MODELS_BUTTON_WIDTH)
+train_models_button = st.button(label="Train Models", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
     with st.spinner("Training Models..."):
@@ -116,7 +116,7 @@ def view_metrics_dialog() -> None:
 
     st.space("xxsmall")
         
-view_metrics_button = st.button("View Metrics", width=DELETE_MODELS_BUTTON_WIDTH)
+view_metrics_button = st.button(label="View Metrics", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
@@ -133,7 +133,9 @@ def delete_models_confirmation_dialog() -> None:
     columns = st.columns(2)
 
     with columns[0]:
-        if st.button("Yes", width=DELETE_MODELS_BUTTON_WIDTH):
+        yes_button = st.button(label="Yes", width=DELETE_MODELS_BUTTON_WIDTH)
+
+        if yes_button:
             os.remove(path=LINEAR_MODEL_FILE_NAME)
             os.remove(path=RELU_MODEL_FILE_NAME)
             os.remove(path=STANDARD_SCALER_FILE_NAME)
@@ -141,10 +143,12 @@ def delete_models_confirmation_dialog() -> None:
             st.rerun()
 
     with columns[1]:
-        if st.button("No", width=DELETE_MODELS_BUTTON_WIDTH):
+        no_button = st.button(label="No", width=DELETE_MODELS_BUTTON_WIDTH)
+
+        if no_button:
             st.rerun()
 
-delete_models_button = st.button("Delete Models", width="content")
+delete_models_button = st.button(label="Delete Models", width="content")
 
 if delete_models_button:
     if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
@@ -159,12 +163,12 @@ if st.session_state.display_delete_success_message:
     
     st.rerun()
 
-refresh_button = st.button("Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
+refresh_button = st.button(label="Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if refresh_button:
     st.rerun()
 
-clear_cache_button = st.button("Clear Cache", width=DELETE_MODELS_BUTTON_WIDTH)
+clear_cache_button = st.button(label="Clear Cache", width=DELETE_MODELS_BUTTON_WIDTH)
 
 if clear_cache_button:
     st.session_state.clear()

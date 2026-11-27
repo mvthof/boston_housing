@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import time
 
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH, CONTACT_US_FILE_PATH
+from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH, CONTACT_US_DATA_FILE_PATH
 
 
 LOGOUT_BUTTON_WIDTH = 94
@@ -31,7 +31,7 @@ if not st.session_state.authenticated:
             type="password", 
             width=FIELD_WIDTH)
         
-        submit_password_button = st.form_submit_button("Submit Password", width="content")
+        submit_password_button = st.form_submit_button(label="Submit Password", width="content")
 
         if submit_password_button:
             if password != st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
@@ -39,8 +39,11 @@ if not st.session_state.authenticated:
 
             if password == st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
                 st.session_state.authenticated = True
+                
                 st.success("Login successfull!")
+                
                 time.sleep(0.75)
+                
                 st.rerun()
 
 def remove_last_character(series: pd.Series) -> pd.Series:
@@ -88,12 +91,12 @@ if st.session_state.authenticated:
 
             st.table(data=feedback_data_frame_summary)
 
-    contact_us_full_path = os.path.abspath(CONTACT_US_FILE_PATH)
+    contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 
-    contact_us_full_path = contact_us_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+    contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
 
-    if os.path.isfile(path=contact_us_full_path):
-        contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_full_path, sep=",", header=0)
+    if os.path.isfile(path=contact_us_data_full_path):
+        contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
 
         if contact_us_data_frame.empty:
             st.warning("Contact Us Data Frame is empty.", width=FIELD_WIDTH)
@@ -117,8 +120,9 @@ if st.session_state.authenticated:
             contact_us_data_frame_slot.dataframe(
                 data=contact_us_data_frame.iloc[start_index:end_index])
 
-    logout_button = st.button("Logout", width=LOGOUT_BUTTON_WIDTH)
+    logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
 
     if logout_button:
         st.session_state.authenticated = False
+        
         st.rerun()

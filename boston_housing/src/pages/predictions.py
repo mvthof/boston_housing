@@ -105,7 +105,7 @@ def input_features_form() -> None:
     
         selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
-        generate_prediction_button = st.form_submit_button("Generate Prediction", width=GENERATE_PREDICTIONS_BUTTON_WIDTH)
+        generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTIONS_BUTTON_WIDTH)
 
     if generate_prediction_button:
         form_input_data = np.array([[first_column_input,
@@ -242,7 +242,7 @@ def feedback_form() -> None:
             label="**Reason**",
             width=FIELD_WIDTH)
 
-        submit_feedback_button = st.form_submit_button("Submit Feedback", width="content")
+        submit_feedback_button = st.form_submit_button(label="Submit Feedback", width="content")
 
     if submit_feedback_button:
         if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:

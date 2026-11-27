@@ -3,7 +3,7 @@ import time
 import streamlit as st
 import pandas as pd
 
-from constants import CONTACT_US_FILE_PATH, FIELD_WIDTH, SRC_FOLDER_NAME
+from constants import CONTACT_US_DATA_FILE_PATH, FIELD_WIDTH, SRC_FOLDER_NAME
 
 
 THEME = "theme"
@@ -51,7 +51,7 @@ st.space("xsmall")
 
 st.badge(label="New", icon=None, color="green", width="content", help=None)
 
-st.button("Light Mode / Dark Mode", on_click=change_theme)
+st.button(label="Light Mode / Dark Mode", on_click=change_theme)
 
 st.space("xxsmall")
 
@@ -66,7 +66,7 @@ def contact_us_dialog() -> None:
         email = st.text_input(label="**Email address**", type="email", help=None)
         message = st.text_area(label="**Message**", help=None)
 
-        send_message_button = st.form_submit_button("Send Message", width="content")
+        send_message_button = st.form_submit_button(label="Send Message", width="content")
 
     if send_message_button:
         if "@" not in email:
@@ -78,19 +78,19 @@ def contact_us_dialog() -> None:
         else:
             st.success("Thank you for your message!", width=FIELD_WIDTH)
 
-            contact_us_full_path = os.path.abspath(CONTACT_US_FILE_PATH)
+            contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 
-            contact_us_full_path = contact_us_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+            contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
             contact_us_data_frame = None
             contact_us_data_frame_columns = ["Name", "Email", "Message"]
 
-            if os.path.isfile(path=contact_us_full_path):
-                contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_full_path, sep=",", header=0)
+            if os.path.isfile(path=contact_us_data_full_path):
+                contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
             else:
                 contact_us_data_frame = pd.DataFrame(data=None, columns=contact_us_data_frame_columns)
 
-                contact_us_data_frame.to_csv(path_or_buf=contact_us_full_path, sep=",", index=False)
+                contact_us_data_frame.to_csv(path_or_buf=contact_us_data_full_path, sep=",", index=False)
 
             contact_us_data_frame_dictionaries = contact_us_data_frame.to_dict("records")
 
@@ -104,13 +104,13 @@ def contact_us_dialog() -> None:
     
             new_contact_us_data_frame = pd.DataFrame(data=contact_us_data_frame_dictionaries)
 
-            new_contact_us_data_frame.to_csv(path_or_buf=contact_us_full_path, index=False)
+            new_contact_us_data_frame.to_csv(path_or_buf=contact_us_data_full_path, index=False)
 
             time.sleep(1.75)
 
             st.rerun()
 
-contact_us_button = st.button("Contact Us", width="content")
+contact_us_button = st.button(label="Contact Us", width="content")
 
 if contact_us_button:
     contact_us_dialog()
