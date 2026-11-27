@@ -21,4 +21,4 @@ with columns[1]:
     get_started_button = st.button("Get Started", width=FIELD_WIDTH)
 
     if get_started_button:
-        st.switch_page(page="train_models.py")
+        st.switch_page(page="pages/train_models.py")
