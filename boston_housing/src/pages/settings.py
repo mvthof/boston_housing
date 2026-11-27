@@ -50,7 +50,7 @@ st.space("xsmall")
 
 st.badge(label="New", icon=None, color="green", width="content", help=None)
 
-st.button("Dark Mode / Light Mode", on_click=change_theme)
+st.button("Light Mode / Dark Mode", on_click=change_theme)
 
 st.space("xxsmall")
 
