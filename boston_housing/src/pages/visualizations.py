@@ -62,7 +62,6 @@ with tabs[1]:
     
     st.write("""
     This visualization is about a SHAP feature importances plot based on the Boston Housing dataset.
-    Ignore the legend.
     """)
     
     st.space("xxsmall")
