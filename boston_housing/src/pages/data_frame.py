@@ -38,8 +38,8 @@ end_index = start_index + rows_per_page
 data_frame_slot.dataframe(
     data=data_frame.iloc[start_index:end_index])
 
-with st.expander("Show More Information About Data Frame", expanded=False, width=FIELD_WIDTH):
-    st.write("This Data Frame was used to train the Machine Learning Model behind the [Predictions](/predictions) Page.")
+with st.expander("Show More Information About Data Frame", expanded=False, width="stretch"):
+    st.write("This Data Frame was used to train the Machine Learning Models behind the [Predictions](/predictions) Page.")
 
 st.header("Data Frame Summary And Statistics")
 
@@ -49,5 +49,5 @@ data_frame_summary = data_frame.describe().T
 
 st.table(data=data_frame_summary)
 
-with st.expander("Show More Information About Data Frame Column Names", expanded=False, width=FIELD_WIDTH):
+with st.expander("Show More Information About Data Frame Column Names", expanded=False, width="stretch"):
     st.write("View the question mark (?) icons near the specific form fields to get a description of the Data Frame column names on the [Predictions](/predictions) Page.")
