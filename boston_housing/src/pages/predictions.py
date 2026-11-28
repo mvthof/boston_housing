@@ -18,10 +18,7 @@ GENERATE_PREDICTIONS_BUTTON_WIDTH = 150
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
-linear_model = None
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
-
-relu_model = None
 relu_model = load_keras_model(file_path=RELU_MODEL_FILE_NAME)
 
 standard_scaler = None
