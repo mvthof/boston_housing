@@ -1,6 +1,6 @@
 ﻿import os
 import streamlit as st
-import datetime a datetime
+import datetime as datetime
 
 
 STREAMLIT_PAGE_TITLE = "Machine Learning Application"
