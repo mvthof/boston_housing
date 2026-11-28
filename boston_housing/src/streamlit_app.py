@@ -1,6 +1,6 @@
 ﻿import os
 import streamlit as st
-import datetime
+import datetime a datetime
 
 
 STREAMLIT_PAGE_TITLE = "Machine Learning Application"
@@ -28,7 +28,7 @@ visualization_page = st.Page(page="pages/visualizations.py", title="Visualizatio
 administrator_panel_page = st.Page(page="pages/administrator_panel.py", title="Administrator Panel", url_path="administrator-panel")
 settings_page = st.Page(page="pages/settings.py", title="Settings", url_path="settings")
 
-current_year = datetime.datetime.now().year
+current_year = datetime.now().year
 
 with st.sidebar:
     st.logo(image="https://streamlit.io/images/brand/streamlit-mark-color.png", size="large")
