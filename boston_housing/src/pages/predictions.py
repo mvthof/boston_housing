@@ -14,7 +14,7 @@ SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
 LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
 RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
-GENERATE_PREDICTIONS_BUTTON_WIDTH = 150
+GENERATE_PREDICTION_BUTTON_WIDTH = 150
 
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
@@ -103,7 +103,7 @@ def input_features_form() -> None:
     
         selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_LABEL, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
-        generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTIONS_BUTTON_WIDTH)
+        generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
 
     if generate_prediction_button:
         form_input_data = np.array([[first_column_input,
