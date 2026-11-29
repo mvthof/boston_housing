@@ -106,6 +106,7 @@ def contact_us_dialog() -> None:
 
             new_contact_us_data_frame.to_csv(path_or_buf=contact_us_data_full_path, index=False)
 
+            # Add time sleep and st.rerun() here so the form dialog closes after some time after submitting
             time.sleep(1.75)
 
             st.rerun()
