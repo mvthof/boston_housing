@@ -51,7 +51,7 @@ DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
 
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
-if linear_model is None and relu_model is None:
+if linear_model is None or relu_model is None:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=FIELD_WIDTH)
     st.stop()
 
