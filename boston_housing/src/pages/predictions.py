@@ -10,6 +10,7 @@ from extensions.framework_extensions import load_keras_model
 
 
 SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
+
 LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
 RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
