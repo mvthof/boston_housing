@@ -9,7 +9,7 @@ from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
 from extensions.framework_extensions import load_keras_model
 
 
-SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Choose Machine Learning Model"
+SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
 LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
 RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
 
@@ -100,7 +100,7 @@ def input_features_form() -> None:
         twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)   
         thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-        selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_PLACEHOLDER, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
+        selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_LABEL, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
 
         generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTIONS_BUTTON_WIDTH)
 
