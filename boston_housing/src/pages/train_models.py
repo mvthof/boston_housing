@@ -152,7 +152,7 @@ if delete_models_button:
         delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:
-    st.success(f"Deleted all trained Models successfully!", width=FIELD_WIDTH)
+    st.success(f"Deleted all Models successfully!", width=FIELD_WIDTH)
     
     st.session_state.display_delete_success_message = False
     
