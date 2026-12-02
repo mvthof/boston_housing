@@ -298,7 +298,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
         print("Linear prediction (Price in Dollars): ")
         print(f"${prediction_price_rounded}")
 
-        if prediction_price_rounded <= 0:
+        if prediction_price_rounded < 0:
             print("Prediction (Price in Dollars) is negative!")
 
         print()
@@ -321,7 +321,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
         print("RELU prediction (Price in Dollars): ")
         print(f"${prediction_price_rounded}")
 
-        if prediction_price_rounded <= 0:
+        if prediction_price_rounded < 0:
             print("Prediction (Price in Dollars) is negative!")
 
         print()
