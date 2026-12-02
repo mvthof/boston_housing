@@ -73,7 +73,7 @@ def contact_us_dialog() -> None:
             st.error("Specify an @ character in your email address.")
             st.stop()
         elif message != "" and len(message) > MESSAGE_MAXIMUM_LENGTH:
-            st.error(f"The message from the form must be specified in less than {MESSAGE_MAXIMUM_LENGTH} characters.", width=FIELD_WIDTH)
+            st.error(f"The message from the form must be specified in less than or equal to {MESSAGE_MAXIMUM_LENGTH} characters.", width=FIELD_WIDTH)
             st.stop()
         else:
             st.success("Thank you for your message!", width=FIELD_WIDTH)
@@ -119,6 +119,6 @@ if contact_us_button:
 st.space("xxsmall")
 
 st.write("""
-Version: 1.5.1\n
+Version: 1.6.2\n
 Made with Python and Streamlit.
 """)
