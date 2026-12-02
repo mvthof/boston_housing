@@ -81,7 +81,7 @@ if st.session_state.authenticated:
             feedback_data_frame_slot.dataframe(
                 data=feedback_data_frame.iloc[start_index:end_index])
 
-            st.header("Feedback Data Frame Summary And Statistics")
+            st.header("Feedback Data Frame Summary and Statistics")
 
             feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
 
