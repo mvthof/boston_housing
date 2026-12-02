@@ -19,7 +19,7 @@ if AUTHENTICATED not in st.session_state:
     st.session_state.authenticated = None
 
 if not st.session_state.authenticated:
-    st.header("Login")
+    st.header("You are not logged in")
 
     st.space("xxsmall")
 
