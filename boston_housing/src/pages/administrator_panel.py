@@ -42,7 +42,7 @@ if not st.session_state.authenticated:
                 
                 st.success("Login successfull!")
                 
-                time.sleep(0.75)
+                time.sleep(0.50)
                 
                 st.rerun()
 
