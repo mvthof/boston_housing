@@ -41,7 +41,7 @@ data_frame_slot.dataframe(
 with st.expander("Show More Information About Data Frame", expanded=False, width="stretch"):
     st.write("This Data Frame was used to train the Machine Learning Models behind the [Predictions](/predictions) Page.")
 
-st.header("Data Frame Summary And Statistics")
+st.header("Data Frame Summary and Statistics")
 
 st.space("xsmall")
 
