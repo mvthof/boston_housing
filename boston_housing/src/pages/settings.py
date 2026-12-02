@@ -39,7 +39,7 @@ def change_theme() -> None:
     st.session_state.theme = DARK if current_theme == LIGHT else LIGHT
     
     for key, value in THEMES[st.session_state.theme].items():
-        st._config.set_option(key, value)
+        st._config.set_option(key=key, value=value)
     
     st.rerun()
 
