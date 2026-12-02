@@ -243,7 +243,7 @@ def feedback_form() -> None:
         submit_feedback_button = st.form_submit_button(label="Submit Feedback", width="content")
 
     if submit_feedback_button:
-        if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
+        if st.session_state.machine_learning_model is None or st.session_state.prediction_price_rounded is None:
             st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
             st.stop()
 
