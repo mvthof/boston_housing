@@ -248,7 +248,7 @@ def feedback_form() -> None:
             st.stop()
 
         if reason_comment != "" and len(reason_comment) > REASON_COMMENT_MAXIMUM_LENGTH:
-            st.error("The reason from the feedback form must be specified in less than 150 characters.", width=FIELD_WIDTH)
+            st.error("The reason from the feedback form must be specified in less than or equal to 150 characters.", width=FIELD_WIDTH)
             st.stop()
 
         if reason_comment == "":
