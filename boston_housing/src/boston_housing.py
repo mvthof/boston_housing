@@ -401,7 +401,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
         plt.tight_layout()
         plt.show()
 
-    # Residual plot
+    # Residual plot - Linear Model (Keras)
     
     y_pred = linear_model.predict(X_test_scaled)
 
