@@ -52,6 +52,10 @@ def remove_last_character(series: pd.Series) -> pd.Series:
     )
 
 if st.session_state.authenticated:    
+    st.space("xxsmall")
+    
+    feedback_choice_to_filter = st.selectbox(label="Enter FeedbackChoice To Filter", options=["Correct", "Incorrect", "Unsure"], index=0, help=None)
+    
     feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
     feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
@@ -78,8 +82,11 @@ if st.session_state.authenticated:
             start_index = (page - 1) * rows_per_page
             end_index = start_index + rows_per_page
     
-            feedback_data_frame_slot.dataframe(
-                data=feedback_data_frame.iloc[start_index:end_index])
+            paginated_feedback_data_frame = feedback_data_frame.iloc[start_index:end_index]
+
+            styled_feedback_data_frame = paginated_feedback_data_frame.style.map(lambda value: "background-color: yellow" if isinstance(value, str) and value == feedback_choice_to_filter else "")
+
+            feedback_data_frame_slot.dataframe(data=styled_feedback_data_frame)
 
             st.header("Feedback Data Frame Summary and Statistics")
 
