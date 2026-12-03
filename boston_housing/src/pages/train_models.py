@@ -35,7 +35,10 @@ BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
 logger = get_logger()
 
+linear_model = None
 linear_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_FILE_NAME))
+
+relu_model = None
 relu_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_FILE_NAME))
 
 linear_model_file = None
@@ -187,7 +190,7 @@ downloaded = st.download_button(
 )
 
 if downloaded:
-    st.success("Downloaded all models successfully!")
+    st.success("Downloaded all models successfully!", width=MAIN_CONTENT_WIDTH)
 
 delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
@@ -198,10 +201,6 @@ if delete_models_button:
 if st.session_state.display_delete_success_message:
     st.success(f"Deleted all Models successfully!", width=MAIN_CONTENT_WIDTH)
     
-    linear_model = None
-    relu_model = None
-    standard_scaler = None
-
     st.session_state.display_delete_success_message = False
     
     time.sleep(1.75)
