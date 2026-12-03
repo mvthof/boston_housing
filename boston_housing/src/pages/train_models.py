@@ -123,11 +123,11 @@ def view_metrics_dialog() -> None:
 
     st.space("xxsmall")
 
-disable_view_metrics_button = (
+metrics_is_empty = (
 st.session_state.metrics == np.zeros(METRICS_COUNT, dtype=int)
 )
         
-view_metrics_button = st.button(label="View Metrics", disabled=not disable_view_metrics_button, width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+view_metrics_button = st.button(label="View Metrics", disabled=not metrics_is_empty, width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
