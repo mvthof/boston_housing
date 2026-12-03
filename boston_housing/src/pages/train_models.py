@@ -173,14 +173,18 @@ def create_model_zip():
 
     return zip_buffer
 
-zip_data = create_model_zip().getvalue() if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None else b""
+models_available = (
+linear_model_file is not None and relu_model_file is not None and standard_scaler is not None
+)
+
+zip_data = create_model_zip().getvalue() if models_available else b""
 
 download_button = st.download_button(
     label="Download Models",
     data=zip_data,
     file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
     mime="application/zip",
-    disabled=not all_models_available,
+    disabled=not models_available,
 )
 
 if download_button:
