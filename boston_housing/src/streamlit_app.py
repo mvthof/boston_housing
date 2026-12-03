@@ -12,13 +12,19 @@ CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH = os.path.join(os.getcwd
 
 st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sidebar_state="expanded")
 
-if os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
-    with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
-        st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
+def read_css_file() -> str:
+    if os.path.isfile(path=CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH):
+        with open(CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH) as file:
+            return file.read()
+    elif os.path.isfile(path=STREAMLIT_STYLE_CSS_FILE_NAME):
+        with open(STREAMLIT_STYLE_CSS_FILE_NAME) as file:
+            return file.read()
+    return ""
 
-if os.path.isfile(path=CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH):
-    with open(CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH) as file:
-        st.markdown(f"<style>{file.read()}</style>", unsafe_allow_html=True)
+css_file_content = read_css_file()
+
+if css_file_content:
+    st.markdown(f"<style>{css_file_content}</style>", unsafe_allow_html=True)
 
 home_page = st.Page(page="pages/home.py", title="Home", url_path=None)
 train_models_page = st.Page(page="pages/train_models.py", title="Train Models", url_path="train-models")
@@ -28,7 +34,7 @@ visualization_page = st.Page(page="pages/visualizations.py", title="Visualizatio
 administrator_panel_page = st.Page(page="pages/administrator_panel.py", title="Administrator Panel", url_path="administrator-panel")
 settings_page = st.Page(page="pages/settings.py", title="Settings", url_path="settings")
 
-current_year = datetime.now().year
+current_year = datetime.datetime.now().year
 
 with st.sidebar:
     st.logo(image="https://streamlit.io/images/brand/streamlit-mark-color.png", size="large")
