@@ -41,3 +41,11 @@ footer {
 [data-testid="stStatusWidget"] {
     display: none !important;
 }
+
+[data-testid="stSelectbox"] p {
+    font-size: 14px !important;
+}
+
+[data-testid="stTable"] p {
+    font-size: 14px !important;
+}

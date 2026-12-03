@@ -23,18 +23,19 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="src\administrator_panel.py" />
+    <Compile Include="src\extensions\logger_extensions.py" />
+    <Compile Include="src\pages\administrator_panel.py" />
     <Compile Include="src\boston_housing.py" />
     <Compile Include="src\constants.py" />
-    <Compile Include="src\data_frame.py" />
-    <Compile Include="src\framework_extensions.py" />
-    <Compile Include="src\home.py" />
-    <Compile Include="src\predictions.py" />
+    <Compile Include="src\pages\data_frame.py" />
+    <Compile Include="src\extensions\model_extensions.py" />
+    <Compile Include="src\pages\home.py" />
+    <Compile Include="src\pages\predictions.py" />
     <Compile Include="src\main.py" />
-    <Compile Include="src\settings.py" />
+    <Compile Include="src\pages\settings.py" />
     <Compile Include="src\streamlit_app.py" />
-    <Compile Include="src\train_models.py" />
-    <Compile Include="src\visualizations.py" />
+    <Compile Include="src\pages\train_models.py" />
+    <Compile Include="src\pages\visualizations.py" />
     <Compile Include="tests\test_model.py" />
   </ItemGroup>
   <ItemGroup>
@@ -63,6 +64,8 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="infra\" />
+    <Folder Include="src\extensions\" />
+    <Folder Include="src\pages\" />
     <Folder Include="tests\" />
     <Folder Include="src\" />
   </ItemGroup>

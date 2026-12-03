@@ -1,0 +1,218 @@
+﻿import os
+import numpy as np
+import streamlit as st
+import datetime as datetime
+import time
+import joblib
+import zipfile
+
+from io import BytesIO
+from pathlib import Path
+
+from boston_housing import execute as train_models
+from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
+from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME
+from extensions.model_extensions import load_keras_model
+from extensions.logger_extensions import get_logger
+
+
+METRICS_COUNT = 6
+
+MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
+MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
+R_SQUARED_LABEL = "R squared (R2)"
+
+MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machine learning metric that measures the average squared difference between a model's predicted values and the actual values, where lower values indicate better model performance."
+MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
+R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
+
+METRICS = "metrics"
+DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
+
+DOWNLOAD_MODELS_BUTTON_WIDTH = 131
+
+BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
+
+logger = get_logger()
+
+linear_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_FILE_NAME))
+
+relu_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_FILE_NAME))
+
+linear_model_file = None
+relu_model_file = None
+
+standard_scaler = None
+
+if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
+    standard_scaler = joblib.load(os.path.abspath(STANDARD_SCALER_FILE_NAME))
+
+if METRICS not in st.session_state:
+    st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
+
+st.title("🖥️ Train Boston Housing Machine Learning Models")
+
+if linear_model is None and relu_model is None:
+    st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
+
+if linear_model is not None and relu_model is not None:
+    st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
+
+if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
+    linear_model_file = Path(LINEAR_MODEL_FILE_NAME)
+
+if os.path.isfile(path=RELU_MODEL_FILE_NAME):
+    relu_model_file = Path(RELU_MODEL_FILE_NAME)
+
+if linear_model_file is not None and relu_model_file is not None:
+    linear_model_file_last_edited_timestamp = linear_model_file.stat().st_mtime
+    relu_model_file_last_edited_timestamp = relu_model_file.stat().st_mtime
+
+    linear_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_model_file_last_edited_timestamp)
+    relu_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_model_file_last_edited_timestamp)
+
+    linear_model_file_last_edited_date = linear_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_model_file_last_edited_date = relu_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+
+    st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
+
+train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if train_models_button:
+    with st.spinner("Training Models..."):
+        linear_model_loss, linear_model_mean_absolute_error, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error, relu_r2_score = train_models()    
+        
+        st.session_state.metrics = np.array([
+            round(linear_model_loss, 6), round(linear_model_mean_absolute_error, 6), round(linear_r2_score, 6),
+            round(relu_model_loss, 6), round(relu_model_mean_absolute_error, 6), round(relu_r2_score, 6),
+        ])
+        
+        st.success(
+            body=f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", 
+            width=MAIN_CONTENT_WIDTH)
+
+@st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
+def view_metrics_dialog() -> None:
+    st.space("xxsmall")
+
+    st.write("**Linear Model** (Model #1)")
+
+    columns = st.columns(3)
+
+    with columns[0]:
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[0], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[1]:
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[2]:
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
+
+    st.write("**RELU Model** (Model #2)")
+
+    columns = st.columns(3)
+
+    with columns[0]:
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[3], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[1]:
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[2]:
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
+
+    st.space("xxsmall")
+
+metrics_is_empty = (
+st.session_state.metrics == np.zeros(METRICS_COUNT, dtype=int)
+)
+        
+view_metrics_button = st.button(label="View Metrics", disabled=not metrics_is_empty, width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if view_metrics_button:
+    view_metrics_dialog()
+
+if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
+    st.session_state.display_delete_success_message = None
+
+@st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
+def delete_models_confirmation_dialog() -> None:
+    st.write("Are you sure you want to delete all the trained Models?")
+    
+    st.space("small")
+   
+    columns = st.columns(2)
+
+    with columns[0]:
+        yes_button = st.button(label="Yes", width=100)
+
+        if yes_button:
+            logger.info("User deleted all Models.")
+
+            os.remove(path=LINEAR_MODEL_FILE_NAME)
+            os.remove(path=RELU_MODEL_FILE_NAME)
+            os.remove(path=STANDARD_SCALER_FILE_NAME)
+            
+            st.session_state.display_delete_success_message = True
+            
+            st.rerun()
+
+    with columns[1]:
+        no_button = st.button(label="No", width=100)
+
+        if no_button:
+            st.rerun()
+
+def create_model_zip():
+    zip_buffer = BytesIO()
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        zip_file.write(LINEAR_MODEL_FILE_NAME)
+        zip_file.write(RELU_MODEL_FILE_NAME)
+        zip_file.write(STANDARD_SCALER_FILE_NAME)
+
+    zip_buffer.seek(0)
+
+    return zip_buffer
+
+models_available = (
+linear_model_file is not None and relu_model_file is not None and standard_scaler is not None
+)
+
+zip_data = create_model_zip().getvalue() if models_available else b""
+
+download_button = st.download_button(
+    label="Download Models",
+    data=zip_data,
+    file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
+    mime="application/zip",
+    disabled=not models_available,
+)
+
+if download_button:
+    st.success("Downloaded all models successfully!", width=MAIN_CONTENT_WIDTH)
+
+delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if delete_models_button:
+    if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
+        delete_models_confirmation_dialog()
+
+if st.session_state.display_delete_success_message:
+    st.success(f"Deleted all Models successfully!", width=MAIN_CONTENT_WIDTH)
+    
+    st.session_state.display_delete_success_message = False
+    
+    time.sleep(1.75)
+    
+    st.rerun()
+
+clear_cache_button = st.button(label="Clear Cache", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if clear_cache_button:
+    st.session_state.clear()
+
+refresh_button = st.button(label="Refresh", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if refresh_button:
+    st.rerun()

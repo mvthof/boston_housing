@@ -7,14 +7,17 @@ import random
 import os
 import joblib
 import platform
+import shap
+import streamlit as st
 
 from keras.layers import Input
 from keras.layers import Dense
 from matplotlib import pyplot as plt
-from sklearn.datasets import fetch_openml
 from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
+
+from constants import BOSTON_HOUSING_DATA_FILE_PATH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
@@ -27,17 +30,18 @@ LINEAR_MODEL_FILE_NAME = "linear_model.keras"
 RELU_MODEL_FILE_NAME = "relu_model.keras"
 STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
-BOSTON_HOUSING_DATASET_NAME = "boston"
-BOSTON_HOUSING_DATASET_VERSION = 1
 
-REQUIRED_PYTHON_VERSION = "3.10"
+@st.cache_data
+def get_boston_housing_data_frame()  -> pd.DataFrame:
+    boston_housing_data_full_path = os.path.abspath(BOSTON_HOUSING_DATA_FILE_PATH)
+    
+    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+
+    return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
-def execute():    
+def execute() -> tuple[float, float, float, float, float, float]:    
     python_version = platform.python_version()[:4]
-
-    if python_version != REQUIRED_PYTHON_VERSION:
-        exit()
 
     print(f"Python version: {python_version}")
     print(f"Keras version: {keras.__version__}")
@@ -50,23 +54,18 @@ def execute():
     np.random.seed(RANDOM_STATE)
     tf.random.set_seed(RANDOM_STATE)
 
-    # This is Python 3.10 or earlier Python version specific code
-    boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
+    boston_housing_data_frame = get_boston_housing_data_frame()
     
-    print()
-    print("Dataset shape: ", boston_housing.data.shape)
-
-    print()
-    print("Dataset feature names: ", boston_housing.feature_names)
-
-    print()
-    print("Dataset details: ", boston_housing.details)
-
-    boston_housing_data_frame = pd.DataFrame(boston_housing.data)
-    boston_housing_data_frame.columns = boston_housing.feature_names
+    boston_housing_data_frame.columns = [
+        'CRIM', 'ZN', 'INDUS', 
+        'CHAS', 'NOX', 'RM', 
+        'AGE', 'DIS', 'RAD', 
+        'TAX', 'PTRATIO', 'B', 
+        'LSTAT', 'PRICE']
 
     # Transform 'category' column to 'float' column for boston_housing_data_frame
     category_columns = boston_housing_data_frame.select_dtypes(include=['category']).columns
+    
     for category_column in category_columns:
         boston_housing_data_frame[category_column] = boston_housing_data_frame[category_column].astype(float)
 
@@ -81,12 +80,6 @@ def execute():
     print()
     print("Dataframe count: ")
     print(boston_housing_data_frame.count())
-
-    print()
-    print("Target shape: ")
-    print(boston_housing.target.shape)
-
-    boston_housing_data_frame["PRICE"] = boston_housing.target
 
     print()
     print("Dataframe head: ")
@@ -148,7 +141,7 @@ def execute():
     X_train_scaled = standard_scaler.fit_transform(X_train)
     X_test_scaled = standard_scaler.transform(X_test)
     
-    def get_linear_model():
+    def get_linear_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation=None),
@@ -163,7 +156,7 @@ def execute():
 
         return model
 
-    def get_relu_model():
+    def get_relu_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation="relu"),
@@ -207,7 +200,7 @@ def execute():
         epochs=EPOCHS,
         verbose=1)
 
-    def plot_loss(history):
+    def plot_loss(history) -> None:
         plt.figure(figsize=(20, 5))
         plt.plot(history.history['loss'], 'g', label='Training Loss')
         plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
@@ -222,35 +215,35 @@ def execute():
     plot_loss(history=linear_model_history)
     plot_loss(history=relu_model_history)
 
-    linear_model_loss, linear_model_mean_absolute_error_variable = linear_model.evaluate(
+    linear_model_mean_squared_error, linear_model_mean_absolute_error = linear_model.evaluate(
         x=X_test_scaled, 
         y=y_test, 
         verbose=1)
 
-    relu_model_loss, relu_model_mean_absolute_error_variable = relu_model.evaluate(
+    relu_model_mean_squared_error, relu_model_mean_absolute_error = relu_model.evaluate(
         x=X_test_scaled, 
         y=y_test, 
         verbose=1)
 
     print()
-    print("Linear Model Loss: ", linear_model_loss)
-    print("Linear Model MAE: ", linear_model_mean_absolute_error_variable)
+    print("Linear Model MSE: ", linear_model_mean_squared_error)
+    print("Linear Model MAE: ", linear_model_mean_absolute_error)
 
     print()
-    print("RELU Model Loss: ", relu_model_loss)
-    print("RELU Model MAE: ", relu_model_mean_absolute_error_variable)
+    print("RELU Model MSE: ", relu_model_mean_squared_error)
+    print("RELU Model MAE: ", relu_model_mean_absolute_error)
     
     y_pred_linear = linear_model.predict(X_test)
     y_pred_relu = relu_model.predict(X_test)
 
-    r2_score_linear = r2_score(y_test, y_pred_linear)
-    r2_score_relu = r2_score(y_test, y_pred_relu)
+    linear_r2_score = r2_score(y_test, y_pred_linear)
+    relu_r2_score = r2_score(y_test, y_pred_relu)
 
     print()
-    print("Linear Model R2: ", r2_score_linear)
+    print("Linear Model R squared (R2): ", linear_r2_score)
     
     print()
-    print("RELU Model R2:" , r2_score_relu)
+    print("RELU Model R squared (R2):" , relu_r2_score)
 
     linear_model_weights, linear_model_bias = linear_model.layers[0].get_weights()
     relu_model_weights, relu_model_bias = relu_model.layers[0].get_weights()
@@ -296,7 +289,7 @@ def execute():
         print("Linear prediction (Price in Dollars): ")
         print(f"${prediction_price_rounded}")
 
-        if prediction_price_rounded <= 0:
+        if prediction_price_rounded < 0:
             print("Prediction (Price in Dollars) is negative!")
 
         print()
@@ -319,11 +312,46 @@ def execute():
         print("RELU prediction (Price in Dollars): ")
         print(f"${prediction_price_rounded}")
 
-        if prediction_price_rounded <= 0:
+        if prediction_price_rounded < 0:
             print("Prediction (Price in Dollars) is negative!")
 
         print()
 
+    # SHAP Feature importance plot
+
+    explainer = shap.Explainer(
+        linear_model,
+        X_train[:100]
+    )
+
+    shap_values = explainer(X_train)
+
+    shap.summary_plot(
+        shap_values.values,
+        X_train,
+        feature_names=boston_housing_data_frame.columns,
+        color_bar=True,
+        show=False
+    )
+
+    shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
+
+    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+    ax = plt.gca()
+    
+    legend = ax.get_legend()
+    
+    if legend:
+        legend.remove()
+
+    plt.savefig(
+        shap_plot_full_path,
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close()
 
     # Correlation matrix heatmap seaborn
 
@@ -364,7 +392,7 @@ def execute():
         plt.tight_layout()
         plt.show()
 
-    # Residual plot
+    # Residual plot - Linear Model (Keras)
     
     y_pred = linear_model.predict(X_test_scaled)
 
@@ -379,7 +407,6 @@ def execute():
     )
 
     plt.axhline(0, color='red', linestyle='--', linewidth=2)
-
     plt.xlabel("Predicted Price")
     plt.ylabel("Residual (Actual - Predicted)")
     plt.title("Residual Plot for Linear Regression")
@@ -401,7 +428,6 @@ def execute():
     )
 
     plt.axvline(0, color='red', linestyle='--', linewidth=2)
-
     plt.title("Distribution of Residuals", fontsize=16)
     plt.xlabel("Residual (Actual - Predicted)")
     plt.ylabel("Frequency")
@@ -411,11 +437,13 @@ def execute():
     # Outlier detection plot
 
     plt.figure(figsize=(16, 10))
+
     sns.boxplot(data=boston_housing_data_frame, orient="h", palette="viridis")
+    
     plt.title("Outlier Detection Across Housing Dataset Features")
     plt.xlabel("Value Range")
     plt.ylabel("Features")
     plt.tight_layout()
     plt.show()
 
-    return linear_model_loss, linear_model_mean_absolute_error_variable, r2_score_linear, relu_model_loss, relu_model_mean_absolute_error_variable, r2_score_relu
+    return linear_model_mean_squared_error, linear_model_mean_absolute_error, linear_r2_score, relu_model_mean_squared_error, relu_model_mean_absolute_error, relu_r2_score
