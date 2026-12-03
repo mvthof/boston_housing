@@ -11,6 +11,7 @@ LOG_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 @st.cache_resource
 def get_logger():
     logger = logging.getLogger(LOGGER_NAME)
+    
     logger.setLevel(LOG_LEVEL)
 
     stream_handler = logging.StreamHandler()
