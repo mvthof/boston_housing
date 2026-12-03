@@ -173,7 +173,7 @@ def create_model_zip():
 
     return zip_buffer
 
-zip_data = create_model_zip().getvalue() if     linear_model_file is not None and relu_model_file is not None and standard_scaler is not None else b""
+zip_data = create_model_zip().getvalue() if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None else b""
 
 downloaded = st.download_button(
     label="Download Models",
