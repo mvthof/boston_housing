@@ -279,7 +279,7 @@ def feedback_form() -> None:
 
 st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH)
 
-if linear_model is None or relu_model is None:
+if linear_model is None and relu_model is None:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=MAIN_CONTENT_WIDTH)
     st.stop()
 
