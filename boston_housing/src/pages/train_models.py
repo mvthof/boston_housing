@@ -9,7 +9,7 @@ from pathlib import Path
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
 from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
-from extensions.framework_extensions import load_keras_model
+from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
 

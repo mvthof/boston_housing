@@ -28,7 +28,7 @@
     <Compile Include="src\boston_housing.py" />
     <Compile Include="src\constants.py" />
     <Compile Include="src\pages\data_frame.py" />
-    <Compile Include="src\extensions\framework_extensions.py" />
+    <Compile Include="src\extensions\model_extensions.py" />
     <Compile Include="src\pages\home.py" />
     <Compile Include="src\pages\predictions.py" />
     <Compile Include="src\main.py" />

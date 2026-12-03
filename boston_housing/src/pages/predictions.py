@@ -4,11 +4,9 @@ import numpy as np
 import pandas as pd
 import joblib
 
-from contextlib import nullcontext
-
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
-from extensions.framework_extensions import load_keras_model
+from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
 
@@ -221,7 +219,7 @@ def feedback_form() -> None:
         submit_feedback_button = st.form_submit_button(label="Submit Feedback", width="content")
 
     if submit_feedback_button:
-        if st.session_state.machine_learning_model is None or st.session_state.prediction_price_rounded is None:
+        if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
             logger.info("User tried to submit feedback form before generating a prediction.")
             st.error("First make a prediction above. Then you can submit your feedback.", width=MAIN_CONTENT_WIDTH)
             st.stop()
