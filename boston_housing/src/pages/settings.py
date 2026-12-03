@@ -3,7 +3,7 @@ import time
 import streamlit as st
 import pandas as pd
 
-from constants import CONTACT_US_DATA_FILE_PATH, FIELD_WIDTH, SRC_FOLDER_NAME
+from constants import CONTACT_US_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME
 
 
 THEME = "theme"
@@ -31,7 +31,7 @@ MESSAGE_MAXIMUM_LENGTH = 300
 
 
 if THEME not in st.session_state:
-    st.session_state.theme = DARK
+    st.session_state.theme = LIGHT
 
 def change_theme() -> None:
     current_theme = st.session_state.theme
@@ -61,7 +61,7 @@ st.write("Troubleshooting?")
 def contact_us_dialog() -> None:
     st.space("xxsmall")
 
-    with st.form(key="contact_us_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):
+    with st.form(key="contact_us_form", clear_on_submit=True, border=False, width=MAIN_CONTENT_WIDTH):
         name = st.text_input(label="**Name**", type="default", help=None)
         email = st.text_input(label="**Email address**", type="email", help=None)
         message = st.text_area(label="**Message**", help=None)
@@ -71,12 +71,16 @@ def contact_us_dialog() -> None:
     if send_message_button:
         if "@" not in email:
             st.error("Specify an @ character in your email address.")
+            
             st.stop()
         elif message != "" and len(message) > MESSAGE_MAXIMUM_LENGTH:
-            st.error(f"The message from the form must be specified in less than or equal to {MESSAGE_MAXIMUM_LENGTH} characters.", width=FIELD_WIDTH)
+            st.error(
+                body=f"The message from the form must be specified in less than or equal to {MESSAGE_MAXIMUM_LENGTH} characters.", 
+                width=MAIN_CONTENT_WIDTH)
+
             st.stop()
         else:
-            st.success("Thank you for your message!", width=FIELD_WIDTH)
+            st.success("Thank you for your message!", width=MAIN_CONTENT_WIDTH)
 
             contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 

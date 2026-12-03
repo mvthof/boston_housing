@@ -1,6 +1,6 @@
 ﻿import streamlit as st
 
-from constants import FIELD_WIDTH
+from constants import MAIN_CONTENT_WIDTH
 
 
 st.space("xxlarge")
@@ -18,7 +18,7 @@ with columns[1]:
 
     st.space("xxsmall")
 
-    get_started_button = st.button(label="Get Started", width=FIELD_WIDTH)
+    get_started_button = st.button(label="Get Started", width=MAIN_CONTENT_WIDTH)
 
     if get_started_button:
         st.switch_page(page="pages/train_models.py")

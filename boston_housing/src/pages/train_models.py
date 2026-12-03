@@ -8,7 +8,7 @@ from pathlib import Path
 
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
-from constants import DATETIME_STRING_FORMAT, FIELD_WIDTH
+from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
 from extensions.framework_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
@@ -23,7 +23,7 @@ LOSS_METRIC_HELP_PARAMETER = "Loss is a function that measures how far a machine
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
 R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
 
-METRICS_ARRAY = "metrics_array"
+METRICS = "metrics"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 DELETE_MODELS_BUTTON_WIDTH = 108
@@ -41,13 +41,16 @@ standard_scaler = None
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
 
+if METRICS not in st.session_state:
+    st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
+
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
 if linear_model is None and relu_model is None:
-    st.warning("No Models have been trained yet! Train the Models!", width=FIELD_WIDTH)
+    st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
 
 if linear_model is not None and relu_model is not None:
-    st.info("Models already trained! No action needed.", width=FIELD_WIDTH)
+    st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
 
 if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
     linear_model_file = Path(LINEAR_MODEL_FILE_NAME)
@@ -65,10 +68,7 @@ if linear_model_file is not None and relu_model_file is not None:
     linear_model_file_last_edited_date = linear_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
     relu_model_file_last_edited_date = relu_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
-    st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=FIELD_WIDTH)
-
-if METRICS_ARRAY not in st.session_state:
-    st.session_state.metrics_array = np.zeros(METRICS_COUNT, dtype=int)
+    st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
 
 train_models_button = st.button(label="Train Models", width=DELETE_MODELS_BUTTON_WIDTH)
 
@@ -76,12 +76,14 @@ if train_models_button:
     with st.spinner("Training Models..."):
         linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score = train_models()    
         
-        st.session_state.metrics_array = np.array([
+        st.session_state.metrics = np.array([
             round(linear_model_loss, 6), round(linear_model_mean_absolute_error_variable, 6), round(linear_r2_score, 6),
             round(relu_model_loss, 6), round(relu_model_mean_absolute_error_variable, 6), round(relu_r2_score, 6),
         ])
         
-        st.success(f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", width=FIELD_WIDTH)
+        st.success(
+            body=f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", 
+            width=MAIN_CONTENT_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
 def view_metrics_dialog() -> None:
@@ -158,7 +160,7 @@ if delete_models_button:
         delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:
-    st.success(f"Deleted all Models successfully!", width=FIELD_WIDTH)
+    st.success(f"Deleted all Models successfully!", width=MAIN_CONTENT_WIDTH)
     
     st.session_state.display_delete_success_message = False
     

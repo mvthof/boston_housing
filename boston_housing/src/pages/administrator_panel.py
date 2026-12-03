@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import time
 
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH, CONTACT_US_DATA_FILE_PATH
+from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
 from extensions.logger_extensions import get_logger
 
 
@@ -28,11 +28,11 @@ if not st.session_state.authenticated:
 
     st.write("Your password contains atleast 6 characters.")
 
-    with st.form(key="login_form", clear_on_submit=True, border=False, width=FIELD_WIDTH):        
+    with st.form(key="login_form", clear_on_submit=True, border=False, width=MAIN_CONTENT_WIDTH):        
         password = st.text_input(
             label="Enter your password", 
             type="password", 
-            width=FIELD_WIDTH)
+            width=MAIN_CONTENT_WIDTH)
         
         submit_password_button = st.form_submit_button(label="Submit Password", width="content")
 
@@ -71,7 +71,7 @@ if st.session_state.authenticated:
         feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
 
         if feedback_data_frame.empty:
-            st.warning("Feedback Data Frame is empty.", width=FIELD_WIDTH)
+            st.warning("Feedback Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
             
             st.space("xxsmall")
 
@@ -115,7 +115,7 @@ if st.session_state.authenticated:
         contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
 
         if contact_us_data_frame.empty:
-            st.warning("Contact Us Data Frame is empty.", width=FIELD_WIDTH)
+            st.warning("Contact Us Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
             
             st.space("xxsmall")
 

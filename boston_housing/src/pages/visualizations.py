@@ -7,7 +7,7 @@ import pydeck as pdk
 
 from sklearn.datasets import fetch_openml
 from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_VERSION
-from constants import FIELD_WIDTH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
+from constants import MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 LATITUDE = "latitude"
@@ -35,7 +35,7 @@ st.title("📈 Boston Housing Dataset Visualizations")
 
 st.space("xxsmall")
 
-tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, SHAP_PLOT_TAB, BOSTON_MAP_TAB], width=FIELD_WIDTH)
+tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, SHAP_PLOT_TAB, BOSTON_MAP_TAB], width=MAIN_CONTENT_WIDTH)
 
 with tabs[0]:
     st.space("xxsmall")

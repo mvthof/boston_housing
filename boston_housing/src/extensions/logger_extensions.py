@@ -13,16 +13,16 @@ def get_logger():
     logger = logging.getLogger(LOGGER_NAME)
     logger.setLevel(LOG_LEVEL)
 
-    ch = logging.StreamHandler()
-    ch.setLevel(LOG_LEVEL)
+    stream_handler = logging.StreamHandler()
+    stream_handler.setLevel(LOG_LEVEL)
 
     formatter = logging.Formatter(
         LOG_FORMAT,
         LOG_DATE_FORMAT)
 
-    ch.setFormatter(formatter)
+    stream_handler.setFormatter(formatter)
 
-    logger.addHandler(ch)
+    logger.addHandler(stream_handler)
 
     logger.propagate = False
 

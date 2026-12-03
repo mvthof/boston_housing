@@ -3,7 +3,7 @@ import pandas as pd
 
 from sklearn.datasets import fetch_openml
 from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_VERSION
-from constants import FIELD_WIDTH
+from constants import MAIN_CONTENT_WIDTH
 
 
 def get_data_frame()  -> pd.DataFrame:
