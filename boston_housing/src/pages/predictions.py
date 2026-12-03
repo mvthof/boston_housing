@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import joblib
 
+from contextlib import nullcontext
+
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
 from extensions.framework_extensions import load_keras_model
@@ -12,8 +14,8 @@ from extensions.logger_extensions import get_logger
 
 SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
 
-LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER = "Linear Model"
-RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER = "RELU Model"
+LINEAR_MACHINE_LEARNING_MODEL = "Linear Model"
+RELU_MACHINE_LEARNING_MODEL = "RELU Model"
 
 GENERATE_PREDICTION_BUTTON_WIDTH = 150
 
@@ -49,32 +51,10 @@ FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
+FIRST_LOAD_FORMS = "first_load_forms"
 
 logger = get_logger()
 
-
-st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
-
-if linear_model is None or relu_model is None:
-    st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=FIELD_WIDTH)
-    st.stop()
-
-st.header("Description")
-
-st.write("""
-This app predicts house prices in Boston, USA based on features of a house using a (non-)linear regression model.\n
-Complete all parameters of the form below and the machine learning model will predict a house price in dollars ($).
-""")
-
-st.header("Boston House Price Ranges")
-
-st.write(f"""
-Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$\n
-Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$\n
-High Price Range: {HIGH_PRICE_RANGE}$+
-""")
-
-st.header("Input Features")
 
 if FORM_INPUT_DATA not in st.session_state:
     st.session_state.form_input_data = None
@@ -105,7 +85,7 @@ def input_features_form() -> None:
         twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)   
         thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=FIELD_WIDTH)
     
-        selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_LABEL, options=[LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER, RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER], width=FIELD_WIDTH)
+        selected_model = st.selectbox(label=SELECT_MACHINE_LEARNING_MODEL_LABEL, options=[LINEAR_MACHINE_LEARNING_MODEL, RELU_MACHINE_LEARNING_MODEL], width=FIELD_WIDTH)
 
         generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
 
@@ -184,9 +164,9 @@ def input_features_form() -> None:
             if linear_model is not None and relu_model is not None and standard_scaler is not None:
                 input_scaled = standard_scaler.transform(form_input_data)
             
-                prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else relu_model.predict(input_scaled)[0][0] * 1000
+                prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL else relu_model.predict(input_scaled)[0][0] * 1000
 
-                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER if selected_model == LINEAR_MACHINE_LEARNING_MODEL_PLACEHOLDER else RELU_MACHINE_LEARNING_MODEL_PLACEHOLDER
+                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL if selected_model == LINEAR_MACHINE_LEARNING_MODEL else RELU_MACHINE_LEARNING_MODEL
 
                 st.session_state.machine_learning_model = machine_learning_model
 
@@ -219,17 +199,6 @@ def input_features_form() -> None:
                     house_price_range_text = "High"
 
                 st.success(f"Estimated House Price Range: {house_price_range_text}", width=FIELD_WIDTH)
-
-input_features_form()
-
-if st.session_state.display_prediction_info_message:
-    st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
-
-    st.session_state.display_prediction_info_message = False
-
-st.space("xxsmall")
-
-st.header("Feedback")
 
 @st.fragment
 def feedback_form() -> None:
@@ -304,5 +273,39 @@ def feedback_form() -> None:
         new_feedback_data_frame = pd.DataFrame(data=feedback_data_frame_dictionaries)
 
         new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
+
+st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
+
+if linear_model is None or relu_model is None:
+    st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=FIELD_WIDTH)
+    st.stop()
+
+st.header("Description")
+
+st.write("""
+This app predicts house prices in Boston, USA based on features of a house using a (non-)linear regression model.\n
+Complete all parameters of the form below and the machine learning model will predict a house price in dollars ($).
+""")
+
+st.header("Boston House Price Ranges")
+
+st.write(f"""
+Low Price Range: {LOW_PRICE_RANGE} - {average_price_range_minus}$\n
+Average Price Range: {AVERAGE_PRICE_RANGE} - {high_price_range_minus}$\n
+High Price Range: {HIGH_PRICE_RANGE}$+
+""")
+
+st.header("Input Features")
+
+input_features_form()
+
+if st.session_state.display_prediction_info_message:
+    st.info("Prediction is most likely incorrect.", width=FIELD_WIDTH)
+
+    st.session_state.display_prediction_info_message = False
+
+st.space("xxsmall")
+
+st.header("Feedback")
 
 feedback_form()
