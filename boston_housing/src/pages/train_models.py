@@ -165,7 +165,7 @@ def create_model_zip():
     zip_buffer = BytesIO()
 
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        zipzfile.write(LINEAR_MODEL_FILE_NAME)
+        zip_file.write(LINEAR_MODEL_FILE_NAME)
         zip_file.write(RELU_MODEL_FILE_NAME)
         zip_file.write(STANDARD_SCALER_FILE_NAME)
 
