@@ -31,7 +31,7 @@ MESSAGE_MAXIMUM_LENGTH = 300
 
 
 if THEME not in st.session_state:
-    st.session_state.theme = LIGHT
+    st.session_state.theme = DARK
 
 def change_theme() -> None:
     current_theme = st.session_state.theme
@@ -106,7 +106,7 @@ def contact_us_dialog() -> None:
 
             new_contact_us_data_frame.to_csv(path_or_buf=contact_us_data_full_path, index=False)
 
-            # Add time sleep and st.rerun() here so the form dialog closes after some time after submitting
+            # Add time sleep and st.rerun() here so the form dialog closes after some time after submitting the form
             time.sleep(1.75)
 
             st.rerun()

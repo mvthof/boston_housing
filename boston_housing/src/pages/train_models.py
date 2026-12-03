@@ -10,6 +10,7 @@ from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
 from constants import DATETIME_STRING_FORMAT, FIELD_WIDTH
 from extensions.framework_extensions import load_keras_model
+from extensions.logger_extensions import get_logger
 
 
 METRICS_COUNT = 6
@@ -27,6 +28,7 @@ DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 DELETE_MODELS_BUTTON_WIDTH = 108
 
+logger = get_logger()
 
 linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
 relu_model = load_keras_model(file_path=RELU_MODEL_FILE_NAME)
@@ -133,10 +135,14 @@ def delete_models_confirmation_dialog() -> None:
         yes_button = st.button(label="Yes", width=DELETE_MODELS_BUTTON_WIDTH)
 
         if yes_button:
+            logger.info("User deleted all Models.")
+
             os.remove(path=LINEAR_MODEL_FILE_NAME)
             os.remove(path=RELU_MODEL_FILE_NAME)
             os.remove(path=STANDARD_SCALER_FILE_NAME)
+            
             st.session_state.display_delete_success_message = True
+            
             st.rerun()
 
     with columns[1]:

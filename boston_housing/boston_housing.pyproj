@@ -23,6 +23,7 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="src\extensions\logger_extensions.py" />
     <Compile Include="src\pages\administrator_panel.py" />
     <Compile Include="src\boston_housing.py" />
     <Compile Include="src\constants.py" />

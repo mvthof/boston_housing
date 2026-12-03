@@ -4,6 +4,7 @@ import os
 import time
 
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH, CONTACT_US_DATA_FILE_PATH
+from extensions.logger_extensions import get_logger
 
 
 LOGOUT_BUTTON_WIDTH = 94
@@ -11,6 +12,8 @@ LOGOUT_BUTTON_WIDTH = 94
 ADMINISTRATOR_PANEL_PASSWORD = "administrator_panel_password"
 
 AUTHENTICATED = "authenticated"
+
+logger = get_logger()
 
 
 st.title("🛠 Administrator Panel")
@@ -34,7 +37,11 @@ if not st.session_state.authenticated:
         submit_password_button = st.form_submit_button(label="Submit Password", width="content")
 
         if submit_password_button:
+            if password == "":
+                st.error("Please enter a valid password containing atleast 6 characters.")
+
             if password != st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
+                logger.info("User submittted incorrect password.")
                 st.error("Incorrect password. Please try again.")
 
             if password == st.secrets[ADMINISTRATOR_PANEL_PASSWORD]:
@@ -84,7 +91,9 @@ if st.session_state.authenticated:
     
             paginated_feedback_data_frame = feedback_data_frame.iloc[start_index:end_index]
 
-            styled_feedback_data_frame = paginated_feedback_data_frame.style.map(lambda value: "background-color: yellow" if isinstance(value, str) and value == feedback_choice_to_filter else "")
+            styled_feedback_data_frame = paginated_feedback_data_frame.style.map(
+                lambda value: "background-color: yellow" if isinstance(value, str) and value == feedback_choice_to_filter else "",
+                subset=["FeedbackChoice"])
 
             feedback_data_frame_slot.dataframe(data=styled_feedback_data_frame)
 

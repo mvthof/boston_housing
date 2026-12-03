@@ -7,6 +7,7 @@ import joblib
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, FIELD_WIDTH
 from extensions.framework_extensions import load_keras_model
+from extensions.logger_extensions import get_logger
 
 
 SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
@@ -48,6 +49,9 @@ FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
+
+logger = get_logger()
+
 
 st.title("🏡 Boston Housing House Price Predictions", width=FIELD_WIDTH)
 
@@ -191,7 +195,9 @@ def input_features_form() -> None:
                 prediction_price_rounded = round(prediction, 2)
             
                 # Set house price to default house price since house price can never be 0.0$
-                if prediction_price_rounded == 0.0:
+                if prediction_price_rounded <= 1.0:
+                    logger.info("Predicted house price was less than 1 dollar.")
+
                     prediction_price_rounded = DEFAULT_HOUSE_PRICE
 
                     st.session_state.display_prediction_info_message = True
@@ -244,6 +250,7 @@ def feedback_form() -> None:
 
     if submit_feedback_button:
         if st.session_state.machine_learning_model is None or st.session_state.prediction_price_rounded is None:
+            logger.info("User tried to submit feedback form before generating a prediction.")
             st.error("First make a prediction above. Then you can submit your feedback.", width=FIELD_WIDTH)
             st.stop()
 
