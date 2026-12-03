@@ -35,10 +35,8 @@ BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
 logger = get_logger()
 
-linear_model = None
 linear_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_FILE_NAME))
 
-relu_model = None
 relu_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_FILE_NAME))
 
 linear_model_file = None
