@@ -163,9 +163,9 @@ def input_features_form() -> None:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:        
             if linear_model is not None and relu_model is not None and standard_scaler is not None:
-                input_scaled = standard_scaler.transform(form_input_data)
+                form_input_data_scaled = standard_scaler.transform(form_input_data)
             
-                prediction = linear_model.predict(input_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL else relu_model.predict(input_scaled)[0][0] * 1000
+                prediction = linear_model.predict(form_input_data_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL else relu_model.predict(form_input_data_scaled)[0][0] * 1000
 
                 machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL if selected_model == LINEAR_MACHINE_LEARNING_MODEL else RELU_MACHINE_LEARNING_MODEL
 

@@ -1,9 +1,12 @@
 ﻿import os
 import numpy as np
 import streamlit as st
-import datetime
+import datetime as datetime
 import time
 import joblib
+import zipfile
+
+from io import BytesIO
 from pathlib import Path
 
 from boston_housing import execute as train_models
@@ -26,7 +29,7 @@ R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of va
 METRICS = "metrics"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
-DELETE_MODELS_BUTTON_WIDTH = 108
+DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
 logger = get_logger()
 
@@ -70,7 +73,7 @@ if linear_model_file is not None and relu_model_file is not None:
 
     st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
 
-train_models_button = st.button(label="Train Models", width=DELETE_MODELS_BUTTON_WIDTH)
+train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
     with st.spinner("Training Models..."):
@@ -117,7 +120,7 @@ def view_metrics_dialog() -> None:
 
     st.space("xxsmall")
         
-view_metrics_button = st.button(label="View Metrics", width=DELETE_MODELS_BUTTON_WIDTH)
+view_metrics_button = st.button(label="View Metrics", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
@@ -134,7 +137,7 @@ def delete_models_confirmation_dialog() -> None:
     columns = st.columns(2)
 
     with columns[0]:
-        yes_button = st.button(label="Yes", width=DELETE_MODELS_BUTTON_WIDTH)
+        yes_button = st.button(label="Yes", width=100)
 
         if yes_button:
             logger.info("User deleted all Models.")
@@ -148,12 +151,37 @@ def delete_models_confirmation_dialog() -> None:
             st.rerun()
 
     with columns[1]:
-        no_button = st.button(label="No", width=DELETE_MODELS_BUTTON_WIDTH)
+        no_button = st.button(label="No", width=100)
 
         if no_button:
             st.rerun()
 
-delete_models_button = st.button(label="Delete Models", width="content")
+def create_model_zip():
+    zip_buffer = BytesIO()
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write(LINEAR_MODEL_FILE_NAME)
+        zf.write(RELU_MODEL_FILE_NAME)
+        zf.write(STANDARD_SCALER_FILE_NAME)
+
+    zip_buffer.seek(0)
+
+    return zip_buffer
+
+zip_file = create_model_zip()
+
+download_models_button = st.download_button(
+    label="Download Models", 
+    data=zip_file,
+    file_name="boston_housing_models.zip",
+    mime="application/zip",
+    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+
+if download_models_button:
+    if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
+        st.success(f"Downloaded all Models successfully!", width=MAIN_CONTENT_WIDTH)
+
+delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if delete_models_button:
     if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
@@ -168,12 +196,12 @@ if st.session_state.display_delete_success_message:
     
     st.rerun()
 
-clear_cache_button = st.button(label="Clear Cache", width=DELETE_MODELS_BUTTON_WIDTH)
+clear_cache_button = st.button(label="Clear Cache", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if clear_cache_button:
     st.session_state.clear()
 
-refresh_button = st.button(label="Refresh", width=DELETE_MODELS_BUTTON_WIDTH)
+refresh_button = st.button(label="Refresh", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if refresh_button:
     st.rerun()
