@@ -8,15 +8,16 @@ import os
 import joblib
 import platform
 import shap
+import streamlit as st
 
 from keras.layers import Input
 from keras.layers import Dense
 from matplotlib import pyplot as plt
-from sklearn.datasets import fetch_openml
 from sklearn.metrics import r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
-from constants import SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
+
+from constants import BOSTON_HOUSING_DATA_FILE_PATH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
@@ -29,17 +30,18 @@ LINEAR_MODEL_FILE_NAME = "linear_model.keras"
 RELU_MODEL_FILE_NAME = "relu_model.keras"
 STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
-BOSTON_HOUSING_DATASET_NAME = "boston"
-BOSTON_HOUSING_DATASET_VERSION = 1
 
-REQUIRED_PYTHON_VERSION = "3.10"
+@st.cache_data
+def get_boston_housing_data_frame()  -> pd.DataFrame:
+    boston_housing_data_full_path = os.path.abspath(BOSTON_HOUSING_DATA_FILE_PATH)
+    
+    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+
+    return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
 def execute() -> tuple[float, float, float, float, float, float]:    
     python_version = platform.python_version()[:4]
-
-    if python_version != REQUIRED_PYTHON_VERSION:
-        exit()
 
     print(f"Python version: {python_version}")
     print(f"Keras version: {keras.__version__}")
@@ -52,29 +54,20 @@ def execute() -> tuple[float, float, float, float, float, float]:
     np.random.seed(RANDOM_STATE)
     tf.random.set_seed(RANDOM_STATE)
 
-    # This is Python 3.10 or earlier Python version specific code
-    boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
+    boston_housing_data_frame = get_boston_housing_data_frame()
     
-    print()
-    print("Dataset shape: ", boston_housing.data.shape)
-
-    print()
-    print("Dataset feature names: ", boston_housing.feature_names)
-
-    print()
-    print("Dataset details: ", boston_housing.details)
-
-    boston_housing_data_frame = pd.DataFrame(boston_housing.data)
-    
-    boston_housing_data_frame.columns = boston_housing.feature_names
+    boston_housing_data_frame.columns = [
+        'CRIM', 'ZN', 'INDUS', 
+        'CHAS', 'NOX', 'RM', 
+        'AGE', 'DIS', 'RAD', 
+        'TAX', 'PTRATIO', 'B', 
+        'LSTAT', 'PRICE']
 
     # Transform 'category' column to 'float' column for boston_housing_data_frame
     category_columns = boston_housing_data_frame.select_dtypes(include=['category']).columns
     
     for category_column in category_columns:
         boston_housing_data_frame[category_column] = boston_housing_data_frame[category_column].astype(float)
-
-    boston_housing_data_frame["PRICE"] = boston_housing.target
 
     print()
     print("Dataframe head: ")
@@ -87,10 +80,6 @@ def execute() -> tuple[float, float, float, float, float, float]:
     print()
     print("Dataframe count: ")
     print(boston_housing_data_frame.count())
-
-    print()
-    print("Target shape: ")
-    print(boston_housing.target.shape)
 
     print()
     print("Dataframe head: ")
@@ -340,7 +329,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
     shap.summary_plot(
         shap_values.values,
         X_train,
-        feature_names=boston_housing.feature_names,
+        feature_names=boston_housing_data_frame.columns,
         color_bar=True,
         show=False
     )

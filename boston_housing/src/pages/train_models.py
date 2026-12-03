@@ -11,7 +11,7 @@ from pathlib import Path
 
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
-from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
+from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME
 from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
@@ -31,18 +31,20 @@ DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
+BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
+
 logger = get_logger()
 
-linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
-relu_model = load_keras_model(file_path=RELU_MODEL_FILE_NAME)
+linear_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_FILE_NAME))
+relu_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_FILE_NAME))
 
 linear_model_file = None
 relu_model_file = None
 
 standard_scaler = None
 
-if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
-    standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
+if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
+    standard_scaler = joblib.load(os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
@@ -168,18 +170,24 @@ def create_model_zip():
 
     return zip_buffer
 
-zip_file = create_model_zip()
+all_models_available = (
+    linear_model_file is not None
+    and relu_model_file is not None
+    and standard_scaler is not None
+)
 
-download_models_button = st.download_button(
-    label="Download Models", 
-    data=zip_file,
-    file_name="boston_housing_models.zip",
+zip_data = create_model_zip().getvalue() if all_models_available else b""
+
+downloaded = st.download_button(
+    label="Download Models",
+    data=zip_data,
+    file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
     mime="application/zip",
-    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+    disabled=not all_models_available,
+)
 
-if download_models_button:
-    if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
-        st.success(f"Downloaded all Models successfully!", width=MAIN_CONTENT_WIDTH)
+if downloaded:
+    st.success("Downloaded all models successfully!")
 
 delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
@@ -190,6 +198,10 @@ if delete_models_button:
 if st.session_state.display_delete_success_message:
     st.success(f"Deleted all Models successfully!", width=MAIN_CONTENT_WIDTH)
     
+    linear_model = None
+    relu_model = None
+    standard_scaler = None
+
     st.session_state.display_delete_success_message = False
     
     time.sleep(1.75)

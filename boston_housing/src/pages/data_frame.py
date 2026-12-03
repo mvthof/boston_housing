@@ -1,20 +1,7 @@
 ﻿import streamlit as st
-import pandas as pd
 
-from sklearn.datasets import fetch_openml
-from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_VERSION
-from constants import MAIN_CONTENT_WIDTH
+from boston_housing import get_boston_housing_data_frame
 
-
-def get_data_frame()  -> pd.DataFrame:
-    # This is Python 3.10 or earlier Python version specific code
-    boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
-
-    data_frame = pd.DataFrame(data=boston_housing.data)
-
-    data_frame["PRICE"] = boston_housing.target
-
-    return data_frame
 
 st.title("🏡 Boston Housing Dataset Data Frame")
 
@@ -22,7 +9,7 @@ st.header("Data Frame")
 
 st.space("xsmall")
 
-data_frame = get_data_frame()
+data_frame = get_boston_housing_data_frame()
 
 rows_per_page = 10
 total_pages = (len(data_frame) + rows_per_page - 1) // rows_per_page

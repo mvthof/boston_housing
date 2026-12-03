@@ -5,8 +5,7 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import pydeck as pdk
 
-from sklearn.datasets import fetch_openml
-from boston_housing import BOSTON_HOUSING_DATASET_NAME, BOSTON_HOUSING_DATASET_VERSION
+from boston_housing import get_boston_housing_data_frame
 from constants import MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
@@ -20,16 +19,6 @@ CORRELATION_HEATMAP_TAB = "Correlation Heatmap"
 SHAP_PLOT_TAB = "SHAP Plot"
 BOSTON_MAP_TAB = "Boston Map"
 
-
-def get_data_frame() -> pd.DataFrame:
-    # This is Python 3.10 or earlier Python version specific code
-    boston_housing = fetch_openml(name=BOSTON_HOUSING_DATASET_NAME, version=BOSTON_HOUSING_DATASET_VERSION)
-
-    data_frame = pd.DataFrame(data=boston_housing.data)
-
-    data_frame["PRICE"] = boston_housing.target
-
-    return data_frame
 
 st.title("📈 Boston Housing Dataset Visualizations")
 
@@ -45,7 +34,7 @@ with tabs[0]:
     st.write("This visualization is about the Boston housing dataset Data Frame correlation heatmap.")
     
     with st.spinner("Loading visualization..."):
-        data_frame = get_data_frame()
+        data_frame = get_boston_housing_data_frame()
 
         data_frame_correlation_matrix = data_frame.corr()
 
