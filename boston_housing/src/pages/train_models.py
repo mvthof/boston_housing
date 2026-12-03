@@ -175,7 +175,7 @@ def create_model_zip():
 
 zip_data = create_model_zip().getvalue() if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None else b""
 
-downloaded = st.download_button(
+download_button = st.download_button(
     label="Download Models",
     data=zip_data,
     file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
@@ -183,7 +183,7 @@ downloaded = st.download_button(
     disabled=not all_models_available,
 )
 
-if downloaded:
+if download_button:
     st.success("Downloaded all models successfully!", width=MAIN_CONTENT_WIDTH)
 
 delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
