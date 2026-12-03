@@ -82,11 +82,11 @@ train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTT
 
 if train_models_button:
     with st.spinner("Training Models..."):
-        linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score = train_models()    
+        linear_model_loss, linear_model_mean_absolute_error, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error, relu_r2_score = train_models()    
         
         st.session_state.metrics = np.array([
-            round(linear_model_loss, 6), round(linear_model_mean_absolute_error_variable, 6), round(linear_r2_score, 6),
-            round(relu_model_loss, 6), round(relu_model_mean_absolute_error_variable, 6), round(relu_r2_score, 6),
+            round(linear_model_loss, 6), round(linear_model_mean_absolute_error, 6), round(linear_r2_score, 6),
+            round(relu_model_loss, 6), round(relu_model_mean_absolute_error, 6), round(relu_r2_score, 6),
         ])
         
         st.success(
