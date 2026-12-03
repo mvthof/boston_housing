@@ -220,7 +220,7 @@ def feedback_form() -> None:
 
     if submit_feedback_button:
         if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
-            logger.info("User tried to submit feedback form before generating a prediction.")
+            logger.info("User tried to submit the feedback form before generating a prediction.")
             st.error("First make a prediction above. Then you can submit your feedback.", width=MAIN_CONTENT_WIDTH)
             st.stop()
 
