@@ -122,8 +122,12 @@ def view_metrics_dialog() -> None:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.space("xxsmall")
+
+disable_view_metrics_button = (
+st.session_state.metrics == np.zeros(METRICS_COUNT, dtype=int)
+)
         
-view_metrics_button = st.button(label="View Metrics", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+view_metrics_button = st.button(label="View Metrics", disabled=not disable_view_metrics_button, width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
