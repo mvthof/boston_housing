@@ -61,7 +61,7 @@ def remove_last_character(series: pd.Series) -> pd.Series:
 if st.session_state.authenticated:    
     st.space("xxsmall")
     
-    tabs = st.tabs(tabs=["Data Frames", "Visualizations"], width=MAIN_CONTENT_WIDTH)
+    tabs = st.tabs(tabs=["Data Frames", "Visualizations"], width="stretch")
 
     with tabs[0]:
         feedback_choice_to_filter = st.selectbox(

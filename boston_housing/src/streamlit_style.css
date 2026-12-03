@@ -45,3 +45,7 @@ footer {
 [data-testid="stSelectbox"] p {
     font-size: 14px !important;
 }
+
+[data-testid="stTable"] p {
+    font-size: 14px !important;
+}

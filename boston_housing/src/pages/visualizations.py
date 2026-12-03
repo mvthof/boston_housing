@@ -24,7 +24,7 @@ st.title("📈 Boston Housing Dataset Visualizations")
 
 st.space("xxsmall")
 
-tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, SHAP_PLOT_TAB, BOSTON_MAP_TAB], width=MAIN_CONTENT_WIDTH)
+tabs = st.tabs(tabs=[CORRELATION_HEATMAP_TAB, SHAP_PLOT_TAB, BOSTON_MAP_TAB], width="stretch")
 
 with tabs[0]:
     st.space("xxsmall")
