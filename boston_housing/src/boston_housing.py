@@ -65,12 +65,16 @@ def execute() -> tuple[float, float, float, float, float, float]:
     print("Dataset details: ", boston_housing.details)
 
     boston_housing_data_frame = pd.DataFrame(boston_housing.data)
+    
     boston_housing_data_frame.columns = boston_housing.feature_names
 
     # Transform 'category' column to 'float' column for boston_housing_data_frame
     category_columns = boston_housing_data_frame.select_dtypes(include=['category']).columns
+    
     for category_column in category_columns:
         boston_housing_data_frame[category_column] = boston_housing_data_frame[category_column].astype(float)
+
+    boston_housing_data_frame["PRICE"] = boston_housing.target
 
     print()
     print("Dataframe head: ")
@@ -87,8 +91,6 @@ def execute() -> tuple[float, float, float, float, float, float]:
     print()
     print("Target shape: ")
     print(boston_housing.target.shape)
-
-    boston_housing_data_frame["PRICE"] = boston_housing.target
 
     print()
     print("Dataframe head: ")
@@ -224,23 +226,23 @@ def execute() -> tuple[float, float, float, float, float, float]:
     plot_loss(history=linear_model_history)
     plot_loss(history=relu_model_history)
 
-    linear_model_loss, linear_model_mean_absolute_error_variable = linear_model.evaluate(
+    linear_model_mean_squared_error, linear_model_mean_absolute_error = linear_model.evaluate(
         x=X_test_scaled, 
         y=y_test, 
         verbose=1)
 
-    relu_model_loss, relu_model_mean_absolute_error_variable = relu_model.evaluate(
+    relu_model_mean_squared_error, relu_model_mean_absolute_error = relu_model.evaluate(
         x=X_test_scaled, 
         y=y_test, 
         verbose=1)
 
     print()
-    print("Linear Model Loss: ", linear_model_loss)
-    print("Linear Model MAE: ", linear_model_mean_absolute_error_variable)
+    print("Linear Model MSE: ", linear_model_mean_squared_error)
+    print("Linear Model MAE: ", linear_model_mean_absolute_error)
 
     print()
-    print("RELU Model Loss: ", relu_model_loss)
-    print("RELU Model MAE: ", relu_model_mean_absolute_error_variable)
+    print("RELU Model MSE: ", relu_model_mean_squared_error)
+    print("RELU Model MAE: ", relu_model_mean_absolute_error)
     
     y_pred_linear = linear_model.predict(X_test)
     y_pred_relu = relu_model.predict(X_test)
@@ -455,4 +457,4 @@ def execute() -> tuple[float, float, float, float, float, float]:
     plt.tight_layout()
     plt.show()
 
-    return linear_model_loss, linear_model_mean_absolute_error_variable, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error_variable, relu_r2_score
+    return linear_model_mean_squared_error, linear_model_mean_absolute_error, linear_r2_score, relu_model_mean_squared_error, relu_model_mean_absolute_error, relu_r2_score

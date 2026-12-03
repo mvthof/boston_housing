@@ -61,80 +61,90 @@ def remove_last_character(series: pd.Series) -> pd.Series:
 if st.session_state.authenticated:    
     st.space("xxsmall")
     
-    feedback_choice_to_filter = st.selectbox(label="Enter FeedbackChoice To Filter", options=["Correct", "Incorrect", "Unsure"], index=0, help=None)
+    tabs = st.tabs(tabs=["Data Frames", "Visualizations"], width=MAIN_CONTENT_WIDTH)
+
+    with tabs[0]:
+        feedback_choice_to_filter = st.selectbox(
+            label="FeedbackChoice To Filter", 
+            options=["Correct", "Incorrect", "Unsure"], 
+            index=0, 
+            help=None)
     
-    feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
+        feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-    feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
 
-    if os.path.isfile(path=feedback_file_full_path):
-        feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+        if os.path.isfile(path=feedback_file_full_path):
+            feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
 
-        if feedback_data_frame.empty:
-            st.warning("Feedback Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
+            if feedback_data_frame.empty:
+                st.warning("Feedback Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
             
-            st.space("xxsmall")
+                st.space("xxsmall")
 
-        if not feedback_data_frame.empty:
-            st.header("Feedback Data Frame")
+            if not feedback_data_frame.empty:
+                st.header("Feedback Data Frame")
 
-            rows_per_page = 10
-            total_pages = (len(feedback_data_frame) + rows_per_page - 1) // rows_per_page
+                rows_per_page = 10
+                total_pages = (len(feedback_data_frame) + rows_per_page - 1) // rows_per_page
 
-            feedback_data_frame_slot = st.empty()
+                feedback_data_frame_slot = st.empty()
 
-            with st.container(horizontal_alignment="right"):
-                page = st.pagination(num_pages=total_pages)
+                with st.container(horizontal_alignment="right"):
+                    page = st.pagination(num_pages=total_pages)
 
-            start_index = (page - 1) * rows_per_page
-            end_index = start_index + rows_per_page
+                start_index = (page - 1) * rows_per_page
+                end_index = start_index + rows_per_page
     
-            paginated_feedback_data_frame = feedback_data_frame.iloc[start_index:end_index]
+                paginated_feedback_data_frame = feedback_data_frame.iloc[start_index:end_index]
 
-            styled_feedback_data_frame = paginated_feedback_data_frame.style.map(
-                lambda value: "background-color: yellow" if isinstance(value, str) and value == feedback_choice_to_filter else "",
-                subset=["FeedbackChoice"])
+                styled_feedback_data_frame = paginated_feedback_data_frame.style.map(
+                    lambda value: "background-color: yellow" if isinstance(value, str) and value == feedback_choice_to_filter else "",
+                    subset=["FeedbackChoice"])
 
-            feedback_data_frame_slot.dataframe(data=styled_feedback_data_frame)
+                feedback_data_frame_slot.dataframe(data=styled_feedback_data_frame)
 
-            st.header("Feedback Data Frame Summary and Statistics")
+                st.header("Feedback Data Frame Summary and Statistics")
 
-            feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
+                feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
 
-            feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
+                feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
-            feedback_data_frame_summary = feedback_data_frame.describe().T
+                feedback_data_frame_summary = feedback_data_frame.describe().T
 
-            st.table(data=feedback_data_frame_summary)
+                st.table(data=feedback_data_frame_summary)
 
-    contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
+        contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 
-    contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+        contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+    
+        if os.path.isfile(path=contact_us_data_full_path):
+            contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
 
-    if os.path.isfile(path=contact_us_data_full_path):
-        contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
-
-        if contact_us_data_frame.empty:
-            st.warning("Contact Us Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
+            if contact_us_data_frame.empty:
+                st.warning("Contact Us Data Frame is empty.", width=MAIN_CONTENT_WIDTH)
             
-            st.space("xxsmall")
+                st.space("xxsmall")
 
-        if not contact_us_data_frame.empty:
-            st.header("Contact Us Data Frame")
+            if not contact_us_data_frame.empty:
+                st.header("Contact Us Data Frame")
 
-            rows_per_page = 10
-            total_pages = (len(contact_us_data_frame) + rows_per_page - 1) // rows_per_page
+                rows_per_page = 10
+                total_pages = (len(contact_us_data_frame) + rows_per_page - 1) // rows_per_page
 
-            contact_us_data_frame_slot = st.empty()
+                contact_us_data_frame_slot = st.empty()
 
-            with st.container(horizontal_alignment="right"):
-                page = st.pagination(num_pages=total_pages)
+                with st.container(horizontal_alignment="right"):
+                    page = st.pagination(num_pages=total_pages)
 
-            start_index = (page - 1) * rows_per_page
-            end_index = start_index + rows_per_page
+                start_index = (page - 1) * rows_per_page
+                end_index = start_index + rows_per_page
     
-            contact_us_data_frame_slot.dataframe(
-                data=contact_us_data_frame.iloc[start_index:end_index])
+                contact_us_data_frame_slot.dataframe(
+                    data=contact_us_data_frame.iloc[start_index:end_index])
+
+    with tabs[1]:
+        st.write("Nothing just yet.")
 
     logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
 

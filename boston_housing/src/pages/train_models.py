@@ -15,11 +15,11 @@ from extensions.logger_extensions import get_logger
 
 METRICS_COUNT = 6
 
-LOSS_LABEL = "Loss"
+MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
 R_SQUARED_LABEL = "R squared (R2)"
 
-LOSS_METRIC_HELP_PARAMETER = "Loss is a function that measures how far a machine learning model's predictions are from the actual values during training, with lower loss indicating better performance."
+MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machine learning metric that measures the average squared difference between a model's predicted values and the actual values, where lower values indicate better model performance."
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
 R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
 
@@ -94,26 +94,26 @@ def view_metrics_dialog() -> None:
     columns = st.columns(3)
 
     with columns[0]:
-        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[0], help=LOSS_METRIC_HELP_PARAMETER)
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[0], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
 
     with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
     with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.write("**RELU Model** (Model #2)")
 
     columns = st.columns(3)
 
     with columns[0]:
-        st.metric(label=LOSS_LABEL, value=st.session_state.metrics_array[3], help=LOSS_METRIC_HELP_PARAMETER)
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[3], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
 
     with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics_array[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
 
     with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics_array[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.space("xxsmall")
         
