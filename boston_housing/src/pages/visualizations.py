@@ -68,8 +68,6 @@ with tabs[2]:
     
     st.write("This visualization is about a Boston map with the Boston latitude and longitude.")
     
-    st.badge(label="Graph not fully implemented", icon=None, color="gray", width="content", help=None)
-    
     boston_longitude_and_latitude_data_frame = pd.DataFrame({
         LATITUDE: [BOSTON_LATITUDE],
         LONGITUDE: [BOSTON_LONGITUDE]
