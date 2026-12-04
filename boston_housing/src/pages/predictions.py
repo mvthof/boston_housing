@@ -49,7 +49,6 @@ FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
-FIRST_LOAD_FORMS = "first_load_forms"
 
 logger = get_logger()
 
