@@ -183,7 +183,7 @@ def input_features_form() -> None:
                     st.session_state.display_prediction_info_message = True
 
                 # Set prediction price rounded to string with default $
-                st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values=str(prediction_price_rounded) + "$")
+                st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values="$" + str(prediction_price_rounded))
 
                 st.success(f"Estimated House Price: ${prediction_price_rounded:.2f}", width=MAIN_CONTENT_WIDTH)
 
