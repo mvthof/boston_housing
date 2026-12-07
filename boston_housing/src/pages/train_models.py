@@ -203,7 +203,7 @@ if st.session_state.display_delete_success_message:
     
     st.session_state.display_delete_success_message = False
     
-    time.sleep(1.75)
+    time.sleep(2.00)
     
     st.rerun()
 

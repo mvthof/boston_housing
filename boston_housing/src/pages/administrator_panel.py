@@ -53,9 +53,9 @@ if not st.session_state.authenticated:
                 
                 st.rerun()
 
-def remove_last_character(series: pd.Series) -> pd.Series:
+def remove_first_character(series: pd.Series) -> pd.Series:
     return series.apply(
-        lambda value: value[:-1] if isinstance(value, str) and len(value) > 0 else value
+        lambda value: value[1:] if isinstance(value, str) and len(value) > 0 else value
     )
 
 if st.session_state.authenticated:    
@@ -106,7 +106,7 @@ if st.session_state.authenticated:
 
                 st.header("Feedback Data Frame Summary and Statistics")
 
-                feedback_data_frame["Prediction"] = remove_last_character(feedback_data_frame["Prediction"])
+                feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
 
                 feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
