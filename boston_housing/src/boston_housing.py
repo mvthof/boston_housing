@@ -269,9 +269,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Scikitlearn
 
-    machine_learning_models = [("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
+    machine_learning_models = [
+        ("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
         ("Lasso Regression", Lasso(), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
-        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME),
     ]
 
     model_results = []
@@ -357,10 +358,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     # Scikitlearn predictions
 
     for name, model, file_name in machine_learning_models:
-        for sample in samples:
-            print(f"Model name: {name}")
-            print()
-            
+        print(f"Model name: {name}")
+        print()
+        
+        for sample in samples:    
             sample_scaled = standard_scaler.transform(sample)
     
             prediction = model.predict(sample_scaled)

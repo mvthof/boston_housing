@@ -106,7 +106,7 @@ if os.path.isfile(path=LASSO_MODEL_SCIKITLEARN_FILE_NAME):
     lasso_scikitlearn_model_file = Path(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
 
 if os.path.isfile(path=RIDGE_MODEL_SCIKITLEARN_FILE_NAME):
-    ridge_scikitlearn_model = Path(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+    ridge_scikitlearn_model_file = Path(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
 
 model_files_available = (
     linear_keras_model_file is not None 
@@ -117,23 +117,23 @@ model_files_available = (
 )
 
 if model_files_available:
-    linear_keras_model_file_last_edited_timestamp = linear_keras_model_file.stat().st_mtime
-    relu_keras_model_file_last_edited_timestamp = relu_keras_model_file.stat().st_mtime
-    linear_scikitlearn_model_file_last_edited_timestamp = linear_scikitlearn_model_file.stat().st_mtime
-    lasso_scikitlearn_model_file_last_edited_timestamp = lasso_scikitlearn_model_file.stat().st_mtime
-    ridge_scikitlearn_model_file_last_edited_timestamp = ridge_scikitlearn_model_file.stat().st_mtime
+    linear_keras_model_file_last_edited_timestamp =         linear_keras_model_file.stat().st_mtime
+    relu_keras_model_file_last_edited_timestamp =           relu_keras_model_file.stat().st_mtime
+    linear_scikitlearn_model_file_last_edited_timestamp =   linear_scikitlearn_model_file.stat().st_mtime
+    lasso_scikitlearn_model_file_last_edited_timestamp =    lasso_scikitlearn_model_file.stat().st_mtime
+    ridge_scikitlearn_model_file_last_edited_timestamp =    ridge_scikitlearn_model_file.stat().st_mtime
 
-    linear_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
-    relu_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
-    linear_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
-    lasso_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
-    ridge_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
+    linear_keras_model_file_last_edited =           datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
+    relu_keras_model_file_last_edited =             datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
+    linear_scikitlearn_model_file_last_edited =     datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
+    lasso_scikitlearn_model_file_last_edited =      datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
+    ridge_scikitlearn_model_file_last_edited =      datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
 
-    linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    linear_scikitlearn_model_file_last_edited_date = linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    lasso_scikitlearn_model_file_last_edited_date = lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    ridge_scikitlearn_model_file_last_edited_date = ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_keras_model_file_last_edited_date =          linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_keras_model_file_last_edited_date =            relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_scikitlearn_model_file_last_edited_date =    linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    lasso_scikitlearn_model_file_last_edited_date =     lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    ridge_scikitlearn_model_file_last_edited_date =     ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
     st.info(
         body=f"""
