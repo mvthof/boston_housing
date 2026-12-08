@@ -5,6 +5,7 @@ import datetime as datetime
 import time
 import joblib
 import zipfile
+import pickle
 
 from io import BytesIO
 from pathlib import Path
@@ -38,33 +39,58 @@ logger = get_logger()
 linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
 relu_keras_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
 
-linear_keras_model_file = None
-relu_keras_model_file = None
-
 standard_scaler = None
 
 if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
-    standard_scaler = joblib.load(os.path.abspath(STANDARD_SCALER_FILE_NAME))
+    standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
+
+linear_scikitlearn_model = None
+lasso_scikitlearn_model = None
+ridge_scikitlearn_model = None
+
+if os.path.isfile(path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        linear_scikitlearn_model = pickle.load(file=file)
+
+if os.path.isfile(path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(LASSO_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        lasso_scikitlearn_model = pickle.load(file=file)
+
+if os.path.isfile(path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        ridge_scikitlearn_model = pickle.load(file=file)
+
+linear_keras_model_file = None
+relu_keras_model_file = None
+linear_scikitlearn_model_file = None
+lasso_scikitlearn_model_file = None
+ridge_scikitlearn_model_file = None
 
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
 
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
-models_available = (
+models_not_available = (
     linear_keras_model is None 
     and relu_keras_model is None
-)
-
-if models_available:
-    st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
-
-models_not_available = (
-    linear_keras_model is not None 
-    and relu_keras_model is not None
+    and linear_scikitlearn_model is None
+    and lasso_scikitlearn_model is None
+    and ridge_scikitlearn_model is None
 )
 
 if models_not_available:
+    st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
+
+models_available = (
+    linear_keras_model is not None 
+    and relu_keras_model is not None
+    and linear_scikitlearn_model is not None
+    and lasso_scikitlearn_model is not None
+    and ridge_scikitlearn_model is not None
+)
+
+if models_available:
     st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
 
 if os.path.isfile(path=LINEAR_MODEL_KERAS_FILE_NAME):
@@ -73,22 +99,47 @@ if os.path.isfile(path=LINEAR_MODEL_KERAS_FILE_NAME):
 if os.path.isfile(path=RELU_MODEL_KERAS_FILE_NAME):
     relu_keras_model_file = Path(RELU_MODEL_KERAS_FILE_NAME)
 
+if os.path.isfile(path=LINEAR_MODEL_SCIKITLEARN_FILE_NAME):
+    linear_scikitlearn_model_file = Path(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
+
+if os.path.isfile(path=LASSO_MODEL_SCIKITLEARN_FILE_NAME):
+    lasso_scikitlearn_model_file = Path(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
+
+if os.path.isfile(path=RIDGE_MODEL_SCIKITLEARN_FILE_NAME):
+    ridge_scikitlearn_model = Path(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+
 model_files_available = (
     linear_keras_model_file is not None 
     and relu_keras_model_file is not None
+    and linear_scikitlearn_model_file is not None
+    and lasso_scikitlearn_model_file is not None
+    and ridge_scikitlearn_model_file is not None
 )
 
 if model_files_available:
     linear_keras_model_file_last_edited_timestamp = linear_keras_model_file.stat().st_mtime
     relu_keras_model_file_last_edited_timestamp = relu_keras_model_file.stat().st_mtime
+    linear_scikitlearn_model_file_last_edited_timestamp = linear_scikitlearn_model_file.stat().st_mtime
+    lasso_scikitlearn_model_file_last_edited_timestamp = lasso_scikitlearn_model_file.stat().st_mtime
+    ridge_scikitlearn_model_file_last_edited_timestamp = ridge_scikitlearn_model_file.stat().st_mtime
 
     linear_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
     relu_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
+    linear_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
+    lasso_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
+    ridge_scikitlearn_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
 
     linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
     relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_scikitlearn_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
-    st.info(f"Models last trained on: {linear_keras_model_file_last_edited_date} and {relu_keras_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
+    st.info(
+        body=f"""
+            Models last trained on: {linear_keras_model_file_last_edited_date} and {relu_keras_model_file_last_edited_date}.
+        """, 
+        width=MAIN_CONTENT_WIDTH)
 
 train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 

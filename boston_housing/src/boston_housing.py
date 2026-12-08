@@ -358,6 +358,9 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     for name, model, file_name in machine_learning_models:
         for sample in samples:
+            print(f"Model name: {name}")
+            print()
+            
             sample_scaled = standard_scaler.transform(sample)
     
             prediction = model.predict(sample_scaled)
