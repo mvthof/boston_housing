@@ -52,10 +52,20 @@ if METRICS not in st.session_state:
 
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
-if linear_model is None and relu_model is None:
+models_available = (
+    linear_model is None 
+    and relu_model is None
+)
+
+if models_available:
     st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
 
-if linear_model is not None and relu_model is not None:
+models_not_available = (
+    linear_model is not None 
+    and relu_model is not None
+)
+
+if models_not_available:
     st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
 
 if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
@@ -64,7 +74,12 @@ if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
 if os.path.isfile(path=RELU_MODEL_FILE_NAME):
     relu_model_file = Path(RELU_MODEL_FILE_NAME)
 
-if linear_model_file is not None and relu_model_file is not None:
+model_files_available = (
+    linear_model_file is not None 
+    and relu_model_file is not None
+)
+
+if model_files_available:
     linear_model_file_last_edited_timestamp = linear_model_file.stat().st_mtime
     relu_model_file_last_edited_timestamp = relu_model_file.stat().st_mtime
 
@@ -122,12 +137,10 @@ def view_metrics_dialog() -> None:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
     st.space("xxsmall")
-
-metrics_is_empty = (
-    st.session_state.metrics.all(np.zeros(METRICS_COUNT, dtype=int) == 0)
-)
         
-view_metrics_button = st.button(label="View Metrics", disabled=not metrics_is_empty, width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+view_metrics_button = st.button(
+    label="View Metrics", 
+    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
@@ -176,7 +189,9 @@ def create_model_zip():
     return zip_buffer
 
 models_available = (
-linear_model_file is not None and relu_model_file is not None and standard_scaler is not None
+    linear_model_file is not None 
+    and relu_model_file is not None 
+    and standard_scaler is not None
 )
 
 zip_data = create_model_zip().getvalue() if models_available else b""
