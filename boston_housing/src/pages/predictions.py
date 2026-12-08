@@ -3,8 +3,9 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import joblib
+import pickle
 
-from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME
+from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
 from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
@@ -14,6 +15,9 @@ SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
 
 LINEAR_MACHINE_LEARNING_MODEL_KERAS = "Linear Model (Keras)"
 RELU_MACHINE_LEARNING_MODEL_KERAS = "RELU Model (Keras)"
+LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN = "Linear Model (Scikitlearn)"
+LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN = "Lasso Model (Scikitlearn)"
+RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN = "Ridge Model (Scikitlearn)"
 
 GENERATE_PREDICTION_BUTTON_WIDTH = 150
 
@@ -27,6 +31,22 @@ standard_scaler = None
 
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
+
+linear_scikitlearn_model = None
+lasso_scikitlearn_model = None
+ridge_scikitlearn_model = None
+
+if os.path.isfile(path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        linear_scikitlearn_model = pickle.load(file=file)
+
+if os.path.isfile(path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(LASSO_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        lasso_scikitlearn_model = pickle.load(file=file)
+
+if os.path.isfile(path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)):
+    with open(RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
+        ridge_scikitlearn_model = pickle.load(file=file)
 
 DEFAULT_FORM_VALUE = 0.0
 FORM_STEP_VALUE = 1.0
@@ -84,7 +104,13 @@ def input_features_form() -> None:
     
         selected_model = st.selectbox(
             label=SELECT_MACHINE_LEARNING_MODEL_LABEL, 
-            options=[LINEAR_MACHINE_LEARNING_MODEL_KERAS, RELU_MACHINE_LEARNING_MODEL_KERAS], 
+            options=[
+                LINEAR_MACHINE_LEARNING_MODEL_KERAS, 
+                RELU_MACHINE_LEARNING_MODEL_KERAS,
+                LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN,
+                LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN,
+                RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN
+            ], 
             width=MAIN_CONTENT_WIDTH)
 
         generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
@@ -164,9 +190,39 @@ def input_features_form() -> None:
             if linear_keras_model is not None and relu_keras_model is not None and standard_scaler is not None:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
-                prediction = linear_keras_model.predict(form_input_data_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS else relu_keras_model.predict(form_input_data_scaled)[0][0] * 1000
+                prediction = None
 
-                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_KERAS if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS else RELU_MACHINE_LEARNING_MODEL_KERAS
+                if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS:
+                    prediction = linear_keras_model.predict(form_input_data_scaled)[0][0] * 1000  
+                
+                if selected_model == RELU_MACHINE_LEARNING_MODEL_KERAS:
+                    prediction = relu_keras_model.predict(form_input_data_scaled)[0][0] * 1000
+
+                if selected_model == LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    prediction = linear_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+
+                if selected_model == LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    prediction = lasso_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+
+                if selected_model == RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    prediction = ridge_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+
+                machine_learning_model = None
+
+                if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS:
+                    machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_KERAS
+
+                if selected_model == RELU_MACHINE_LEARNING_MODEL_KERAS:
+                    machine_learning_model = RELU_MACHINE_LEARNING_MODEL_KERAS
+
+                if selected_model == LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN
+
+                if selected_model == LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    machine_learning_model = LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN
+
+                if selected_model == RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN:
+                    machine_learning_model = RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN
 
                 st.session_state.machine_learning_model = machine_learning_model
 
@@ -278,12 +334,15 @@ def feedback_form() -> None:
 
 st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH)
 
-models_available = (
+models_not_available = (
     linear_keras_model is None 
     and relu_keras_model is None
+    and linear_scikitlearn_model is None
+    and lasso_scikitlearn_model is None
+    and ridge_scikitlearn_model is None
 )
 
-if models_available:
+if models_not_available:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=MAIN_CONTENT_WIDTH)
     st.stop()
 
