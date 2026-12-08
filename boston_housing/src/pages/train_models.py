@@ -210,7 +210,13 @@ if download_button:
 delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if delete_models_button:
-    if linear_model_file is not None and relu_model_file is not None and standard_scaler is not None:
+    files_and_models_available = (
+        linear_model_file is not None 
+        and relu_model_file is not None and 
+        standard_scaler is not None
+    )
+    
+    if files_and_models_available:
         delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:
