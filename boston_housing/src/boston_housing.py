@@ -9,11 +9,13 @@ import joblib
 import platform
 import shap
 import streamlit as st
+import pickle
 
 from keras.layers import Input
 from keras.layers import Dense
 from matplotlib import pyplot as plt
-from sklearn.metrics import r2_score
+from sklearn.linear_model import LinearRegression, Lasso, Ridge
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -28,6 +30,9 @@ pd.set_option('display.max_columns', None)
 
 LINEAR_MODEL_KERAS_FILE_NAME = "linear_model.keras"
 RELU_MODEL_KERAS_FILE_NAME = "relu_model.keras"
+LINEAR_MODEL_SCIKITLEARN_FILE_NAME = "linear_model.pkl"
+LASSO_MODEL_SCIKITLEARN_FILE_NAME = "lasso_model.pkl"
+RIDGE_MODEL_SCIKITLEARN_FILE_NAME = "ridge_model.pkl"
 STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
 
@@ -40,7 +45,7 @@ def get_boston_housing_data_frame()  -> pd.DataFrame:
     return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
-def execute() -> tuple[float, float, float, float, float, float]:    
+def execute() -> tuple[float, float, float, float, float, float, float, float, float, float, float, float, float, float, float]:    
     python_version = platform.python_version()[:4]
 
     print(f"Python version: {python_version}")
@@ -141,6 +146,8 @@ def execute() -> tuple[float, float, float, float, float, float]:
     X_train_scaled = standard_scaler.fit_transform(X_train)
     X_test_scaled = standard_scaler.transform(X_test)
     
+    # Keras
+
     def get_linear_keras_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
@@ -260,6 +267,36 @@ def execute() -> tuple[float, float, float, float, float, float]:
     relu_keras_model.save(filepath=RELU_MODEL_KERAS_FILE_NAME)
     joblib.dump(value=standard_scaler, filename=STANDARD_SCALER_FILE_NAME)
 
+    # Scikitlearn
+
+    machine_learning_models = [("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
+        ("Lasso Regression", Lasso(), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
+        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+    ]
+
+    model_results = []
+
+    for name, model, file_name in machine_learning_models:
+        print(f"Model name: {name}")
+        print()
+        
+        model.fit(X_train_scaled, y_train)
+        y_pred = model.predict(X_train_scaled)
+
+        mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
+        mean_absolute_error_scikitlearn = mean_absolute_error(y_train, y_pred)
+        r_squared_scikitlearn = r2_score(y_train, y_pred)
+
+        model_results.append({
+            "Model Name": name,
+            "MSE": mean_squared_error_scikitlearn,
+            "MAE": mean_absolute_error_scikitlearn,
+            "R2": r_squared_scikitlearn
+        })
+
+        with open(file_name, 'wb') as file:
+            pickle.dump(model, file)
+
     samples = [
         np.array([[0.0504123, 0, 1.4, 0.0, 0.25, 3.555, 43.0, 1.90675, 1.0, 133.0, 12.0, 201.191, 4.61]]),
         np.array([[-1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0, -1.0]]),
@@ -271,7 +308,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
         np.array([list(random.uniform(minimum_values[number], maximum_values[number]) for number in range(X_train_scaled.shape[1]))]),
     ]
 
-    # Linear Model predictions
+    # Linear Keras Model predictions
 
     for sample in samples:
         sample_scaled = standard_scaler.transform(sample)
@@ -294,7 +331,7 @@ def execute() -> tuple[float, float, float, float, float, float]:
 
         print()
 
-    # RELU Model (Non-linear) predictions
+    # RELU Keras Model (Non-linear) predictions
 
     for sample in samples:
         sample_scaled = standard_scaler.transform(sample)
@@ -316,6 +353,30 @@ def execute() -> tuple[float, float, float, float, float, float]:
             print("Prediction (Price in Dollars) is negative!")
 
         print()
+
+    # Scikitlearn predictions
+
+    for model in machine_learning_models:
+        for sample in samples:
+            sample_scaled = standard_scaler.transform(sample)
+    
+            prediction = model.predict(sample_scaled)
+
+            prediction_price_rounded = round(prediction[0][0] * 1000, 2)
+
+            print("Sample: ")
+            print(sample)
+    
+            print("Sample scaled: ")
+            print(sample_scaled)
+    
+            print("Prediction (Price in Dollars): ")
+            print(f"${prediction_price_rounded}")
+
+            if prediction_price_rounded < 0:
+                print("Prediction (Price in Dollars) is negative!")
+
+            print()
 
     # SHAP Feature importance plot
 
@@ -446,4 +507,4 @@ def execute() -> tuple[float, float, float, float, float, float]:
     plt.tight_layout()
     plt.show()
 
-    return linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras
+    return linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, model_results[0]["MSE"], model_results[0]["MAE"], model_results[0]["R2"], model_results[1]["MSE"], model_results[1]["MAE"], model_results[1]["R2"], model_results[2]["MSE"], model_results[2]["MAE"], model_results[2]["R2"]

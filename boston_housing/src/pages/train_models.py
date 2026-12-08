@@ -10,13 +10,13 @@ from io import BytesIO
 from pathlib import Path
 
 from boston_housing import execute as train_models
-from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME
+from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME
 from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
 from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
 
-METRICS_COUNT = 6
+METRICS_COUNT = 15
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
