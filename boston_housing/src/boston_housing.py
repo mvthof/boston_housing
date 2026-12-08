@@ -356,13 +356,13 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Scikitlearn predictions
 
-    for model in machine_learning_models:
+    for name, model, file_name in machine_learning_models:
         for sample in samples:
             sample_scaled = standard_scaler.transform(sample)
     
             prediction = model.predict(sample_scaled)
 
-            prediction_price_rounded = round(prediction[0][0] * 1000, 2)
+            prediction_price_rounded = round(prediction[0] * 1000, 2)
 
             print("Sample: ")
             print(sample)
