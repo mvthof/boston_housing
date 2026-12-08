@@ -131,13 +131,18 @@ if model_files_available:
 
     linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
     relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    linear_scikitlearn_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_scikitlearn_model_file_last_edited_date = linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    lasso_scikitlearn_model_file_last_edited_date = lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    ridge_scikitlearn_model_file_last_edited_date = ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
     st.info(
         body=f"""
-            Models last trained on: {linear_keras_model_file_last_edited_date} and {relu_keras_model_file_last_edited_date}.
+            Models last trained on: 
+            {linear_keras_model_file_last_edited_date}, 
+            {relu_keras_model_file_last_edited_date},
+            {linear_scikitlearn_model_file_last_edited_date},
+            {lasso_scikitlearn_model_file_last_edited_date},
+            {ridge_scikitlearn_model_file_last_edited_date}.
         """, 
         width=MAIN_CONTENT_WIDTH)
 
@@ -145,15 +150,24 @@ train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTT
 
 if train_models_button:
     with st.spinner("Training Models..."):
-        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras = train_models()    
+        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()    
         
         st.session_state.metrics = np.array([
             round(linear_keras_model_mean_squared_error, 6), round(linear_keras_model_mean_absolute_error, 6), round(linear_r2_score_keras, 6),
             round(relu_keras_model_mean_squared_error, 6), round(relu_keras_model_mean_absolute_error, 6), round(relu_r2_score_keras, 6),
+            round(linear_scikitlearn_model_mean_squared_error, 6), round(linear_scikitlearn_model_mean_absolute_error, 6), round(linear_r2_score_scikitlearn, 6),
+            round(lasso_scikitlearn_model_mean_squared_error, 6), round(lasso_scikitlearn_model_mean_absolute_error, 6), round(lasso_r2_score_scikitlearn, 6),
+            round(ridge_scikitlearn_model_mean_squared_error, 6), round(ridge_scikitlearn_model_mean_absolute_error, 6), round(ridge_r2_score_scikitlearn, 6),
         ])
         
         st.success(
-            body=f"Trained Models: {LINEAR_MODEL_KERAS_FILE_NAME} and {RELU_MODEL_KERAS_FILE_NAME} successfully!", 
+            body=f"""
+            Trained Models: {LINEAR_MODEL_KERAS_FILE_NAME},
+            {RELU_MODEL_KERAS_FILE_NAME},
+            {LINEAR_MODEL_SCIKITLEARN_FILE_NAME},
+            {LASSO_MODEL_SCIKITLEARN_FILE_NAME},
+            {RIDGE_MODEL_SCIKITLEARN_FILE_NAME}. successfully!
+            """, 
             width=MAIN_CONTENT_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
@@ -186,6 +200,45 @@ def view_metrics_dialog() -> None:
     with columns[2]:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
+    st.write("**Linear Model** (Scikitlearn - Model #3)")
+
+    columns = st.columns(3)
+
+    with columns[0]:
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[6], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[1]:
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[7], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[2]:
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[8], help=R_SQUARED_METRIC_HELP_PARAMETER)
+
+    st.write("**Lasso Model** (Scikitlearn - Model #4)")
+
+    columns = st.columns(3)
+
+    with columns[0]:
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[9], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[1]:
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[10], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[2]:
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[11], help=R_SQUARED_METRIC_HELP_PARAMETER)
+
+    st.write("**Ridge Model** (Scikitlearn - Model #5)")
+
+    columns = st.columns(3)
+
+    with columns[0]:
+        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[12], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[1]:
+        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[13], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+
+    with columns[2]:
+        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[14], help=R_SQUARED_METRIC_HELP_PARAMETER)
+
     st.space("xxsmall")
         
 view_metrics_button = st.button(
@@ -215,7 +268,10 @@ def delete_models_confirmation_dialog() -> None:
             os.remove(path=LINEAR_MODEL_KERAS_FILE_NAME)
             os.remove(path=RELU_MODEL_KERAS_FILE_NAME)
             os.remove(path=STANDARD_SCALER_FILE_NAME)
-            
+            os.remove(path=LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
+            os.remove(path=LASSO_MODEL_SCIKITLEARN_FILE_NAME)
+            os.remove(path=RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+
             st.session_state.display_delete_success_message = True
             
             st.rerun()
@@ -233,6 +289,9 @@ def create_model_zip():
         zip_file.write(LINEAR_MODEL_KERAS_FILE_NAME)
         zip_file.write(RELU_MODEL_KERAS_FILE_NAME)
         zip_file.write(STANDARD_SCALER_FILE_NAME)
+        zip_file.write(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
+        zip_file.write(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
+        zip_file.write(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
 
     zip_buffer.seek(0)
 
@@ -242,6 +301,9 @@ models_available = (
     linear_keras_model_file is not None 
     and relu_keras_model_file is not None 
     and standard_scaler is not None
+    and linear_scikitlearn_model_file is not None
+    and lasso_scikitlearn_model_file is not None
+    and ridge_scikitlearn_model_file is not None
 )
 
 zip_data = create_model_zip().getvalue() if models_available else b""
@@ -264,6 +326,9 @@ if delete_models_button:
         linear_keras_model_file is not None 
         and relu_keras_model_file is not None 
         and standard_scaler is not None
+        and linear_scikitlearn_model_file is not None
+        and lasso_scikitlearn_model_file is not None
+        and ridge_scikitlearn_model_file is not None
     )
     
     if files_and_models_available:
