@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import joblib
 
-from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME
+from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
 from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
@@ -12,16 +12,16 @@ from extensions.logger_extensions import get_logger
 
 SELECT_MACHINE_LEARNING_MODEL_LABEL = "Choose Machine Learning Model"
 
-LINEAR_MACHINE_LEARNING_MODEL = "Linear Model"
-RELU_MACHINE_LEARNING_MODEL = "RELU Model"
+LINEAR_MACHINE_LEARNING_MODEL_KERAS = "Linear Model (Keras)"
+RELU_MACHINE_LEARNING_MODEL_KERAS = "RELU Model (Keras)"
 
 GENERATE_PREDICTION_BUTTON_WIDTH = 150
 
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
-linear_model = load_keras_model(file_path=LINEAR_MODEL_FILE_NAME)
-relu_model = load_keras_model(file_path=RELU_MODEL_FILE_NAME)
+linear_keras_model = load_keras_model(file_path=LINEAR_MODEL_KERAS_FILE_NAME)
+relu_keras_model = load_keras_model(file_path=RELU_MODEL_KERAS_FILE_NAME)
 
 standard_scaler = None
 
@@ -84,7 +84,7 @@ def input_features_form() -> None:
     
         selected_model = st.selectbox(
             label=SELECT_MACHINE_LEARNING_MODEL_LABEL, 
-            options=[LINEAR_MACHINE_LEARNING_MODEL, RELU_MACHINE_LEARNING_MODEL], 
+            options=[LINEAR_MACHINE_LEARNING_MODEL_KERAS, RELU_MACHINE_LEARNING_MODEL_KERAS], 
             width=MAIN_CONTENT_WIDTH)
 
         generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
@@ -161,12 +161,12 @@ def input_features_form() -> None:
         elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:        
-            if linear_model is not None and relu_model is not None and standard_scaler is not None:
+            if linear_keras_model is not None and relu_keras_model is not None and standard_scaler is not None:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
-                prediction = linear_model.predict(form_input_data_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL else relu_model.predict(form_input_data_scaled)[0][0] * 1000
+                prediction = linear_keras_model.predict(form_input_data_scaled)[0][0] * 1000 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS else relu_keras_model.predict(form_input_data_scaled)[0][0] * 1000
 
-                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL if selected_model == LINEAR_MACHINE_LEARNING_MODEL else RELU_MACHINE_LEARNING_MODEL
+                machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_KERAS if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS else RELU_MACHINE_LEARNING_MODEL_KERAS
 
                 st.session_state.machine_learning_model = machine_learning_model
 
@@ -278,7 +278,12 @@ def feedback_form() -> None:
 
 st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH)
 
-if linear_model is None and relu_model is None:
+models_available = (
+    linear_keras_model is None 
+    and relu_keras_model is None
+)
+
+if models_available:
     st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=MAIN_CONTENT_WIDTH)
     st.stop()
 

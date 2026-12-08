@@ -10,8 +10,8 @@ from io import BytesIO
 from pathlib import Path
 
 from boston_housing import execute as train_models
-from boston_housing import LINEAR_MODEL_FILE_NAME, RELU_MODEL_FILE_NAME, STANDARD_SCALER_FILE_NAME
-from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME
+from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME
+from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
 from extensions.model_extensions import load_keras_model
 from extensions.logger_extensions import get_logger
 
@@ -35,12 +35,11 @@ BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
 logger = get_logger()
 
-linear_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_FILE_NAME))
+linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
+relu_keras_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
 
-relu_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_FILE_NAME))
-
-linear_model_file = None
-relu_model_file = None
+linear_keras_model_file = None
+relu_keras_model_file = None
 
 standard_scaler = None
 
@@ -53,64 +52,64 @@ if METRICS not in st.session_state:
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
 models_available = (
-    linear_model is None 
-    and relu_model is None
+    linear_keras_model is None 
+    and relu_keras_model is None
 )
 
 if models_available:
     st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
 
 models_not_available = (
-    linear_model is not None 
-    and relu_model is not None
+    linear_keras_model is not None 
+    and relu_keras_model is not None
 )
 
 if models_not_available:
     st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
 
-if os.path.isfile(path=LINEAR_MODEL_FILE_NAME):
-    linear_model_file = Path(LINEAR_MODEL_FILE_NAME)
+if os.path.isfile(path=LINEAR_MODEL_KERAS_FILE_NAME):
+    linear_keras_model_file = Path(LINEAR_MODEL_KERAS_FILE_NAME)
 
-if os.path.isfile(path=RELU_MODEL_FILE_NAME):
-    relu_model_file = Path(RELU_MODEL_FILE_NAME)
+if os.path.isfile(path=RELU_MODEL_KERAS_FILE_NAME):
+    relu_keras_model_file = Path(RELU_MODEL_KERAS_FILE_NAME)
 
 model_files_available = (
-    linear_model_file is not None 
-    and relu_model_file is not None
+    linear_keras_model_file is not None 
+    and relu_keras_model_file is not None
 )
 
 if model_files_available:
-    linear_model_file_last_edited_timestamp = linear_model_file.stat().st_mtime
-    relu_model_file_last_edited_timestamp = relu_model_file.stat().st_mtime
+    linear_keras_model_file_last_edited_timestamp = linear_keras_model_file.stat().st_mtime
+    relu_keras_model_file_last_edited_timestamp = relu_keras_model_file.stat().st_mtime
 
-    linear_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_model_file_last_edited_timestamp)
-    relu_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_model_file_last_edited_timestamp)
+    linear_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
+    relu_keras_model_file_last_edited = datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
 
-    linear_model_file_last_edited_date = linear_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    relu_model_file_last_edited_date = relu_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_keras_model_file_last_edited_date = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_keras_model_file_last_edited_date = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
-    st.info(f"Models last trained on: {linear_model_file_last_edited_date} and {relu_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
+    st.info(f"Models last trained on: {linear_keras_model_file_last_edited_date} and {relu_keras_model_file_last_edited_date}.", width=MAIN_CONTENT_WIDTH)
 
 train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
     with st.spinner("Training Models..."):
-        linear_model_loss, linear_model_mean_absolute_error, linear_r2_score, relu_model_loss, relu_model_mean_absolute_error, relu_r2_score = train_models()    
+        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras = train_models()    
         
         st.session_state.metrics = np.array([
-            round(linear_model_loss, 6), round(linear_model_mean_absolute_error, 6), round(linear_r2_score, 6),
-            round(relu_model_loss, 6), round(relu_model_mean_absolute_error, 6), round(relu_r2_score, 6),
+            round(linear_keras_model_mean_squared_error, 6), round(linear_keras_model_mean_absolute_error, 6), round(linear_r2_score_keras, 6),
+            round(relu_keras_model_mean_squared_error, 6), round(relu_keras_model_mean_absolute_error, 6), round(relu_r2_score_keras, 6),
         ])
         
         st.success(
-            body=f"Trained Models: {LINEAR_MODEL_FILE_NAME} and {RELU_MODEL_FILE_NAME} successfully!", 
+            body=f"Trained Models: {LINEAR_MODEL_KERAS_FILE_NAME} and {RELU_MODEL_KERAS_FILE_NAME} successfully!", 
             width=MAIN_CONTENT_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
 def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
-    st.write("**Linear Model** (Model #1)")
+    st.write("**Linear Model** (Keras - Model #1)")
 
     columns = st.columns(3)
 
@@ -123,7 +122,7 @@ def view_metrics_dialog() -> None:
     with columns[2]:
         st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
 
-    st.write("**RELU Model** (Model #2)")
+    st.write("**RELU Model** (Keras - Model #2)")
 
     columns = st.columns(3)
 
@@ -162,8 +161,8 @@ def delete_models_confirmation_dialog() -> None:
         if yes_button:
             logger.info("User deleted all Models.")
 
-            os.remove(path=LINEAR_MODEL_FILE_NAME)
-            os.remove(path=RELU_MODEL_FILE_NAME)
+            os.remove(path=LINEAR_MODEL_KERAS_FILE_NAME)
+            os.remove(path=RELU_MODEL_KERAS_FILE_NAME)
             os.remove(path=STANDARD_SCALER_FILE_NAME)
             
             st.session_state.display_delete_success_message = True
@@ -180,8 +179,8 @@ def create_model_zip():
     zip_buffer = BytesIO()
 
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        zip_file.write(LINEAR_MODEL_FILE_NAME)
-        zip_file.write(RELU_MODEL_FILE_NAME)
+        zip_file.write(LINEAR_MODEL_KERAS_FILE_NAME)
+        zip_file.write(RELU_MODEL_KERAS_FILE_NAME)
         zip_file.write(STANDARD_SCALER_FILE_NAME)
 
     zip_buffer.seek(0)
@@ -189,8 +188,8 @@ def create_model_zip():
     return zip_buffer
 
 models_available = (
-    linear_model_file is not None 
-    and relu_model_file is not None 
+    linear_keras_model_file is not None 
+    and relu_keras_model_file is not None 
     and standard_scaler is not None
 )
 
@@ -211,9 +210,9 @@ delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BU
 
 if delete_models_button:
     files_and_models_available = (
-        linear_model_file is not None 
-        and relu_model_file is not None and 
-        standard_scaler is not None
+        linear_keras_model_file is not None 
+        and relu_keras_model_file is not None 
+        and standard_scaler is not None
     )
     
     if files_and_models_available:
