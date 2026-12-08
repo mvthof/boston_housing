@@ -34,13 +34,19 @@ with tabs[0]:
     st.write("This visualization is about the Boston housing dataset Data Frame correlation heatmap.")
     
     with st.spinner("Loading visualization..."):
-        data_frame = get_boston_housing_data_frame()
+        boston_housing_data_frame = get_boston_housing_data_frame()
 
-        data_frame_correlation_matrix = data_frame.corr()
+        boston_housing_data_frame_correlation_matrix = boston_housing_data_frame.corr()
 
         figure, axes = plt.subplots(figsize=(12, 10))
 
-        sns.heatmap(data_frame_correlation_matrix, annot=True, cmap="coolwarm", fmt=".2f", square=True, ax=axes)
+        sns.heatmap(
+            data=boston_housing_data_frame_correlation_matrix, 
+            annot=True, 
+            cmap="coolwarm", 
+            fmt=".2f", 
+            square=True, 
+            ax=axes)
 
         st.pyplot(figure)
 

@@ -91,7 +91,10 @@ if st.session_state.authenticated:
                 feedback_data_frame_slot = st.empty()
 
                 with st.container(horizontal_alignment="right"):
-                    page = st.pagination(num_pages=total_pages)
+                    page = st.pagination(
+                        num_pages=total_pages,
+                        key="feedback_data_frame"
+                    )
 
                 start_index = (page - 1) * rows_per_page
                 end_index = start_index + rows_per_page
@@ -135,7 +138,10 @@ if st.session_state.authenticated:
                 contact_us_data_frame_slot = st.empty()
 
                 with st.container(horizontal_alignment="right"):
-                    page = st.pagination(num_pages=total_pages)
+                    page = st.pagination(
+                        num_pages=total_pages,
+                        key="contact_us_data_frame"
+                    )
 
                 start_index = (page - 1) * rows_per_page
                 end_index = start_index + rows_per_page

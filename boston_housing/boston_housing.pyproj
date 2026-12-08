@@ -39,17 +39,6 @@
     <Compile Include="tests\test_model.py" />
   </ItemGroup>
   <ItemGroup>
-    <Interpreter Include="env3.10\">
-      <Id>env3.10</Id>
-      <Version>3.10</Version>
-      <Description>env3.10 (Python 3.10 (64-bit))</Description>
-      <InterpreterPath>Scripts\python.exe</InterpreterPath>
-      <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
-      <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
-      <Architecture>X64</Architecture>
-    </Interpreter>
-  </ItemGroup>
-  <ItemGroup>
     <Content Include=".dockerignore" />
     <Content Include=".gitignore" />
     <Content Include="infra\configuration.tfvars" />
@@ -68,6 +57,17 @@
     <Folder Include="src\pages\" />
     <Folder Include="tests\" />
     <Folder Include="src\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Interpreter Include="env3.10\">
+      <Id>env3.10</Id>
+      <Version>3.10</Version>
+      <Description>env3.10 (Python 3.10 (64-bit))</Description>
+      <InterpreterPath>Scripts\python.exe</InterpreterPath>
+      <WindowsInterpreterPath>Scripts\pythonw.exe</WindowsInterpreterPath>
+      <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
+      <Architecture>X64</Architecture>
+    </Interpreter>
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
