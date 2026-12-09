@@ -361,6 +361,16 @@ Average Price Range: {AVERAGE_PRICE_RANGE} - {HIGH_PRICE_RANGE_MINUS}$\n
 High Price Range: {HIGH_PRICE_RANGE}$+
 """)
 
+st.header("Model Guide")
+
+st.write("""
+1. Linear Model (Keras) is a linear regression model with the framework Keras.
+2. RELU Model (Keras) is a (non-)linear regression model with the framework Keras.
+3. Linear Model (Scikitlearn) is a linear regression model with the framework Scikitlearn.
+4. Lasso Model (Scikitlearn) is a linear Lasso regression model with the framework Scikitlearn.
+5. Ridge Model (Scikitlearn) is a linear Ridge regression model with the framework Scikitlearn.
+""")
+
 st.header("Input Features")
 
 input_features_form()
