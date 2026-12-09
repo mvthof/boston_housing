@@ -146,7 +146,9 @@ if model_files_available:
         """, 
         width=MAIN_CONTENT_WIDTH)
 
-train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+train_models_button = st.button(
+    label="Train Models", 
+    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
     with st.spinner("Training Models..."):
@@ -241,8 +243,12 @@ def view_metrics_dialog() -> None:
 
     st.space("xxsmall")
         
+metrics_is_not_empty = np.any(st.session_state.metrics != 0)
+
 view_metrics_button = st.button(
-    label="View Metrics", 
+    label="View Metrics",
+    disabled=not metrics_is_not_empty,
+    help="Train Models to enable",
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
@@ -314,6 +320,8 @@ download_button = st.download_button(
     file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
     mime="application/zip",
     disabled=not models_available,
+    help="Train Models to enable",
+    width="content"
 )
 
 if download_button:
