@@ -2,6 +2,8 @@
 import pandas as pd
 import os
 import time
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
 from extensions.logger_extensions import get_logger
@@ -150,7 +152,38 @@ if st.session_state.authenticated:
                     data=contact_us_data_frame.iloc[start_index:end_index])
 
     with tabs[1]:
-        st.write("Nothing just yet.")
+        st.header("Visualization Model Performance by Feedback Choice")
+
+        feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
+
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+
+        feedback_data_frame = None
+
+        if os.path.isfile(path=feedback_file_full_path):
+            feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+        
+        if feedback_data_frame is not None:
+            figure, axes = plt.subplots(figsize=(10, 6))
+
+            sns.countplot(
+                data=feedback_data_frame,
+                x="MachineLearningModel",
+                hue="FeedbackChoice",
+                palette="Set2"
+            )
+
+            plt.title("Model Performance by Feedback Choice")
+            plt.xlabel("Feedback Choice")
+            plt.ylabel("Count")
+            plt.legend(title="Prediction Result")
+            plt.tight_layout()
+
+            st.pyplot(figure)
+
+        st.header("Visualization")
+
+
 
     logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
 
