@@ -28,16 +28,18 @@ os.environ["PYTHONHASHSEED"] = "0"
 
 pd.set_option('display.max_columns', None)
 
+STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
+
 LINEAR_MODEL_KERAS_FILE_NAME = "linear_model.keras"
 RELU_MODEL_KERAS_FILE_NAME = "relu_model.keras"
+
 LINEAR_MODEL_SCIKITLEARN_FILE_NAME = "linear_model.pkl"
 LASSO_MODEL_SCIKITLEARN_FILE_NAME = "lasso_model.pkl"
 RIDGE_MODEL_SCIKITLEARN_FILE_NAME = "ridge_model.pkl"
-STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
 
 @st.cache_data
-def get_boston_housing_data_frame()  -> pd.DataFrame:
+def get_boston_housing_data_frame() -> pd.DataFrame:
     boston_housing_data_full_path = os.path.abspath(BOSTON_HOUSING_DATA_FILE_PATH)
     
     boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
@@ -52,7 +54,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     print(f"Keras version: {keras.__version__}")
     print(f"Tensorflow version: {tf.__version__}")
     print()
-    
+
     RANDOM_STATE = 0
 
     random.seed(RANDOM_STATE)
@@ -62,11 +64,12 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     boston_housing_data_frame = get_boston_housing_data_frame()
     
     boston_housing_data_frame.columns = [
-        'CRIM', 'ZN', 'INDUS', 
-        'CHAS', 'NOX', 'RM', 
-        'AGE', 'DIS', 'RAD', 
-        'TAX', 'PTRATIO', 'B', 
-        'LSTAT', 'PRICE']
+        "CRIM", "ZN", "INDUS", 
+        "CHAS", "NOX", "RM", 
+        "AGE", "DIS", "RAD", 
+        "TAX", "PTRATIO", "B", 
+        "LSTAT", "PRICE"
+    ]
 
     # Transform 'category' column to 'float' column for boston_housing_data_frame
     category_columns = boston_housing_data_frame.select_dtypes(include=['category']).columns
@@ -272,13 +275,13 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     machine_learning_models = [
         ("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
         ("Lasso Regression", Lasso(), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
-        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME),
+        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
     ]
 
     model_results = []
 
-    for name, model, file_name in machine_learning_models:
-        print(f"Model name: {name}")
+    for model_name, model, model_file_name in machine_learning_models:
+        print(f"Model name: {model_name}")
         print()
         
         model.fit(X_train_scaled, y_train)
@@ -289,13 +292,13 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         r_squared_scikitlearn = r2_score(y_train, y_pred)
 
         model_results.append({
-            "Model Name": name,
+            "Model Name": model_name,
             "MSE": mean_squared_error_scikitlearn,
             "MAE": mean_absolute_error_scikitlearn,
             "R2": r_squared_scikitlearn
         })
 
-        with open(file_name, 'wb') as file:
+        with open(model_file_name, 'wb') as file:
             pickle.dump(model, file)
 
     samples = [
@@ -357,8 +360,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Scikitlearn predictions
 
-    for name, model, file_name in machine_learning_models:
-        print(f"Model name: {name}")
+    for model_name, model, model_file_name in machine_learning_models:
+        print(f"Model name: {model_name}")
         print()
         
         for sample in samples:    
@@ -439,8 +442,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Feature vs Target Scatter plot with Regression Line
 
-    for feature in boston_housing_data_frame.columns[:-1]: # boston_housing_data_frame.columns = ['CRIM', 'ZN', 'INDUS', 'CHAS', 'NOX', 'RM', 'AGE', 'DIS', 'RAD', 'TAX', 'PTRATIO', 'B', 'LSTAT', 'PRICE']
-        target = boston_housing_data_frame.columns[-1] # PRICE
+    for feature in boston_housing_data_frame.columns[:-1]:
+        target = boston_housing_data_frame.columns[-1]
 
         plt.figure(figsize=(10, 6))
 
