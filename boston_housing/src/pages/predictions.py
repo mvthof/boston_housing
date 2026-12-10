@@ -3,11 +3,10 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import joblib
-import pickle
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
-from extensions.model_extensions import load_keras_model
+from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
 
@@ -32,21 +31,9 @@ standard_scaler = None
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
 
-linear_scikitlearn_model = None
-lasso_scikitlearn_model = None
-ridge_scikitlearn_model = None
-
-if os.path.isfile(path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        linear_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LASSO_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        lasso_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        ridge_scikitlearn_model = pickle.load(file=file)
+linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
+lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
+ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
 
 DEFAULT_FORM_VALUE = 0.0
 FORM_STEP_VALUE = 1.0
@@ -113,7 +100,9 @@ def input_features_form() -> None:
             ], 
             width=MAIN_CONTENT_WIDTH)
 
-        generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
+        generate_prediction_button = st.form_submit_button(
+            label="Generate Prediction", 
+            width=GENERATE_PREDICTION_BUTTON_WIDTH)
 
     if generate_prediction_button:
         form_input_data = np.array([[first_column_input,
@@ -232,7 +221,7 @@ def input_features_form() -> None:
             
                 # Set house price to default house price since house price can never be 0.0$
                 if prediction_price_rounded <= 1.0:
-                    logger.info("Predicted house price was less than 1 dollar.")
+                    logger.info("Predicted house price was less than 1 dollar. Prediction house price was set to default $5000.")
 
                     prediction_price_rounded = DEFAULT_HOUSE_PRICE
 
@@ -271,7 +260,9 @@ def feedback_form() -> None:
             label="**Reason**",
             width=MAIN_CONTENT_WIDTH)
 
-        submit_feedback_button = st.form_submit_button(label="Submit Feedback", width="content")
+        submit_feedback_button = st.form_submit_button(
+            label="Submit Feedback", 
+            width="content")
 
     if submit_feedback_button:
         if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
@@ -296,12 +287,14 @@ def feedback_form() -> None:
 
         feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
-        feedback_data_frame_columns = ["CRIM", "ZN", "INDUS", 
-                                       "CHAS", "NOX", "RM",
-                                       "AGE", "DIS", "RAD",
-                                       "TAX", "PTRATIO", "B",
-                                       "LSTAT",  "MachineLearningModel", "Prediction",
-                                       "FeedbackChoice", "Comment"]
+        feedback_data_frame_columns = [
+            "CRIM", "ZN", "INDUS", 
+            "CHAS", "NOX", "RM",
+            "AGE", "DIS", "RAD",
+            "TAX", "PTRATIO", "B",
+            "LSTAT",  "MachineLearningModel", "Prediction",
+            "FeedbackChoice", "Comment"
+        ]
         
         feedback_data_frame = None
 
@@ -343,7 +336,9 @@ models_not_available = (
 )
 
 if models_not_available:
-    st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=MAIN_CONTENT_WIDTH)
+    st.warning(
+        body="No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", 
+        width=MAIN_CONTENT_WIDTH)
     st.stop()
 
 st.header("Description")
@@ -361,12 +356,22 @@ Average Price Range: {AVERAGE_PRICE_RANGE} - {HIGH_PRICE_RANGE_MINUS}$\n
 High Price Range: {HIGH_PRICE_RANGE}$+
 """)
 
+st.header("Model Guide")
+
+st.write("""
+1. Linear Model (Keras) is a linear regression model with the framework Keras.
+2. RELU Model (Keras) is a (non-)linear regression model with the framework Keras.
+3. Linear Model (Scikitlearn) is a linear regression model with the framework Scikitlearn.
+4. Lasso Model (Scikitlearn) is a linear Lasso regression model with the framework Scikitlearn.
+5. Ridge Model (Scikitlearn) is a linear Ridge regression model with the framework Scikitlearn.
+""")
+
 st.header("Input Features")
 
 input_features_form()
 
 if st.session_state.display_prediction_info_message:
-    st.info("Prediction is most likely incorrect.", width=MAIN_CONTENT_WIDTH)
+    st.info(body="Prediction is most likely incorrect.", width=MAIN_CONTENT_WIDTH)
 
     st.session_state.display_prediction_info_message = False
 

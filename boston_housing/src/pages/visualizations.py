@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import pydeck as pdk
 
 from boston_housing import get_boston_housing_data_frame
-from constants import MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
+from constants import SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
 LATITUDE = "latitude"

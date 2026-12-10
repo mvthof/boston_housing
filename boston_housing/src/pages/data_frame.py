@@ -25,8 +25,7 @@ if not boston_housing_data_frame.empty:
     with st.container(horizontal_alignment="right"):
         page = st.pagination(
             num_pages=total_pages,
-            key="boston_housing_data_frame"
-        )
+            key="boston_housing_data_frame")
 
     start_index = (page - 1) * rows_per_page
     end_index = start_index + rows_per_page
@@ -46,4 +45,6 @@ if not boston_housing_data_frame.empty:
     st.table(data=data_frame_summary)
 
     with st.expander("Show More Information About Data Frame Column Names", expanded=False, width="stretch"):
-        st.write("View the question mark (?) icons near the specific form fields to get a description of the Data Frame column names on the [Predictions](/predictions) Page.")
+        st.write("""
+            View the question mark (?) icons near the specific form fields to get a description of the Data Frame column names on the [Predictions](/predictions) Page.
+            """)

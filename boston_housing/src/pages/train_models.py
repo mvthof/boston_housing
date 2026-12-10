@@ -5,7 +5,6 @@ import datetime as datetime
 import time
 import joblib
 import zipfile
-import pickle
 
 from io import BytesIO
 from pathlib import Path
@@ -13,7 +12,7 @@ from pathlib import Path
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME
 from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
-from extensions.model_extensions import load_keras_model
+from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
 
@@ -34,6 +33,7 @@ DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
 BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
+
 logger = get_logger()
 
 linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
@@ -44,21 +44,9 @@ standard_scaler = None
 if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
     standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
-linear_scikitlearn_model = None
-lasso_scikitlearn_model = None
-ridge_scikitlearn_model = None
-
-if os.path.isfile(path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        linear_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LASSO_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        lasso_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        ridge_scikitlearn_model = pickle.load(file=file)
+linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
+lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
+ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
 
 linear_keras_model_file = None
 relu_keras_model_file = None
@@ -68,6 +56,9 @@ ridge_scikitlearn_model_file = None
 
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
+
+if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
+    st.session_state.display_delete_success_message = None
 
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
@@ -117,40 +108,41 @@ model_files_available = (
 )
 
 if model_files_available:
-    linear_keras_model_file_last_edited_timestamp =         linear_keras_model_file.stat().st_mtime
-    relu_keras_model_file_last_edited_timestamp =           relu_keras_model_file.stat().st_mtime
-    linear_scikitlearn_model_file_last_edited_timestamp =   linear_scikitlearn_model_file.stat().st_mtime
-    lasso_scikitlearn_model_file_last_edited_timestamp =    lasso_scikitlearn_model_file.stat().st_mtime
-    ridge_scikitlearn_model_file_last_edited_timestamp =    ridge_scikitlearn_model_file.stat().st_mtime
+    linear_keras_model_file_last_edited_timestamp       = linear_keras_model_file.stat().st_mtime
+    relu_keras_model_file_last_edited_timestamp         = relu_keras_model_file.stat().st_mtime
+    linear_scikitlearn_model_file_last_edited_timestamp = linear_scikitlearn_model_file.stat().st_mtime
+    lasso_scikitlearn_model_file_last_edited_timestamp  = lasso_scikitlearn_model_file.stat().st_mtime
+    ridge_scikitlearn_model_file_last_edited_timestamp  = ridge_scikitlearn_model_file.stat().st_mtime
 
-    linear_keras_model_file_last_edited =           datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
-    relu_keras_model_file_last_edited =             datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
-    linear_scikitlearn_model_file_last_edited =     datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
-    lasso_scikitlearn_model_file_last_edited =      datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
-    ridge_scikitlearn_model_file_last_edited =      datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
+    linear_keras_model_file_last_edited         = datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
+    relu_keras_model_file_last_edited           = datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
+    linear_scikitlearn_model_file_last_edited   = datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
+    lasso_scikitlearn_model_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
+    ridge_scikitlearn_model_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
 
-    linear_keras_model_file_last_edited_date =          linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    relu_keras_model_file_last_edited_date =            relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    linear_scikitlearn_model_file_last_edited_date =    linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    lasso_scikitlearn_model_file_last_edited_date =     lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    ridge_scikitlearn_model_file_last_edited_date =     ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_keras_model_file_last_edited_date        = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_keras_model_file_last_edited_date          = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_scikitlearn_model_file_last_edited_date  = linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    lasso_scikitlearn_model_file_last_edited_date   = lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    ridge_scikitlearn_model_file_last_edited_date   = ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
-    st.info(
-        body=f"""
-            Models last trained on: 
-            {linear_keras_model_file_last_edited_date}, 
-            {relu_keras_model_file_last_edited_date},
-            {linear_scikitlearn_model_file_last_edited_date},
-            {lasso_scikitlearn_model_file_last_edited_date},
-            {ridge_scikitlearn_model_file_last_edited_date}.
+    st.info(body=f"""
+        Models last trained on: 
+        {linear_keras_model_file_last_edited_date}, 
+        {relu_keras_model_file_last_edited_date},
+        {linear_scikitlearn_model_file_last_edited_date},
+        {lasso_scikitlearn_model_file_last_edited_date},
+        {ridge_scikitlearn_model_file_last_edited_date}.
         """, 
         width=MAIN_CONTENT_WIDTH)
 
-train_models_button = st.button(label="Train Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+train_models_button = st.button(
+    label="Train Models", 
+    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
     with st.spinner("Training Models..."):
-        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()    
+        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()
         
         st.session_state.metrics = np.array([
             round(linear_keras_model_mean_squared_error, 6), round(linear_keras_model_mean_absolute_error, 6), round(linear_r2_score_keras, 6),
@@ -162,12 +154,13 @@ if train_models_button:
         
         st.success(
             body=f"""
-            Trained Models: {LINEAR_MODEL_KERAS_FILE_NAME},
+            Trained Models: 
+            {LINEAR_MODEL_KERAS_FILE_NAME},
             {RELU_MODEL_KERAS_FILE_NAME},
             {LINEAR_MODEL_SCIKITLEARN_FILE_NAME},
             {LASSO_MODEL_SCIKITLEARN_FILE_NAME},
-            {RIDGE_MODEL_SCIKITLEARN_FILE_NAME}. successfully!
-            """, 
+            {RIDGE_MODEL_SCIKITLEARN_FILE_NAME} successfully!
+            """,
             width=MAIN_CONTENT_WIDTH)
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
@@ -241,15 +234,16 @@ def view_metrics_dialog() -> None:
 
     st.space("xxsmall")
         
+metrics_is_not_empty = np.any(st.session_state.metrics != 0)
+
 view_metrics_button = st.button(
-    label="View Metrics", 
+    label="View Metrics",
+    disabled=not metrics_is_not_empty,
+    help="Train Models to enable",
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if view_metrics_button:
     view_metrics_dialog()
-
-if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
-    st.session_state.display_delete_success_message = None
 
 @st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
 def delete_models_confirmation_dialog() -> None:
@@ -260,7 +254,9 @@ def delete_models_confirmation_dialog() -> None:
     columns = st.columns(2)
 
     with columns[0]:
-        yes_button = st.button(label="Yes", width=100)
+        yes_button = st.button(
+            label="Yes", 
+            width=100)
 
         if yes_button:
             logger.info("User deleted all Models.")
@@ -277,7 +273,9 @@ def delete_models_confirmation_dialog() -> None:
             st.rerun()
 
     with columns[1]:
-        no_button = st.button(label="No", width=100)
+        no_button = st.button(
+            label="No", 
+            width=100)
 
         if no_button:
             st.rerun()
@@ -306,7 +304,9 @@ models_available = (
     and ridge_scikitlearn_model_file is not None
 )
 
-zip_data = create_model_zip().getvalue() if models_available else b""
+zip_data = (
+    create_model_zip().getvalue() if models_available else b""
+)
 
 download_button = st.download_button(
     label="Download Models",
@@ -314,21 +314,25 @@ download_button = st.download_button(
     file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
     mime="application/zip",
     disabled=not models_available,
+    help="Train Models to enable",
+    width="content"
 )
 
 if download_button:
     st.success("Downloaded all models successfully!", width=MAIN_CONTENT_WIDTH)
 
-delete_models_button = st.button(label="Delete Models", width=DOWNLOAD_MODELS_BUTTON_WIDTH)
+delete_models_button = st.button(
+    label="Delete Models", 
+    width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if delete_models_button:
     files_and_models_available = (
         linear_keras_model_file is not None 
         and relu_keras_model_file is not None 
-        and standard_scaler is not None
         and linear_scikitlearn_model_file is not None
         and lasso_scikitlearn_model_file is not None
         and ridge_scikitlearn_model_file is not None
+        and standard_scaler is not None
     )
     
     if files_and_models_available:

@@ -2,6 +2,10 @@
 import pandas as pd
 import os
 import time
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from wordcloud import WordCloud
 
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
 from extensions.logger_extensions import get_logger
@@ -34,7 +38,9 @@ if not st.session_state.authenticated:
             type="password", 
             width=MAIN_CONTENT_WIDTH)
         
-        submit_password_button = st.form_submit_button(label="Submit Password", width="content")
+        submit_password_button = st.form_submit_button(
+            label="Submit Password", 
+            width="content")
 
         if submit_password_button:
             if password == "":
@@ -61,7 +67,9 @@ def remove_first_character(series: pd.Series) -> pd.Series:
 if st.session_state.authenticated:    
     st.space("xxsmall")
     
-    tabs = st.tabs(tabs=["Data Frames", "Visualizations"], width="stretch")
+    tabs = st.tabs(
+        tabs=["Data Frames", "Visualizations"], 
+        width="stretch")
 
     with tabs[0]:
         feedback_choice_to_filter = st.selectbox(
@@ -93,8 +101,7 @@ if st.session_state.authenticated:
                 with st.container(horizontal_alignment="right"):
                     page = st.pagination(
                         num_pages=total_pages,
-                        key="feedback_data_frame"
-                    )
+                        key="feedback_data_frame")
 
                 start_index = (page - 1) * rows_per_page
                 end_index = start_index + rows_per_page
@@ -140,8 +147,7 @@ if st.session_state.authenticated:
                 with st.container(horizontal_alignment="right"):
                     page = st.pagination(
                         num_pages=total_pages,
-                        key="contact_us_data_frame"
-                    )
+                        key="contact_us_data_frame")
 
                 start_index = (page - 1) * rows_per_page
                 end_index = start_index + rows_per_page
@@ -150,9 +156,83 @@ if st.session_state.authenticated:
                     data=contact_us_data_frame.iloc[start_index:end_index])
 
     with tabs[1]:
-        st.write("Nothing just yet.")
+        visulization_choice = st.segmented_control(
+            label=None,
+            options=["Model Performance by Feedback Choice", "Prediction Value Distribution by Feedback", "WordCloud Incorrect Feedback"],
+            default="Model Performance by Feedback Choice")
+        
+        feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-    logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+
+        feedback_data_frame = None
+
+        if os.path.isfile(path=feedback_file_full_path):
+            feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
+        
+        if visulization_choice == "Model Performance by Feedback Choice":
+            if feedback_data_frame is not None:
+                figure, axes = plt.subplots(figsize=(10, 6))
+
+                sns.countplot(
+                    data=feedback_data_frame,
+                    x="MachineLearningModel",
+                    hue="FeedbackChoice",
+                    palette="Set2")
+
+                plt.title("Model Performance by Feedback Choice")
+                plt.xlabel("Feedback Choice")
+                plt.ylabel("Count")
+                plt.legend(title="Prediction Result")
+                plt.tight_layout()
+
+                st.pyplot(figure)
+        elif visulization_choice == "Prediction Value Distribution by Feedback":
+            if feedback_data_frame is not None:
+                feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
+            
+                feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
+
+                figure, axes = plt.subplots(figsize=(10, 6))
+
+                sns.kdeplot(
+                    data=feedback_data_frame,
+                    x="Prediction",
+                    hue="FeedbackChoice",
+                    fill=True,
+                    common_norm=False,
+                    alpha=0.4,
+                    ax=axes,
+                    warn_singular=False)
+
+                axes.set_title("Prediction Value Distribution by Feedback")
+                axes.set_xlabel("Predicted House Price")
+                axes.set_ylabel("Density")
+
+                st.pyplot(figure)
+        elif visulization_choice == "WordCloud Incorrect Feedback":
+            if feedback_data_frame is not None:
+                incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
+
+                text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
+
+                wordcloud = WordCloud(
+                    width=600,
+                    height=1200,
+                    background_color="white",
+                    colormap="viridis").generate(text)
+
+                figure, axes = plt.subplots(figsize=(12, 6))
+            
+                axes.imshow(wordcloud, interpolation="bilinear")
+                axes.axis("off")
+                axes.set_title("Common Incorrect Feedback Words")
+
+                st.pyplot(figure)
+
+    logout_button = st.button(
+        label="Logout", 
+        width=LOGOUT_BUTTON_WIDTH)
 
     if logout_button:
         st.session_state.authenticated = False
