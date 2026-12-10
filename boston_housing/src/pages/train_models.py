@@ -69,6 +69,9 @@ ridge_scikitlearn_model_file = None
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
 
+if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
+    st.session_state.display_delete_success_message = None
+
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
 models_not_available = (
@@ -253,9 +256,6 @@ view_metrics_button = st.button(
 
 if view_metrics_button:
     view_metrics_dialog()
-
-if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
-    st.session_state.display_delete_success_message = None
 
 @st.dialog(title="Confirmation Needed For Delete Action", width="small", dismissible=True)
 def delete_models_confirmation_dialog() -> None:
