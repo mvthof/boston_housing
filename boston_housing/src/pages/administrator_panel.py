@@ -199,7 +199,8 @@ if st.session_state.authenticated:
                 fill=True,
                 common_norm=False,
                 alpha=0.4,
-                ax=axes
+                ax=axes,
+                warn_singular=False
             )
 
             axes.set_title("Prediction Value Distribution by Feedback")
