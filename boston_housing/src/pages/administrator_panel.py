@@ -156,8 +156,11 @@ if st.session_state.authenticated:
                     data=contact_us_data_frame.iloc[start_index:end_index])
 
     with tabs[1]:
-        st.header("Visualization Model Performance by Feedback Choice")
-
+        visulization_choice = st.segmented_control(
+            label=None,
+            options=["Model Performance by Feedback Choice", "Prediction Value Distribution by Feedback", "WordCloud Incorrect Feedback"],
+            default="Model Performance by Feedback Choice")
+        
         feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
         feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
@@ -167,68 +170,65 @@ if st.session_state.authenticated:
         if os.path.isfile(path=feedback_file_full_path):
             feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
         
-        if feedback_data_frame is not None:
-            figure, axes = plt.subplots(figsize=(10, 6))
+        if visulization_choice == "Model Performance by Feedback Choice":
+            if feedback_data_frame is not None:
+                figure, axes = plt.subplots(figsize=(10, 6))
 
-            sns.countplot(
-                data=feedback_data_frame,
-                x="MachineLearningModel",
-                hue="FeedbackChoice",
-                palette="Set2")
+                sns.countplot(
+                    data=feedback_data_frame,
+                    x="MachineLearningModel",
+                    hue="FeedbackChoice",
+                    palette="Set2")
 
-            plt.title("Model Performance by Feedback Choice")
-            plt.xlabel("Feedback Choice")
-            plt.ylabel("Count")
-            plt.legend(title="Prediction Result")
-            plt.tight_layout()
+                plt.title("Model Performance by Feedback Choice")
+                plt.xlabel("Feedback Choice")
+                plt.ylabel("Count")
+                plt.legend(title="Prediction Result")
+                plt.tight_layout()
 
-            st.pyplot(figure)
-
-        st.header("Visualization Prediction Value Distribution by Feedback")
-
-        if feedback_data_frame is not None:
-            feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
+                st.pyplot(figure)
+        elif visulization_choice == "Prediction Value Distribution by Feedback":
+            if feedback_data_frame is not None:
+                feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
             
-            feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
+                feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
-            figure, axes = plt.subplots(figsize=(10, 6))
+                figure, axes = plt.subplots(figsize=(10, 6))
 
-            sns.kdeplot(
-                data=feedback_data_frame,
-                x="Prediction",
-                hue="FeedbackChoice",
-                fill=True,
-                common_norm=False,
-                alpha=0.4,
-                ax=axes,
-                warn_singular=False)
+                sns.kdeplot(
+                    data=feedback_data_frame,
+                    x="Prediction",
+                    hue="FeedbackChoice",
+                    fill=True,
+                    common_norm=False,
+                    alpha=0.4,
+                    ax=axes,
+                    warn_singular=False)
 
-            axes.set_title("Prediction Value Distribution by Feedback")
-            axes.set_xlabel("Predicted House Price")
-            axes.set_ylabel("Density")
+                axes.set_title("Prediction Value Distribution by Feedback")
+                axes.set_xlabel("Predicted House Price")
+                axes.set_ylabel("Density")
 
-            st.pyplot(figure)
+                st.pyplot(figure)
+        elif visulization_choice == "WordCloud Incorrect Feedback":
+            if feedback_data_frame is not None:
+                incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
 
-        st.header("Visualization WordCloud Feedback")
+                text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
 
-        if feedback_data_frame is not None:
-            incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
+                wordcloud = WordCloud(
+                    width=600,
+                    height=1200,
+                    background_color="white",
+                    colormap="viridis").generate(text)
 
-            text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
-
-            wordcloud = WordCloud(
-                width=600,
-                height=1200,
-                background_color="white",
-                colormap="viridis").generate(text)
-
-            figure, axes = plt.subplots(figsize=(12, 6))
+                figure, axes = plt.subplots(figsize=(12, 6))
             
-            axes.imshow(wordcloud, interpolation="bilinear")
-            axes.axis("off")
-            axes.set_title("Common Feedback Words")
+                axes.imshow(wordcloud, interpolation="bilinear")
+                axes.axis("off")
+                axes.set_title("Common Incorrect Feedback Words")
 
-            st.pyplot(figure)
+                st.pyplot(figure)
 
     logout_button = st.button(
         label="Logout", 
