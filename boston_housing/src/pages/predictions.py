@@ -3,7 +3,6 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import joblib
-import pickle
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
@@ -31,10 +30,6 @@ standard_scaler = None
 
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
-
-linear_scikitlearn_model = None
-lasso_scikitlearn_model = None
-ridge_scikitlearn_model = None
 
 linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
 lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
@@ -105,7 +100,9 @@ def input_features_form() -> None:
             ], 
             width=MAIN_CONTENT_WIDTH)
 
-        generate_prediction_button = st.form_submit_button(label="Generate Prediction", width=GENERATE_PREDICTION_BUTTON_WIDTH)
+        generate_prediction_button = st.form_submit_button(
+            label="Generate Prediction", 
+            width=GENERATE_PREDICTION_BUTTON_WIDTH)
 
     if generate_prediction_button:
         form_input_data = np.array([[first_column_input,
@@ -224,7 +221,7 @@ def input_features_form() -> None:
             
                 # Set house price to default house price since house price can never be 0.0$
                 if prediction_price_rounded <= 1.0:
-                    logger.info("Predicted house price was less than 1 dollar.")
+                    logger.info("Predicted house price was less than 1 dollar. Prediction house price was set to default $5000.")
 
                     prediction_price_rounded = DEFAULT_HOUSE_PRICE
 
@@ -263,7 +260,9 @@ def feedback_form() -> None:
             label="**Reason**",
             width=MAIN_CONTENT_WIDTH)
 
-        submit_feedback_button = st.form_submit_button(label="Submit Feedback", width="content")
+        submit_feedback_button = st.form_submit_button(
+            label="Submit Feedback", 
+            width="content")
 
     if submit_feedback_button:
         if st.session_state.machine_learning_model is None and st.session_state.prediction_price_rounded is None:
@@ -288,12 +287,14 @@ def feedback_form() -> None:
 
         feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
-        feedback_data_frame_columns = ["CRIM", "ZN", "INDUS", 
-                                       "CHAS", "NOX", "RM",
-                                       "AGE", "DIS", "RAD",
-                                       "TAX", "PTRATIO", "B",
-                                       "LSTAT",  "MachineLearningModel", "Prediction",
-                                       "FeedbackChoice", "Comment"]
+        feedback_data_frame_columns = [
+            "CRIM", "ZN", "INDUS", 
+            "CHAS", "NOX", "RM",
+            "AGE", "DIS", "RAD",
+            "TAX", "PTRATIO", "B",
+            "LSTAT",  "MachineLearningModel", "Prediction",
+            "FeedbackChoice", "Comment"
+        ]
         
         feedback_data_frame = None
 
@@ -335,7 +336,9 @@ models_not_available = (
 )
 
 if models_not_available:
-    st.warning("No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", width=MAIN_CONTENT_WIDTH)
+    st.warning(
+        body="No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", 
+        width=MAIN_CONTENT_WIDTH)
     st.stop()
 
 st.header("Description")
@@ -368,7 +371,7 @@ st.header("Input Features")
 input_features_form()
 
 if st.session_state.display_prediction_info_message:
-    st.info("Prediction is most likely incorrect.", width=MAIN_CONTENT_WIDTH)
+    st.info(body="Prediction is most likely incorrect.", width=MAIN_CONTENT_WIDTH)
 
     st.session_state.display_prediction_info_message = False
 

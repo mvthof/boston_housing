@@ -49,7 +49,7 @@ st.title("⚙️ Settings")
 
 st.space("xsmall")
 
-st.badge(label="New", icon=None, color="green", width="content", help=None)
+st.badge(label="New", icon=None, color="green", width="content")
 
 st.button(label="Light Mode / Dark Mode", on_click=change_theme)
 
@@ -62,22 +62,20 @@ def contact_us_dialog() -> None:
     st.space("xxsmall")
 
     with st.form(key="contact_us_form", clear_on_submit=True, border=False, width=MAIN_CONTENT_WIDTH):
-        name = st.text_input(label="**Name**", type="default", help=None)
-        email = st.text_input(label="**Email address**", type="email", help=None)
-        message = st.text_area(label="**Message**", help=None)
+        name = st.text_input(label="**Name**", type="default")
+        email = st.text_input(label="**Email address**", type="email")
+        message = st.text_area(label="**Message**")
 
         send_message_button = st.form_submit_button(label="Send Message", width="content")
 
     if send_message_button:
         if "@" not in email:
             st.error("Specify an @ character in your email address.")
-            
             st.stop()
         elif message != "" and len(message) > MESSAGE_MAXIMUM_LENGTH:
             st.error(
                 body=f"The message from the form must be specified in less than or equal to {MESSAGE_MAXIMUM_LENGTH} characters.", 
                 width=MAIN_CONTENT_WIDTH)
-
             st.stop()
         else:
             st.success("Thank you for your message!", width=MAIN_CONTENT_WIDTH)
@@ -87,7 +85,10 @@ def contact_us_dialog() -> None:
             contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
     
             contact_us_data_frame = None
-            contact_us_data_frame_columns = ["Name", "Email", "Message"]
+
+            contact_us_data_frame_columns = [
+                "Name", "Email", "Message"
+            ]
 
             if os.path.isfile(path=contact_us_data_full_path):
                 contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
@@ -115,7 +116,9 @@ def contact_us_dialog() -> None:
 
             st.rerun()
 
-contact_us_button = st.button(label="Contact Us", width="content")
+contact_us_button = st.button(
+    label="Contact Us", 
+    width="content")
 
 if contact_us_button:
     contact_us_dialog()
@@ -123,6 +126,6 @@ if contact_us_button:
 st.space("xxsmall")
 
 st.write("""
-Version: 1.6.2\n
+Version: 1.7.1\n
 Made with Python and Streamlit.
 """)
