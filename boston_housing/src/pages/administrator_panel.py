@@ -211,9 +211,9 @@ if st.session_state.authenticated:
         st.header("Visualization WordCloud Feedback")
 
         if feedback_data_frame is not None:
-            incorrect_feedback = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
+            incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
 
-            text = " ".join(comment for comment in incorrect_feedback)
+            text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
 
             wordcloud = WordCloud(
                 width=600,
