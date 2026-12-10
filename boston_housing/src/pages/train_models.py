@@ -13,7 +13,7 @@ from pathlib import Path
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME
 from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
-from extensions.model_extensions import load_keras_model
+from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
 
@@ -44,21 +44,9 @@ standard_scaler = None
 if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
     standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
-linear_scikitlearn_model = None
-lasso_scikitlearn_model = None
-ridge_scikitlearn_model = None
-
-if os.path.isfile(path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        linear_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(LASSO_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        lasso_scikitlearn_model = pickle.load(file=file)
-
-if os.path.isfile(path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)):
-    with open(RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 'rb') as file:
-        ridge_scikitlearn_model = pickle.load(file=file)
+linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
+lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
+ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
 
 linear_keras_model_file = None
 relu_keras_model_file = None

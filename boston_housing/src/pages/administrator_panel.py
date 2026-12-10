@@ -231,7 +231,9 @@ if st.session_state.authenticated:
 
             st.pyplot(figure)
 
-    logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
+    logout_button = st.button(
+        label="Logout", 
+        width=LOGOUT_BUTTON_WIDTH)
 
     if logout_button:
         st.session_state.authenticated = False
