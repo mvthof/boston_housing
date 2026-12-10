@@ -5,6 +5,8 @@ import time
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from wordcloud import WordCloud
+
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
 from extensions.logger_extensions import get_logger
 
@@ -188,7 +190,7 @@ if st.session_state.authenticated:
             
             feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
-            fig, ax = plt.subplots(figsize=(10, 6))
+            figure, axes = plt.subplots(figsize=(10, 6))
 
             sns.kdeplot(
                 data=feedback_data_frame,
@@ -197,14 +199,36 @@ if st.session_state.authenticated:
                 fill=True,
                 common_norm=False,
                 alpha=0.4,
-                ax=ax
+                ax=axes
             )
 
-            ax.set_title("Prediction Value Distribution by Feedback")
-            ax.set_xlabel("Predicted House Price")
-            ax.set_ylabel("Density")
+            axes.set_title("Prediction Value Distribution by Feedback")
+            axes.set_xlabel("Predicted House Price")
+            axes.set_ylabel("Density")
 
-            st.pyplot(fig)
+            st.pyplot(figure)
+
+        st.header("Visualization WordCloud Feedback")
+
+        if feedback_data_frame is not None:
+            incorrect_feedback = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
+
+            text = " ".join(comment for comment in incorrect_feedback)
+
+            wordcloud = WordCloud(
+                width=600,
+                height=1200,
+                background_color="white",
+                colormap="viridis"
+            ).generate(text)
+
+            figure, axes = plt.subplots(figsize=(12, 6))
+            
+            axes.imshow(wordcloud, interpolation="bilinear")
+            axes.axis("off")
+            axes.set_title("Common Feedback Words")
+
+            st.pyplot(figure)
 
     logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
 
