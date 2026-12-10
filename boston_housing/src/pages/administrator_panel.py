@@ -181,9 +181,30 @@ if st.session_state.authenticated:
 
             st.pyplot(figure)
 
-        st.header("Visualization")
+        st.header("Visualization Prediction Value Distribution by Feedback")
 
+        if feedback_data_frame is not None:
+            feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
+            
+            feedback_data_frame["Prediction"] = feedback_data_frame["Prediction"].astype(float)
 
+            fig, ax = plt.subplots(figsize=(10, 6))
+
+            sns.kdeplot(
+                data=feedback_data_frame,
+                x="Prediction",
+                hue="FeedbackChoice",
+                fill=True,
+                common_norm=False,
+                alpha=0.4,
+                ax=ax
+            )
+
+            ax.set_title("Prediction Value Distribution by Feedback")
+            ax.set_xlabel("Predicted House Price")
+            ax.set_ylabel("Density")
+
+            st.pyplot(fig)
 
     logout_button = st.button(label="Logout", width=LOGOUT_BUTTON_WIDTH)
 
