@@ -73,11 +73,6 @@ with tabs[2]:
     st.markdown("#### Description")
     
     st.write("This visualization is about a Boston map with the Boston latitude and longitude.")
-    
-    boston_longitude_and_latitude_data_frame = pd.DataFrame({
-        LATITUDE: [BOSTON_LATITUDE],
-        LONGITUDE: [BOSTON_LONGITUDE]
-    })
 
     view_state = pdk.ViewState(
         latitude=BOSTON_LATITUDE,
