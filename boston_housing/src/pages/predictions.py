@@ -23,13 +23,13 @@ GENERATE_PREDICTION_BUTTON_WIDTH = 150
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
-linear_keras_model = load_keras_model(file_path=LINEAR_MODEL_KERAS_FILE_NAME)
-relu_keras_model = load_keras_model(file_path=RELU_MODEL_KERAS_FILE_NAME)
-
 standard_scaler = None
 
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
+
+linear_keras_model = load_keras_model(file_path=LINEAR_MODEL_KERAS_FILE_NAME)
+relu_keras_model = load_keras_model(file_path=RELU_MODEL_KERAS_FILE_NAME)
 
 linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
 lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
