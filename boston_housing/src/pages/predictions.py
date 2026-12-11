@@ -220,7 +220,7 @@ def input_features_form() -> None:
                 prediction_price_rounded = round(prediction, 2)
             
                 # Set house price to default house price since house price can never be 0.0$
-                if prediction_price_rounded <= 1.0:
+                if prediction_price_rounded < 1.0:
                     logger.info("Predicted house price was less than 1 dollar. Prediction house price was set to default $5000.")
 
                     prediction_price_rounded = DEFAULT_HOUSE_PRICE
