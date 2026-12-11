@@ -23,6 +23,8 @@ GENERATE_PREDICTION_BUTTON_WIDTH = 150
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
+logger = get_logger()
+
 standard_scaler = None
 
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
@@ -56,8 +58,6 @@ FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
-
-logger = get_logger()
 
 
 if FORM_INPUT_DATA not in st.session_state:
