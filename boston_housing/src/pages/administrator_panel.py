@@ -20,10 +20,10 @@ AUTHENTICATED = "authenticated"
 logger = get_logger()
 
 
-st.title("🛠 Administrator Panel")
-
 if AUTHENTICATED not in st.session_state:
     st.session_state.authenticated = None
+
+st.title("🛠 Administrator Panel")
 
 if not st.session_state.authenticated:
     st.header("You are not logged in")
