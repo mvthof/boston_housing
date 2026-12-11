@@ -9,9 +9,6 @@ from boston_housing import get_boston_housing_data_frame
 from constants import SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
-LATITUDE = "latitude"
-LONGITUDE = "longitude"
-
 BOSTON_LATITUDE = 42.3601
 BOSTON_LONGITUDE = -71.0589
 
