@@ -274,8 +274,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     machine_learning_models = [
         ("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
-        ("Lasso Regression", Lasso(), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
-        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+        ("Lasso Regression", Lasso(random_state=RANDOM_STATE), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
+        ("Ridge Regression", Ridge(random_state=RANDOM_STATE), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
     ]
 
     model_results = []
