@@ -298,10 +298,10 @@ def create_model_zip():
 models_available = (
     linear_keras_model_file is not None 
     and relu_keras_model_file is not None 
-    and standard_scaler is not None
-    and linear_scikitlearn_model_file is not None
-    and lasso_scikitlearn_model_file is not None
-    and ridge_scikitlearn_model_file is not None
+    and linear_scikitlearn_model_file is not None 
+and lasso_scikitlearn_model_file is not None
+    and ridge_scikitlearn_model_file is not None 
+and standard_scaler is not None
 )
 
 zip_data = (
