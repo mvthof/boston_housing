@@ -176,7 +176,16 @@ def input_features_form() -> None:
         elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:                    
-            if linear_keras_model is not None and relu_keras_model is not None and standard_scaler is not None:
+            models_available = (
+                linear_keras_model is not None 
+                and relu_keras_model is not None 
+                and linear_scikitlearn_model is not None 
+                and lasso_scikitlearn_model is not None 
+                and ridge_scikitlearn_model is not None 
+                and standard_scaler is not None
+            )
+
+            if models_available:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
                 prediction = None
