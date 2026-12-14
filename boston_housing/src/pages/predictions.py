@@ -30,13 +30,6 @@ standard_scaler = None
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
 
-linear_keras_model = load_keras_model(file_path=LINEAR_MODEL_KERAS_FILE_NAME)
-relu_keras_model = load_keras_model(file_path=RELU_MODEL_KERAS_FILE_NAME)
-
-linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
-lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
-ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
-
 DEFAULT_FORM_VALUE = 0.0
 FORM_STEP_VALUE = 1.0
 
@@ -71,6 +64,10 @@ if MACHINE_LEARNING_MODEL not in st.session_state:
 
 if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
     st.session_state.display_prediction_info_message = None
+
+@st.cache_resource
+def get_cached_model(file_path: str, is_keras_model: bool):
+    return load_keras_model(file_path=file_path) if is_keras_model else load_pickle_model(file_path=file_path)
 
 @st.fragment
 def input_features_form() -> None:
@@ -176,6 +173,28 @@ def input_features_form() -> None:
         elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:        
+            logger.info("Getting all cached Models.")
+            
+            linear_keras_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+            relu_keras_model = get_cached_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+            linear_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+            lasso_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+            ridge_scikitlearn_model = get_cached_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+            
+            models_not_available = (
+                linear_keras_model is None 
+                and relu_keras_model is None
+                and linear_scikitlearn_model is None
+                and lasso_scikitlearn_model is None
+                and ridge_scikitlearn_model is None
+            )
+
+            if models_not_available:
+                st.warning(
+                    body="No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", 
+                width=MAIN_CONTENT_WIDTH)
+                st.stop()
+
             if linear_keras_model is not None and relu_keras_model is not None and standard_scaler is not None:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
@@ -326,20 +345,6 @@ def feedback_form() -> None:
         new_feedback_data_frame.to_csv(path_or_buf=feedback_file_full_path, index=False)
 
 st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH)
-
-models_not_available = (
-    linear_keras_model is None 
-    and relu_keras_model is None
-    and linear_scikitlearn_model is None
-    and lasso_scikitlearn_model is None
-    and ridge_scikitlearn_model is None
-)
-
-if models_not_available:
-    st.warning(
-        body="No Models have been trained yet! You can't make any predictions just yet. Go to the [Train Models](/) Page to train the models.", 
-        width=MAIN_CONTENT_WIDTH)
-    st.stop()
 
 st.header("Description")
 
