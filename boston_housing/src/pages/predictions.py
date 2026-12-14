@@ -121,7 +121,7 @@ def input_features_form() -> None:
 
         st.session_state.form_input_data = form_input_data
 
-        if np.all(form_input_data == DEFAULT_FORM_VALUE):
+        if np.all(form_input_data == 0.0):
             st.error("Form fields can't all be equal to 0.0", width=MAIN_CONTENT_WIDTH)
         elif first_column_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
