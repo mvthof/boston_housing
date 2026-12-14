@@ -31,7 +31,7 @@ MESSAGE_MAXIMUM_LENGTH = 300
 
 
 if THEME not in st.session_state:
-    st.session_state.theme = LIGHT
+    st.session_state.theme = DARK
 
 def change_theme() -> None:
     current_theme = st.session_state.theme

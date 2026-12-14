@@ -9,9 +9,6 @@ from boston_housing import get_boston_housing_data_frame
 from constants import SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
 
 
-LATITUDE = "latitude"
-LONGITUDE = "longitude"
-
 BOSTON_LATITUDE = 42.3601
 BOSTON_LONGITUDE = -71.0589
 
@@ -73,11 +70,6 @@ with tabs[2]:
     st.markdown("#### Description")
     
     st.write("This visualization is about a Boston map with the Boston latitude and longitude.")
-    
-    boston_longitude_and_latitude_data_frame = pd.DataFrame({
-        LATITUDE: [BOSTON_LATITUDE],
-        LONGITUDE: [BOSTON_LONGITUDE]
-    })
 
     view_state = pdk.ViewState(
         latitude=BOSTON_LATITUDE,

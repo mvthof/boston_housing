@@ -6,7 +6,7 @@ import joblib
 
 from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
 from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
-from extensions.model_extensions import load_keras_model, load_pickle_model
+from extensions.model_extensions import get_cached_model
 from extensions.logger_extensions import get_logger
 
 
@@ -23,17 +23,19 @@ GENERATE_PREDICTION_BUTTON_WIDTH = 150
 REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 
-linear_keras_model = load_keras_model(file_path=LINEAR_MODEL_KERAS_FILE_NAME)
-relu_keras_model = load_keras_model(file_path=RELU_MODEL_KERAS_FILE_NAME)
+logger = get_logger()
 
 standard_scaler = None
 
 if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
     standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
 
-linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
-lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
-ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
+linear_keras_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+relu_keras_model = get_cached_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+
+linear_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+lasso_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+ridge_scikitlearn_model = get_cached_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
 
 DEFAULT_FORM_VALUE = 0.0
 FORM_STEP_VALUE = 1.0
@@ -56,8 +58,6 @@ FORM_INPUT_DATA = "form_input_data"
 PREDICTION_PRICE_ROUNDED = "prediction_price_rounded"
 MACHINE_LEARNING_MODEL = "machine_learning_model"
 DISPLAY_PREDICTION_INFO_MESSAGE = "display_prediction_info_message"
-
-logger = get_logger()
 
 
 if FORM_INPUT_DATA not in st.session_state:
@@ -121,7 +121,9 @@ def input_features_form() -> None:
 
         st.session_state.form_input_data = form_input_data
 
-        if np.all(form_input_data == DEFAULT_FORM_VALUE):
+        # Validation logic
+
+        if np.all(form_input_data == 0.0):
             st.error("Form fields can't all be equal to 0.0", width=MAIN_CONTENT_WIDTH)
         elif first_column_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
@@ -175,8 +177,17 @@ def input_features_form() -> None:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        else:        
-            if linear_keras_model is not None and relu_keras_model is not None and standard_scaler is not None:
+        else:                    
+            models_available = (
+                linear_keras_model is not None 
+                and relu_keras_model is not None 
+                and linear_scikitlearn_model is not None 
+                and lasso_scikitlearn_model is not None 
+                and ridge_scikitlearn_model is not None 
+                and standard_scaler is not None
+            )
+
+            if models_available:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
                 prediction = None
@@ -220,7 +231,7 @@ def input_features_form() -> None:
                 prediction_price_rounded = round(prediction, 2)
             
                 # Set house price to default house price since house price can never be 0.0$
-                if prediction_price_rounded <= 1.0:
+                if prediction_price_rounded < 1.0:
                     logger.info("Predicted house price was less than 1 dollar. Prediction house price was set to default $5000.")
 
                     prediction_price_rounded = DEFAULT_HOUSE_PRICE

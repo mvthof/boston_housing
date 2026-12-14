@@ -20,10 +20,10 @@ AUTHENTICATED = "authenticated"
 logger = get_logger()
 
 
-st.title("🛠 Administrator Panel")
-
 if AUTHENTICATED not in st.session_state:
     st.session_state.authenticated = None
+
+st.title("🛠 Administrator Panel")
 
 if not st.session_state.authenticated:
     st.header("You are not logged in")
@@ -156,7 +156,7 @@ if st.session_state.authenticated:
                     data=contact_us_data_frame.iloc[start_index:end_index])
 
     with tabs[1]:
-        visulization_choice = st.segmented_control(
+        visualization_choice = st.segmented_control(
             label=None,
             options=["Model Performance by Feedback Choice", "Prediction Value Distribution by Feedback", "WordCloud Incorrect Feedback"],
             default="Model Performance by Feedback Choice")
@@ -170,7 +170,7 @@ if st.session_state.authenticated:
         if os.path.isfile(path=feedback_file_full_path):
             feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
         
-        if visulization_choice == "Model Performance by Feedback Choice":
+        if visualization_choice == "Model Performance by Feedback Choice":
             if feedback_data_frame is not None:
                 figure, axes = plt.subplots(figsize=(10, 6))
 
@@ -187,7 +187,7 @@ if st.session_state.authenticated:
                 plt.tight_layout()
 
                 st.pyplot(figure)
-        elif visulization_choice == "Prediction Value Distribution by Feedback":
+        elif visualization_choice == "Prediction Value Distribution by Feedback":
             if feedback_data_frame is not None:
                 feedback_data_frame["Prediction"] = remove_first_character(feedback_data_frame["Prediction"])
             
@@ -210,7 +210,7 @@ if st.session_state.authenticated:
                 axes.set_ylabel("Density")
 
                 st.pyplot(figure)
-        elif visulization_choice == "WordCloud Incorrect Feedback":
+        elif visualization_choice == "WordCloud Incorrect Feedback":
             if feedback_data_frame is not None:
                 incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
 

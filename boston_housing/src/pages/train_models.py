@@ -36,13 +36,13 @@ BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
 logger = get_logger()
 
-linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
-relu_keras_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
-
 standard_scaler = None
 
 if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
     standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
+
+linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
+relu_keras_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
 
 linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
 lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
@@ -298,10 +298,10 @@ def create_model_zip():
 models_available = (
     linear_keras_model_file is not None 
     and relu_keras_model_file is not None 
-    and standard_scaler is not None
-    and linear_scikitlearn_model_file is not None
-    and lasso_scikitlearn_model_file is not None
-    and ridge_scikitlearn_model_file is not None
+    and linear_scikitlearn_model_file is not None 
+and lasso_scikitlearn_model_file is not None
+    and ridge_scikitlearn_model_file is not None 
+and standard_scaler is not None
 )
 
 zip_data = (

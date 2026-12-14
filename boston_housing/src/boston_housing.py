@@ -193,20 +193,20 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     print()
     print("RELU model name: ", linear_keras_model.name)
 
-    VALIDATIONS_SPLIT = 0.2
+    VALIDATION_SPLIT = 0.2
     EPOCHS = 50
 
     linear_keras_model_history = linear_keras_model.fit(
         x=X_train_scaled,
         y=y_train,
-        validation_split=VALIDATIONS_SPLIT,
+        validation_split=VALIDATION_SPLIT,
         epochs=EPOCHS,
         verbose=1)
 
     relu_keras_model_history = relu_keras_model.fit(
         x=X_train_scaled,
         y=y_train,
-        validation_split=VALIDATIONS_SPLIT,
+        validation_split=VALIDATION_SPLIT,
         epochs=EPOCHS,
         verbose=1)
 
@@ -274,8 +274,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     machine_learning_models = [
         ("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
-        ("Lasso Regression", Lasso(), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
-        ("Ridge Regression", Ridge(), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+        ("Lasso Regression", Lasso(random_state=RANDOM_STATE), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
+        ("Ridge Regression", Ridge(random_state=RANDOM_STATE), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
     ]
 
     model_results = []
