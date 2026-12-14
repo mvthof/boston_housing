@@ -195,7 +195,11 @@ def input_features_form() -> None:
                 width=MAIN_CONTENT_WIDTH)
                 st.stop()
 
-            if linear_keras_model is not None and relu_keras_model is not None and linear_scikitlearn_model is not None and lasso_scikitlearn_model is not None and ridge_scikitlearn_model is not None and standard_scaler is not None:
+            models_available = (
+            linear_keras_model is not None and relu_keras_model is not None and linear_scikitlearn_model is not None and lasso_scikitlearn_model is not None and ridge_scikitlearn_model is not None and standard_scaler is not None
+            )
+
+            if models_available:
                 form_input_data_scaled = standard_scaler.transform(form_input_data)
             
                 prediction = None
