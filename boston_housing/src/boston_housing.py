@@ -304,22 +304,34 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     model_results = []
 
-    for model_name, model, model_file_name in machine_learning_models:
-        print(f"Model name: {model_name}")
-        print()
-        
+    for model_name, model, model_file_name in machine_learning_models:        
         model.fit(X_train_scaled, y_train)
+        
         y_pred = model.predict(X_train_scaled)
 
-        mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
-        mean_absolute_error_scikitlearn = mean_absolute_error(y_train, y_pred)
-        r_squared_scikitlearn = r2_score(y_train, y_pred)
+        print(model_name)
+        print()
+
+        mean_squared_error = mean_squared_error(y_train, y_pred)
+
+        print(f"{model_name} Mean squared error: ", mean_squared_error)
+        print()
+
+        mean_absolute_error = mean_absolute_error(y_train, y_pred)
+        
+        print(f"{model_name} Mean absolute error: ", mean_absolute_error)
+        print()
+   
+        r_squared = r2_score(y_train, y_pred)
+
+        print(f"{model_name} R squared (R2): ", r_squared)
+        print()
 
         model_results.append({
             "Model Name": model_name,
-            "MSE": mean_squared_error_scikitlearn,
-            "MAE": mean_absolute_error_scikitlearn,
-            "R2": r_squared_scikitlearn
+            "MSE": mean_squared_error,
+            "MAE": mean_absolute_error,
+            "R2": r_squared
         })
 
         with open(model_file_name, 'wb') as file:
