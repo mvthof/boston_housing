@@ -2,7 +2,14 @@ import os
 import tensorflow as tf
 import joblib
 
-from src.boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
+from src.boston_housing import (
+    STANDARD_SCALER_FILE_NAME, 
+    LINEAR_MODEL_KERAS_FILE_NAME, 
+    RELU_MODEL_KERAS_FILE_NAME, 
+    LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 
+    LASSO_MODEL_SCIKITLEARN_FILE_NAME, 
+    RIDGE_MODEL_SCIKITLEARN_FILE_NAME
+)
 from src.extensions.model_extensions import load_keras_model, load_pickle_model
 
 
@@ -33,6 +40,6 @@ def test_lasso_scikitlearn_model():
     assert model is not None
 
 
-def test_linear_scikitlearn_model():
+def test_ridge_scikitlearn_model():
     model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
     assert model is not None
