@@ -12,7 +12,7 @@ from pathlib import Path
 
 from boston_housing import execute as train_models
 from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME
-from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
+from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH, LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH, SRC_FOLDER_NAME
 from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
@@ -157,6 +157,8 @@ def track_elapsed_time(task_name="Training"):
     hours, remaining_minutes = divmod(elapsed_time, 3600)
     minutes, seconds = divmod(remaining_minutes, 60)
     
+    seconds = round(seconds, 4)
+
     logger.info(f"[{task_name}] Completed in hours: {hours}, minutes: {minutes} and seconds: {seconds}.")
 
     st.session_state.elapsed_time = np.array([
@@ -206,45 +208,73 @@ if st.session_state.display_elapsed_time_message:
     
     st.rerun()
 
-@st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
+@st.dialog(title="Model Metrics Overview", width="large", dismissible=True)
 def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
-    metric_indexes = np.arange(0, 15).reshape(-1, 3)
+    tab_choice = st.segmented_control(
+        label=None,
+        options=[
+            "Metrics", 
+            "Linear Keras Model Loss Visualization", 
+            "RELU Keras Model Loss Visualization", 
+            "Scikitlearn Models Loss Visualization"
+        ],
+        default="Metrics")
 
-    machine_learning_model_texts = [
-        "**Linear Model** (Keras - Model #1)", 
-        "**RELU Model** (Keras - Model #2)",
-        "**Linear Model** (Scikitlearn - Model #3)",
-        "**Lasso Model** (Scikitlearn - Model #4)",
-        "**Ridge Model** (Scikitlearn - Model #5)"
-    ]
+    if tab_choice == "Metrics":
+        metric_indexes = np.arange(0, 15).reshape(-1, 3)
 
-    metric_labels = [
-        MEAN_SQUARED_ERROR_LABEL,
-        MEAN_ABSOLUTE_ERROR_LABEL,
-        R_SQUARED_LABEL
-    ]
+        machine_learning_model_texts = [
+            "**Linear Model** (Keras - Model #1)", 
+            "**RELU Model** (Keras - Model #2)",
+            "**Linear Model** (Scikitlearn - Model #3)",
+            "**Lasso Model** (Scikitlearn - Model #4)",
+            "**Ridge Model** (Scikitlearn - Model #5)"
+        ]
 
-    help_parameters = [
-        MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER,
-        MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER,
-        R_SQUARED_METRIC_HELP_PARAMETER
-    ]
+        metric_labels = [
+            MEAN_SQUARED_ERROR_LABEL,
+            MEAN_ABSOLUTE_ERROR_LABEL,
+            R_SQUARED_LABEL
+        ]
 
-    for index in range(len(machine_learning_model_texts)):
-        st.write(machine_learning_model_texts[index])
+        help_parameters = [
+            MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER,
+            MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER,
+            R_SQUARED_METRIC_HELP_PARAMETER
+        ]
 
-        columns = st.columns(COLUMNS_COUNT)
+        for index in range(len(machine_learning_model_texts)):
+            st.write(machine_learning_model_texts[index])
 
-        for indexJ in range(len(metric_indexes[index])):
-            with columns[indexJ]:
-                st.metric(
-                    label=metric_labels[indexJ], 
-                    value=st.session_state.metrics[metric_indexes[index][indexJ]], 
-                    help=help_parameters[indexJ])
+            columns = st.columns(COLUMNS_COUNT)
 
-    st.space("xxsmall")
+            for indexJ in range(len(metric_indexes[index])):
+                with columns[indexJ]:
+                    st.metric(
+                        label=metric_labels[indexJ], 
+                        value=st.session_state.metrics[metric_indexes[index][indexJ]], 
+                        help=help_parameters[indexJ])
+
+        st.space("xxsmall")
+
+    if tab_choice == "Linear Keras Model Loss Visualization":
+        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+
+        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        
+        st.image(linear_keras_model_loss_visulization_full_path, width="content")
+
+    if tab_choice == "RELU Keras Model Loss Visualization":
+        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+
+        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        
+        st.image(relu_keras_model_loss_visulization_full_path, width="content")
+
+    if tab_choice == "Scikitlearn Models Loss Visualization":
+        st.write("Scikitlearn doesn't support a per epoch Loss visulization.")
         
 metrics_is_not_empty = np.any(st.session_state.metrics != 0)
 
