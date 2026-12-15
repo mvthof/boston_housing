@@ -17,6 +17,7 @@ from extensions.logger_extensions import get_logger
 
 
 METRICS_COUNT = 15
+COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
@@ -26,12 +27,12 @@ MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machin
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
 R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
 
-METRICS = "metrics"
-DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
-
 DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
 BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
+
+METRICS = "metrics"
+DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 
 logger = get_logger()
@@ -167,70 +168,39 @@ if train_models_button:
 def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
-    st.write("**Linear Model** (Keras - Model #1)")
+    metric_indexes = np.arange(0, 15).reshape(-1, 3)
 
-    columns = st.columns(3)
+    machine_learning_model_texts = [
+        "**Linear Model** (Keras - Model #1)", 
+        "**RELU Model** (Keras - Model #2)",
+        "**Linear Model** (Scikitlearn - Model #3)",
+        "**Lasso Model** (Scikitlearn - Model #4)",
+        "**Ridge Model** (Scikitlearn - Model #5)"
+    ]
 
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[0], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+    metric_labels = [
+        MEAN_SQUARED_ERROR_LABEL,
+        MEAN_ABSOLUTE_ERROR_LABEL,
+        R_SQUARED_LABEL
+    ]
 
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+    help_parameters = [
+        MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER,
+        MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER,
+        R_SQUARED_METRIC_HELP_PARAMETER
+    ]
 
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
+    for index in range(len(machine_learning_model_texts)):
+        st.write(machine_learning_model_texts[index])
 
-    st.write("**RELU Model** (Keras - Model #2)")
+        columns = st.columns(COLUMNS_COUNT)
 
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[3], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.write("**Linear Model** (Scikitlearn - Model #3)")
-
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[6], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[7], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[8], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.write("**Lasso Model** (Scikitlearn - Model #4)")
-
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[9], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[10], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[11], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.write("**Ridge Model** (Scikitlearn - Model #5)")
-
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[12], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[13], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[14], help=R_SQUARED_METRIC_HELP_PARAMETER)
+        for indexJ in range(len(metric_indexes[index])):
+            with columns[indexJ]:
+                st.metric(
+                    label=metric_labels[indexJ], 
+                    value=st.session_state.metrics[metric_indexes[index][indexJ]], 
+                    help=help_parameters[indexJ])
 
     st.space("xxsmall")
         
