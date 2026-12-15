@@ -16,5 +16,5 @@ def load_pickle_model(file_path: str):
     return None
 
 @st.cache_resource
-def get_cached_model(file_path: str, is_keras_model: bool):
+def get_cached_model(file_path: str, is_keras_model: bool) -> Model | None:
     return load_keras_model(file_path=file_path) if is_keras_model else load_pickle_model(file_path=file_path)

@@ -4,8 +4,19 @@ import numpy as np
 import pandas as pd
 import joblib
 
-from boston_housing import STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH
+from boston_housing import (
+    STANDARD_SCALER_FILE_NAME, 
+    LINEAR_MODEL_KERAS_FILE_NAME, 
+    RELU_MODEL_KERAS_FILE_NAME, 
+    LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 
+    LASSO_MODEL_SCIKITLEARN_FILE_NAME, 
+    RIDGE_MODEL_SCIKITLEARN_FILE_NAME
+)
+from constants import (
+    SRC_FOLDER_NAME, 
+    FEEDBACK_DATA_FILE_PATH, 
+    MAIN_CONTENT_WIDTH
+)
 from extensions.model_extensions import get_cached_model
 from extensions.logger_extensions import get_logger
 

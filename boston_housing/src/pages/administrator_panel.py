@@ -7,7 +7,12 @@ import seaborn as sns
 
 from wordcloud import WordCloud
 
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
+from constants import (
+    SRC_FOLDER_NAME, 
+    FEEDBACK_DATA_FILE_PATH, 
+    MAIN_CONTENT_WIDTH, 
+    CONTACT_US_DATA_FILE_PATH
+)
 from extensions.logger_extensions import get_logger
 
 

@@ -3,7 +3,11 @@ import time
 import streamlit as st
 import pandas as pd
 
-from constants import CONTACT_US_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, SRC_FOLDER_NAME
+from constants import (
+    CONTACT_US_DATA_FILE_PATH, 
+    MAIN_CONTENT_WIDTH, 
+    SRC_FOLDER_NAME
+)
 
 
 THEME = "theme"
