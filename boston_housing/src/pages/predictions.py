@@ -75,19 +75,19 @@ if DISPLAY_PREDICTION_INFO_MESSAGE not in st.session_state:
 @st.fragment
 def input_features_form() -> None:
     with st.form(key="input_features_form", clear_on_submit=False, border=False, width=MAIN_CONTENT_WIDTH):
-        first_column_input = st.number_input(label="CRIM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        second_column_input = st.number_input(label="ZN", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        third_column_input = st.number_input(label="INDUS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        fourth_column_input = st.number_input(label="CHAS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        fifth_column_input = st.number_input(label="NOX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        sixth_column_input = st.number_input(label="RM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        seventh_column_input = st.number_input(label="AGE", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        eighth_column_input = st.number_input(label="DIS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        ninth_column_input = st.number_input(label="RAD", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        tenth_column_input = st.number_input(label="TAX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        eleventh_column_input = st.number_input(label="PTRATIO", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
-        twelfth_column_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)   
-        thirteenth_column_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        first_input = st.number_input(label="CRIM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Per capita crime rate by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        second_input = st.number_input(label="ZN", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of residential land zoned for lots over 25.000 square feet", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        third_input = st.number_input(label="INDUS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of non-retail business acres per town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        fourth_input = st.number_input(label="CHAS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Charles river variable", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        fifth_input = st.number_input(label="NOX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Nitric oxides concentration (parts per 10 million)", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        sixth_input = st.number_input(label="RM", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Average number of rooms", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        seventh_input = st.number_input(label="AGE", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Proportion of owner occupied units built prior to 1940", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        eighth_input = st.number_input(label="DIS", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Weighted distances to five Boston employment centres", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        ninth_input = st.number_input(label="RAD", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Index of accessiblity to radial highways", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        tenth_input = st.number_input(label="TAX", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Full value property tax rate per $10.000", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        eleventh_input = st.number_input(label="PTRATIO", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Pupil teacher ratio by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
+        twelfth_input = st.number_input(label="B", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="1000(Bk - 0.63)^2 where Bk is proportion of part of population by town", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)   
+        thirteenth_input = st.number_input(label="LSTAT", value=DEFAULT_FORM_VALUE, step=FORM_STEP_VALUE, help="Lower status of the population", format=FLOAT_PRECISION_FORMAT, width=MAIN_CONTENT_WIDTH)
     
         selected_model = st.selectbox(
             label=SELECT_MACHINE_LEARNING_MODEL_LABEL, 
@@ -105,19 +105,19 @@ def input_features_form() -> None:
             width=GENERATE_PREDICTION_BUTTON_WIDTH)
 
     if generate_prediction_button:
-        form_input_data = np.array([[first_column_input,
-                        second_column_input,
-                        third_column_input,
-                        fourth_column_input, 
-                        fifth_column_input, 
-                        sixth_column_input, 
-                        seventh_column_input, 
-                        eighth_column_input, 
-                        ninth_column_input,
-                        tenth_column_input, 
-                        eleventh_column_input, 
-                        twelfth_column_input,
-                        thirteenth_column_input]])
+        form_input_data = np.array([[first_input,
+                        second_input,
+                        third_input,
+                        fourth_input, 
+                        fifth_input, 
+                        sixth_input, 
+                        seventh_input, 
+                        eighth_input, 
+                        ninth_input,
+                        tenth_input, 
+                        eleventh_input, 
+                        twelfth_input,
+                        thirteenth_input]])
 
         st.session_state.form_input_data = form_input_data
 
@@ -125,57 +125,57 @@ def input_features_form() -> None:
 
         if np.all(form_input_data == 0.0):
             st.error("Form fields can't all be equal to 0.0", width=MAIN_CONTENT_WIDTH)
-        elif first_column_input < MINIMUM_INPUT_VALUE:
+        elif first_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif first_column_input > MAXIMUM_INPUT_VALUE:
+        elif first_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif second_column_input < MINIMUM_INPUT_VALUE:
+        elif second_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif second_column_input > MAXIMUM_INPUT_VALUE:
+        elif second_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif third_column_input < MINIMUM_INPUT_VALUE:
+        elif third_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif third_column_input > MAXIMUM_INPUT_VALUE:
+        elif third_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif fourth_column_input < MINIMUM_INPUT_VALUE:
+        elif fourth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif fourth_column_input > MAXIMUM_INPUT_VALUE:
+        elif fourth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif fifth_column_input < MINIMUM_INPUT_VALUE:
+        elif fifth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif fifth_column_input > MAXIMUM_INPUT_VALUE:
+        elif fifth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif sixth_column_input < MINIMUM_INPUT_VALUE:
+        elif sixth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif sixth_column_input > MAXIMUM_INPUT_VALUE:
+        elif sixth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif seventh_column_input < MINIMUM_INPUT_VALUE:
+        elif seventh_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif seventh_column_input > MAXIMUM_INPUT_VALUE:
+        elif seventh_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif eighth_column_input < MINIMUM_INPUT_VALUE:
+        elif eighth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif eighth_column_input > MAXIMUM_INPUT_VALUE:
+        elif eighth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif ninth_column_input < MINIMUM_INPUT_VALUE:
+        elif ninth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif ninth_column_input > MAXIMUM_INPUT_VALUE:
+        elif ninth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif tenth_column_input < MINIMUM_INPUT_VALUE:
+        elif tenth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif tenth_column_input > MAXIMUM_INPUT_VALUE:
+        elif tenth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif eleventh_column_input < MINIMUM_INPUT_VALUE:
+        elif eleventh_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif eleventh_column_input > MAXIMUM_INPUT_VALUE:
+        elif eleventh_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif twelfth_column_input < MINIMUM_INPUT_VALUE:
+        elif twelfth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif twelfth_column_input > MAXIMUM_INPUT_VALUE:
+        elif twelfth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif thirteenth_column_input < MINIMUM_INPUT_VALUE:
+        elif thirteenth_input < MINIMUM_INPUT_VALUE:
             st.error(f"Value can't be less than {MINIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
-        elif thirteenth_column_input > MAXIMUM_INPUT_VALUE:
+        elif thirteenth_input > MAXIMUM_INPUT_VALUE:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:                    
             models_available = (
