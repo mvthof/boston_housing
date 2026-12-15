@@ -238,6 +238,11 @@ def input_features_form() -> None:
 
                     st.session_state.display_prediction_info_message = True
 
+                if prediction_price_rounded >= 200000:
+                    logger.info("Predicted house price was more or equal to 200000 dollars.")
+
+                    st.session_state.display_prediction_info_message = True
+
                 # Set prediction price rounded to string with default $
                 st.session_state.form_input_data = np.append(arr=st.session_state.form_input_data, values="$" + str(prediction_price_rounded))
 
