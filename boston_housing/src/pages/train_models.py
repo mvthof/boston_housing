@@ -236,7 +236,7 @@ def view_metrics_dialog() -> None:
         default="Metrics")
 
     if tab_choice == "Metrics":
-        metric_indexes = np.arange(0, 15).reshape(-1, 3)
+        metric_indexes = np.arange(0, METRICS_COUNT).reshape(-1, METRIC_COLUMNS_COUNT)
 
         machine_learning_model_texts = [
             "**Linear Model** (Keras - Model #1)", 
