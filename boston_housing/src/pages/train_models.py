@@ -6,6 +6,7 @@ import time
 import joblib
 import zipfile
 
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 
@@ -31,6 +32,8 @@ DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
 BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
 
+ELAPSED_TIME = "elapsed_time"
+DISPLAY_ELAPSED_TIME_MESSAGE = "display_elapsed_time_message"
 METRICS = "metrics"
 DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
@@ -54,6 +57,12 @@ relu_keras_model_file = None
 linear_scikitlearn_model_file = None
 lasso_scikitlearn_model_file = None
 ridge_scikitlearn_model_file = None
+
+if ELAPSED_TIME not in st.session_state:
+    st.session_state.elapsed_time = None
+    
+if DISPLAY_ELAPSED_TIME_MESSAGE not in st.session_state:
+    st.session_state.display_elapsed_time_message = None
 
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
@@ -137,12 +146,31 @@ if model_files_available:
         """, 
         width=MAIN_CONTENT_WIDTH)
 
+@contextmanager
+def track_elapsed_time(task_name="Training"):
+    start_time = time.perf_counter()
+    
+    yield
+    
+    elapsed_time = time.perf_counter() - start_time
+
+    hours, remaining_minutes = divmod(elapsed_time, 3600)
+    minutes, seconds = divmod(remaining_minutes, 60)
+    
+    logger.info(f"[{task_name}] Completed in hours: {hours}, minutes: {minutes} and seconds: {seconds}.")
+
+    st.session_state.elapsed_time = np.array([
+        [hours, minutes, seconds]
+    ])
+
+    st.session_state.display_elapsed_time_message = True
+
 train_models_button = st.button(
     label="Train Models", 
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
-    with st.spinner("Training Models..."):
+    with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
         linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()
         
         st.session_state.metrics = np.array([
@@ -163,6 +191,20 @@ if train_models_button:
             {RIDGE_MODEL_SCIKITLEARN_FILE_NAME} successfully!
             """,
             width=MAIN_CONTENT_WIDTH)
+
+if st.session_state.display_elapsed_time_message:
+    st.info(f"""
+        Trained Models in hours: {st.session_state.elapsed_time[0][0]},
+        minutes: {st.session_state.elapsed_time[0][1]} and 
+        seconds: {st.session_state.elapsed_time[0][2]}.
+        """, 
+        width=MAIN_CONTENT_WIDTH)
+    
+    st.session_state.display_elapsed_time_message = False
+    
+    time.sleep(5.00)
+    
+    st.rerun()
 
 @st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
 def view_metrics_dialog() -> None:
