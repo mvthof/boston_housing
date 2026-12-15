@@ -7,7 +7,12 @@ import seaborn as sns
 
 from wordcloud import WordCloud
 
-from constants import SRC_FOLDER_NAME, FEEDBACK_DATA_FILE_PATH, MAIN_CONTENT_WIDTH, CONTACT_US_DATA_FILE_PATH
+from constants import (
+    SRC_FOLDER_NAME, 
+    FEEDBACK_DATA_FILE_PATH, 
+    MAIN_CONTENT_WIDTH, 
+    CONTACT_US_DATA_FILE_PATH
+)
 from extensions.logger_extensions import get_logger
 
 
@@ -214,21 +219,25 @@ if st.session_state.authenticated:
             if feedback_data_frame is not None:
                 incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
 
-                text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
+                if len(incorrect_prediction_comments) == 0:
+                    st.error("No words to use for the WordCloud. Couldn't generate visualization.", width=MAIN_CONTENT_WIDTH)
 
-                wordcloud = WordCloud(
-                    width=600,
-                    height=1200,
-                    background_color="white",
-                    colormap="viridis").generate(text)
+                if len(incorrect_prediction_comments) > 0:
+                    text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
 
-                figure, axes = plt.subplots(figsize=(12, 6))
+                    wordcloud = WordCloud(
+                        width=600,
+                        height=1200,
+                        background_color="white",
+                        colormap="viridis").generate(text)
+
+                    figure, axes = plt.subplots(figsize=(12, 6))
             
-                axes.imshow(wordcloud, interpolation="bilinear")
-                axes.axis("off")
-                axes.set_title("Common Incorrect Feedback Words")
+                    axes.imshow(wordcloud, interpolation="bilinear")
+                    axes.axis("off")
+                    axes.set_title("Common Incorrect Feedback Words")
 
-                st.pyplot(figure)
+                    st.pyplot(figure)
 
     logout_button = st.button(
         label="Logout", 

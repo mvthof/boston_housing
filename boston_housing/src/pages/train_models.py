@@ -6,17 +6,32 @@ import time
 import joblib
 import zipfile
 
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 
 from boston_housing import execute as train_models
-from boston_housing import LINEAR_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_FILE_NAME, STANDARD_SCALER_FILE_NAME, LINEAR_MODEL_SCIKITLEARN_FILE_NAME, RIDGE_MODEL_SCIKITLEARN_FILE_NAME, LASSO_MODEL_SCIKITLEARN_FILE_NAME
-from constants import DATETIME_STRING_FORMAT, MAIN_CONTENT_WIDTH
+from boston_housing import (
+    LINEAR_MODEL_KERAS_FILE_NAME, 
+    RELU_MODEL_KERAS_FILE_NAME, 
+    STANDARD_SCALER_FILE_NAME, 
+    LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 
+    RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 
+    LASSO_MODEL_SCIKITLEARN_FILE_NAME
+)
+from constants import (
+    DATETIME_STRING_FORMAT, 
+    MAIN_CONTENT_WIDTH, 
+    LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
+    RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
+    SRC_FOLDER_NAME
+)
 from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
 
 METRICS_COUNT = 15
+METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
@@ -26,12 +41,14 @@ MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machin
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
 R_SQUARED_METRIC_HELP_PARAMETER = "R² (R-squared) measures the proportion of variation in the target variable that is explained by a machine learning model, where 1.0 means perfect prediction and 0.0 means the model explains none of the variance beyond predicting the mean."
 
-METRICS = "metrics"
-DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
-
 DOWNLOAD_MODELS_BUTTON_WIDTH = 131
 
 BOSTON_HOUSING_MODELS_ZIP_FILE_NAME = "boston_housing_models.zip"
+
+ELAPSED_TIME = "elapsed_time"
+DISPLAY_ELAPSED_TIME_MESSAGE = "display_elapsed_time_message"
+METRICS = "metrics"
+DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 
 logger = get_logger()
@@ -53,6 +70,12 @@ relu_keras_model_file = None
 linear_scikitlearn_model_file = None
 lasso_scikitlearn_model_file = None
 ridge_scikitlearn_model_file = None
+
+if ELAPSED_TIME not in st.session_state:
+    st.session_state.elapsed_time = None
+    
+if DISPLAY_ELAPSED_TIME_MESSAGE not in st.session_state:
+    st.session_state.display_elapsed_time_message = None
 
 if METRICS not in st.session_state:
     st.session_state.metrics = np.zeros(METRICS_COUNT, dtype=int)
@@ -136,12 +159,33 @@ if model_files_available:
         """, 
         width=MAIN_CONTENT_WIDTH)
 
+@contextmanager
+def track_elapsed_time(task_name="Training"):
+    start_time = time.perf_counter()
+    
+    yield
+    
+    elapsed_time = time.perf_counter() - start_time
+
+    hours, remaining_minutes = divmod(elapsed_time, 3600)
+    minutes, seconds = divmod(remaining_minutes, 60)
+    
+    seconds = round(seconds, 4)
+
+    logger.info(f"[{task_name}] Completed in hours: {hours}, minutes: {minutes} and seconds: {seconds}.")
+
+    st.session_state.elapsed_time = np.array([
+        [hours, minutes, seconds]
+    ])
+
+    st.session_state.display_elapsed_time_message = True
+
 train_models_button = st.button(
     label="Train Models", 
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if train_models_button:
-    with st.spinner("Training Models..."):
+    with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
         linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()
         
         st.session_state.metrics = np.array([
@@ -163,76 +207,87 @@ if train_models_button:
             """,
             width=MAIN_CONTENT_WIDTH)
 
-@st.dialog(title="Metrics Model Overview", width="large", dismissible=True)
+if st.session_state.display_elapsed_time_message:
+    st.info(f"""
+        Trained Models in hours: {st.session_state.elapsed_time[0][0]},
+        minutes: {st.session_state.elapsed_time[0][1]} and 
+        seconds: {st.session_state.elapsed_time[0][2]}.
+        """, 
+        width=MAIN_CONTENT_WIDTH)
+    
+    st.session_state.display_elapsed_time_message = False
+    
+    time.sleep(5.00)
+    
+    st.rerun()
+
+@st.dialog(title="Model Metrics Overview", width="large", dismissible=True)
 def view_metrics_dialog() -> None:
     st.space("xxsmall")
 
-    st.write("**Linear Model** (Keras - Model #1)")
+    tab_choice = st.segmented_control(
+        label=None,
+        options=[
+            "Metrics", 
+            "Linear Keras Model Loss Visualization", 
+            "RELU Keras Model Loss Visualization", 
+            "Scikitlearn Models Loss Visualization"
+        ],
+        default="Metrics")
 
-    columns = st.columns(3)
+    if tab_choice == "Metrics":
+        metric_indexes = np.arange(0, 15).reshape(-1, 3)
 
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[0], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+        machine_learning_model_texts = [
+            "**Linear Model** (Keras - Model #1)", 
+            "**RELU Model** (Keras - Model #2)",
+            "**Linear Model** (Scikitlearn - Model #3)",
+            "**Lasso Model** (Scikitlearn - Model #4)",
+            "**Ridge Model** (Scikitlearn - Model #5)"
+        ]
 
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[1], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+        metric_labels = [
+            MEAN_SQUARED_ERROR_LABEL,
+            MEAN_ABSOLUTE_ERROR_LABEL,
+            R_SQUARED_LABEL
+        ]
 
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[2], help=R_SQUARED_METRIC_HELP_PARAMETER)
+        help_parameters = [
+            MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER,
+            MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER,
+            R_SQUARED_METRIC_HELP_PARAMETER
+        ]
 
-    st.write("**RELU Model** (Keras - Model #2)")
+        for indexI in range(len(machine_learning_model_texts)):
+            st.write(machine_learning_model_texts[indexI])
 
-    columns = st.columns(3)
+            columns = st.columns(METRIC_COLUMNS_COUNT)
 
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[3], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+            for indexJ in range(len(metric_indexes[indexI])):
+                with columns[indexJ]:
+                    st.metric(
+                        label=metric_labels[indexJ], 
+                        value=st.session_state.metrics[metric_indexes[indexI][indexJ]], 
+                        help=help_parameters[indexJ])
 
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[4], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
+        st.space("xxsmall")
 
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[5], help=R_SQUARED_METRIC_HELP_PARAMETER)
+    if tab_choice == "Linear Keras Model Loss Visualization":
+        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
 
-    st.write("**Linear Model** (Scikitlearn - Model #3)")
+        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        
+        st.image(linear_keras_model_loss_visulization_full_path, width="content")
 
-    columns = st.columns(3)
+    if tab_choice == "RELU Keras Model Loss Visualization":
+        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
 
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[6], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
+        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        
+        st.image(relu_keras_model_loss_visulization_full_path, width="content")
 
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[7], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[8], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.write("**Lasso Model** (Scikitlearn - Model #4)")
-
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[9], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[10], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[11], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.write("**Ridge Model** (Scikitlearn - Model #5)")
-
-    columns = st.columns(3)
-
-    with columns[0]:
-        st.metric(label=MEAN_SQUARED_ERROR_LABEL, value=st.session_state.metrics[12], help=MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[1]:
-        st.metric(label=MEAN_ABSOLUTE_ERROR_LABEL, value=st.session_state.metrics[13], help=MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER)
-
-    with columns[2]:
-        st.metric(label=R_SQUARED_LABEL, value=st.session_state.metrics[14], help=R_SQUARED_METRIC_HELP_PARAMETER)
-
-    st.space("xxsmall")
+    if tab_choice == "Scikitlearn Models Loss Visualization":
+        st.write("Scikitlearn doesn't support a per epoch Loss visulization.")
         
 metrics_is_not_empty = np.any(st.session_state.metrics != 0)
 

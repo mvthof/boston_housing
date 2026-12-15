@@ -19,7 +19,13 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from constants import BOSTON_HOUSING_DATA_FILE_PATH, SRC_FOLDER_NAME, SHAP_PLOT_FILE_PATH
+from constants import (
+    BOSTON_HOUSING_DATA_FILE_PATH, 
+    SRC_FOLDER_NAME, 
+    SHAP_PLOT_FILE_PATH, 
+    LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
+    RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH
+)
 
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
@@ -210,20 +216,44 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         epochs=EPOCHS,
         verbose=1)
 
-    def plot_loss(history) -> None:
+    def plot_loss_graph(history, file_path: str) -> None:
         plt.figure(figsize=(20, 5))
+        
         plt.plot(history.history['loss'], 'g', label='Training Loss')
         plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
+        
         plt.xlim([0, 50])
         plt.ylim([0, 1000])
+        
         plt.xlabel('Epoch')
         plt.ylabel('Loss')
+        
         plt.legend()
+        
         plt.grid(True)
+
+        plt.savefig(
+            file_path,
+            bbox_inches="tight"
+        )
+        
         plt.show()
 
-    plot_loss(history=linear_keras_model_history)
-    plot_loss(history=relu_keras_model_history)
+    linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+
+    linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+    plot_loss_graph(
+        history=linear_keras_model_history, 
+        file_path=linear_keras_model_loss_visulization_full_path)
+    
+    relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+
+    relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+    plot_loss_graph(
+        history=relu_keras_model_history, 
+        file_path=relu_keras_model_loss_visulization_full_path)
 
     linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error = linear_keras_model.evaluate(
         x=X_test_scaled, 
@@ -280,16 +310,28 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     model_results = []
 
-    for model_name, model, model_file_name in machine_learning_models:
-        print(f"Model name: {model_name}")
-        print()
-        
+    for model_name, model, model_file_name in machine_learning_models:        
         model.fit(X_train_scaled, y_train)
+        
         y_pred = model.predict(X_train_scaled)
 
+        print(model_name)
+        print()
+
         mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
+
+        print(f"{model_name} Mean squared error: ", mean_squared_error_scikitlearn)
+        print()
+
         mean_absolute_error_scikitlearn = mean_absolute_error(y_train, y_pred)
+        
+        print(f"{model_name} Mean absolute error: ", mean_absolute_error_scikitlearn)
+        print()
+   
         r_squared_scikitlearn = r2_score(y_train, y_pred)
+
+        print(f"{model_name} R squared (R2): ", r_squared_scikitlearn)
+        print()
 
         model_results.append({
             "Model Name": model_name,
