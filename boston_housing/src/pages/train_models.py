@@ -287,7 +287,7 @@ def view_metrics_dialog() -> None:
         st.image(relu_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "Scikitlearn Models Loss Visualization":
-        st.write("Scikitlearn doesn't support a per epoch Loss visulization.")
+        st.write("Scikitlearn doesn't support a per epoch Loss visualization.")
         
 metrics_is_not_empty = np.any(st.session_state.metrics != 0)
 
