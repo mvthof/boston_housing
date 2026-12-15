@@ -18,7 +18,7 @@ from extensions.logger_extensions import get_logger
 
 
 METRICS_COUNT = 15
-COLUMNS_COUNT = 3
+METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
@@ -245,16 +245,16 @@ def view_metrics_dialog() -> None:
             R_SQUARED_METRIC_HELP_PARAMETER
         ]
 
-        for index in range(len(machine_learning_model_texts)):
-            st.write(machine_learning_model_texts[index])
+        for indexI in range(len(machine_learning_model_texts)):
+            st.write(machine_learning_model_texts[indexI])
 
-            columns = st.columns(COLUMNS_COUNT)
+            columns = st.columns(METRIC_COLUMNS_COUNT)
 
-            for indexJ in range(len(metric_indexes[index])):
+            for indexJ in range(len(metric_indexes[indexI])):
                 with columns[indexJ]:
                     st.metric(
                         label=metric_labels[indexJ], 
-                        value=st.session_state.metrics[metric_indexes[index][indexJ]], 
+                        value=st.session_state.metrics[metric_indexes[indexI][indexJ]], 
                         help=help_parameters[indexJ])
 
         st.space("xxsmall")
