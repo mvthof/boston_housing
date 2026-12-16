@@ -162,6 +162,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Keras
 
+    LEARNING_RATE = 0.001
+
     def get_linear_keras_model() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
@@ -170,7 +172,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         ])
 
         model.compile(
-            optimizer="adam",
+            optimizer=tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE),
             loss="mse",
             metrics=["mae"]
         )
@@ -185,7 +187,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         ])
 
         model.compile(
-            optimizer="adam",
+            optimizer=tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE),
             loss="mse",
             metrics=["mae"]
         )
