@@ -196,17 +196,16 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     def plot_loss_graph(history, file_path: str) -> None:
         plt.figure(figsize=(20, 5))
         
-        plt.plot(history.history['loss'], 'g', label='Training Loss')
-        plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
+        plt.plot(history.history["loss"], "g", label="Training Loss")
+        plt.plot(history.history["val_loss"], "b", label="Validation Loss")
         
         plt.xlim([0, 50])
         plt.ylim([0, 1000])
         
-        plt.xlabel('Epoch')
-        plt.ylabel('Loss')
+        plt.xlabel("Epoch")
+        plt.ylabel("Loss")
         
         plt.legend()
-        
         plt.grid(True)
 
         plt.savefig(
