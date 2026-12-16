@@ -219,7 +219,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     EPOCHS = 50
 
     keras_machine_learning_models = [
-        ("Linear Regression", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
+        ("Linear", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
         ("RELU", get_relu_keras_model(), RELU_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
     ]
 
