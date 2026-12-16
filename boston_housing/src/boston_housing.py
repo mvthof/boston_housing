@@ -34,6 +34,7 @@ os.environ["PYTHONHASHSEED"] = "0"
 
 pd.set_option('display.max_columns', None)
 
+
 STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
 LINEAR_MODEL_KERAS_FILE_NAME = "linear_model.keras"
@@ -155,6 +156,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     X_train_scaled = standard_scaler.fit_transform(X_train)
     X_test_scaled = standard_scaler.transform(X_test)
     
+    joblib.dump(
+        value=standard_scaler, 
+        filename=STANDARD_SCALER_FILE_NAME)
+
     # Keras
 
     def get_linear_keras_model() -> keras.Sequential:
@@ -187,34 +192,67 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         return model
 
-    linear_keras_model = get_linear_keras_model()
-    linear_keras_model.summary()
-
-    relu_keras_model = get_relu_keras_model()
-    relu_keras_model.summary()
-
-    print()
-    print("Linear model name: ", linear_keras_model.name)
-
-    print()
-    print("RELU model name: ", linear_keras_model.name)
-
     VALIDATION_SPLIT = 0.2
     EPOCHS = 50
 
-    linear_keras_model_history = linear_keras_model.fit(
-        x=X_train_scaled,
-        y=y_train,
-        validation_split=VALIDATION_SPLIT,
-        epochs=EPOCHS,
-        verbose=1)
+    keras_machine_learning_models = [
+        ("Linear Regression", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH),
+        ("RELU", get_relu_keras_model(), RELU_MODEL_KERAS_FILE_NAME, RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+    ]
 
-    relu_keras_model_history = relu_keras_model.fit(
-        x=X_train_scaled,
-        y=y_train,
-        validation_split=VALIDATION_SPLIT,
-        epochs=EPOCHS,
-        verbose=1)
+    keras_model_results = []
+
+    for model_name, model, model_file_name, model_visulaization_file_name in keras_machine_learning_models:
+        print()
+        print(model_name)
+        
+        model.summary()
+
+        keras_model_history = model.fit(
+            x=X_train_scaled,
+            y=y_train,
+            validation_split=VALIDATION_SPLIT,
+            epochs=EPOCHS,
+            verbose=1)
+
+        keras_model_loss_visulization_full_path = os.path.abspath(model_visulaization_file_name)
+
+        keras_model_loss_visulization_full_path = keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+
+        plot_loss_graph(
+            history=keras_model_history, 
+            file_path=keras_model_loss_visulization_full_path)
+
+        keras_mean_squared_error, keras_mean_absolute_error = model.evaluate(
+            x=X_test_scaled, 
+            y=y_test, 
+            verbose=1)
+
+        print()
+        print(f"{model_name} Keras MSE: ", keras_mean_squared_error)
+        print(f"{model_name} Keras MAE: ", keras_mean_absolute_error)
+
+        y_pred_keras = model.predict(X_test)
+
+        r2_score_keras = r2_score(y_test, y_pred_keras)
+
+        print()
+        print(f"{model_name} Keras R squared (R2): ", r2_score_keras)
+
+        keras_model_weights, keras_model_bias = model.layers[0].get_weights()
+
+        print()
+        print(f"{model_name} Keras weights: ", keras_model_weights)
+        print(f"{model_name} Keras bias:" , keras_model_bias)
+
+        model.save(filepath=model_file_name)
+
+        keras_model_results.append({
+            "Model Name": model_name,
+            "MSE": keras_mean_squared_error,
+            "MAE": keras_mean_absolute_error,
+            "R2": r2_score_keras
+        })
 
     def plot_loss_graph(history, file_path: str) -> None:
         plt.figure(figsize=(20, 5))
@@ -238,79 +276,18 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         )
         
         plt.show()
-
-    linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
-
-    linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
-
-    plot_loss_graph(
-        history=linear_keras_model_history, 
-        file_path=linear_keras_model_loss_visulization_full_path)
     
-    relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
-
-    relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
-
-    plot_loss_graph(
-        history=relu_keras_model_history, 
-        file_path=relu_keras_model_loss_visulization_full_path)
-
-    linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error = linear_keras_model.evaluate(
-        x=X_test_scaled, 
-        y=y_test, 
-        verbose=1)
-
-    relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error = relu_keras_model.evaluate(
-        x=X_test_scaled, 
-        y=y_test, 
-        verbose=1)
-
-    print()
-    print("Linear Keras Model MSE: ", linear_keras_model_mean_squared_error)
-    print("Linear Keras Model MAE: ", linear_keras_model_mean_absolute_error)
-
-    print()
-    print("RELU Keras Model MSE: ", relu_keras_model_mean_squared_error)
-    print("RELU Keras Model MAE: ", relu_keras_model_mean_absolute_error)
-    
-    y_pred_linear_keras = linear_keras_model.predict(X_test)
-    y_pred_relu_keras = relu_keras_model.predict(X_test)
-
-    linear_r2_score_keras = r2_score(y_test, y_pred_linear_keras)
-    relu_r2_score_keras = r2_score(y_test, y_pred_relu_keras)
-
-    print()
-    print("Linear Model Keras R squared (R2): ", linear_r2_score_keras)
-    
-    print()
-    print("RELU Model Keras R squared (R2):" , relu_r2_score_keras)
-
-    linear_keras_model_weights, linear_keras_model_bias = linear_keras_model.layers[0].get_weights()
-    relu_keras_model_weights, relu_keras_model_bias = relu_keras_model.layers[0].get_weights()
-
-    print()
-    print("Linear Model Keras weights: ", linear_keras_model_weights)
-    print("Linear Model Keras bias:" , linear_keras_model_bias)
-
-    print()
-    print("RELU Model Keras weights: ", relu_keras_model_weights)
-    print("RELU Model Keras bias:" , relu_keras_model_bias)
-
-    linear_keras_model.save(filepath=LINEAR_MODEL_KERAS_FILE_NAME)
-    relu_keras_model.save(filepath=RELU_MODEL_KERAS_FILE_NAME)
-    joblib.dump(value=standard_scaler, filename=STANDARD_SCALER_FILE_NAME)
-
     # Scikitlearn
 
-    machine_learning_models = [
+    scikitlearn_machine_learning_models = [
         ("Linear Regression", LinearRegression(), LINEAR_MODEL_SCIKITLEARN_FILE_NAME), 
         ("Lasso Regression", Lasso(random_state=RANDOM_STATE), LASSO_MODEL_SCIKITLEARN_FILE_NAME),
         ("Ridge Regression", Ridge(random_state=RANDOM_STATE), RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
     ]
 
-    model_results = []
+    scikitlearn_model_results = []
 
-    for model_name, model, model_file_name in machine_learning_models:        
+    for model_name, model, model_file_name in scikitlearn_machine_learning_models:
         model.fit(X_train_scaled, y_train)
         
         y_pred = model.predict(X_train_scaled)
@@ -333,7 +310,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         print(f"{model_name} R squared (R2): ", r_squared_scikitlearn)
         print()
 
-        model_results.append({
+        scikitlearn_model_results.append({
             "Model Name": model_name,
             "MSE": mean_squared_error_scikitlearn,
             "MAE": mean_absolute_error_scikitlearn,
@@ -354,55 +331,36 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         np.array([list(random.uniform(minimum_values[number], maximum_values[number]) for number in range(X_train_scaled.shape[1]))]),
     ]
 
-    # Linear Keras Model predictions
+    # Keras predictions
 
-    for sample in samples:
-        sample_scaled = standard_scaler.transform(sample)
-    
-        prediction = linear_keras_model.predict(sample_scaled)
-
-        prediction_price_rounded = round(prediction[0][0] * 1000, 2)
-
-        print("Sample: ")
-        print(sample)
-    
-        print("Sample scaled: ")
-        print(sample_scaled)
-    
-        print("Linear prediction (Price in Dollars): ")
-        print(f"${prediction_price_rounded}")
-
-        if prediction_price_rounded < 0:
-            print("Prediction (Price in Dollars) is negative!")
-
+    for model_name, model, model_file_name in keras_machine_learning_models:
+        print(f"Model name: {model_name}")
         print()
-
-    # RELU Keras Model (Non-linear) predictions
-
-    for sample in samples:
-        sample_scaled = standard_scaler.transform(sample)
+        
+        for sample in samples:
+            sample_scaled = standard_scaler.transform(sample)
     
-        prediction = relu_keras_model.predict(sample_scaled)
+            prediction = model.predict(sample_scaled)
 
-        prediction_price_rounded = round(prediction[0][0] * 1000, 2)
-
-        print("Sample: ")
-        print(sample)
+            prediction_price_rounded = round(prediction[0][0] * 1000, 2)
     
-        print("Sample scaled: ")
-        print(sample_scaled)
+            print("Sample: ")
+            print(sample)
     
-        print("RELU prediction (Price in Dollars): ")
-        print(f"${prediction_price_rounded}")
+            print("Sample scaled: ")
+            print(sample_scaled)
+    
+            print("Linear prediction (Price in Dollars): ")
+            print(f"${prediction_price_rounded}")
 
-        if prediction_price_rounded < 0:
-            print("Prediction (Price in Dollars) is negative!")
+            if prediction_price_rounded < 0:
+                print("Prediction (Price in Dollars) is negative!")
 
-        print()
+            print()
 
     # Scikitlearn predictions
 
-    for model_name, model, model_file_name in machine_learning_models:
+    for model_name, model, model_file_name in scikitlearn_machine_learning_models:
         print(f"Model name: {model_name}")
         print()
         
@@ -430,7 +388,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     # SHAP Feature importance plot
 
     explainer = shap.Explainer(
-        linear_keras_model,
+        keras_machine_learning_models[0][1],
         X_train[:100]
     )
 
@@ -504,7 +462,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Residual plot - Linear Model (Keras)
     
-    y_pred = linear_keras_model.predict(X_test_scaled)
+    y_pred = keras_machine_learning_models[0][1].predict(X_test_scaled)
 
     residuals = y_test - y_pred.flatten()
 
@@ -556,4 +514,4 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     plt.tight_layout()
     plt.show()
 
-    return linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, model_results[0]["MSE"], model_results[0]["MAE"], model_results[0]["R2"], model_results[1]["MSE"], model_results[1]["MAE"], model_results[1]["R2"], model_results[2]["MSE"], model_results[2]["MAE"], model_results[2]["R2"]
+    return keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]

@@ -258,17 +258,17 @@ def view_metrics_dialog() -> None:
             R_SQUARED_METRIC_HELP_PARAMETER
         ]
 
-        for indexI in range(len(machine_learning_model_texts)):
-            st.write(machine_learning_model_texts[indexI])
+        for index_i in range(len(machine_learning_model_texts)):
+            st.write(machine_learning_model_texts[index_i])
 
             columns = st.columns(METRIC_COLUMNS_COUNT)
 
-            for indexJ in range(len(metric_indexes[indexI])):
-                with columns[indexJ]:
+            for index_j in range(len(metric_indexes[index_i])):
+                with columns[index_j]:
                     st.metric(
-                        label=metric_labels[indexJ], 
-                        value=st.session_state.metrics[metric_indexes[indexI][indexJ]], 
-                        help=help_parameters[indexJ])
+                        label=metric_labels[index_j], 
+                        value=st.session_state.metrics[metric_indexes[index_i][index_j]], 
+                        help=help_parameters[index_j])
 
         st.space("xxsmall")
 
