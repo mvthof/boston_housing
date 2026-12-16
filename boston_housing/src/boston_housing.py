@@ -225,7 +225,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     keras_model_results = []
 
-    for model_name, model, model_file_name, model_visulaization_file_name in keras_machine_learning_models:
+    for model_name, model, model_file_name, model_visualization_file_name in keras_machine_learning_models:
         print()
         print(model_name)
         
@@ -238,13 +238,13 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
             epochs=EPOCHS,
             verbose=1)
 
-        keras_model_loss_visulization_full_path = os.path.abspath(model_visulaization_file_name)
+        keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
 
-        keras_model_loss_visulization_full_path = keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        keras_model_loss_visualization_full_path = keras_model_loss_visualization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
 
         plot_loss_graph(
             history=keras_model_history, 
-            file_path=keras_model_loss_visulization_full_path)
+            file_path=keras_model_loss_visualization_full_path)
 
         keras_mean_squared_error, keras_mean_absolute_error = model.evaluate(
             x=X_test_scaled, 
