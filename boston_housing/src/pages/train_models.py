@@ -22,8 +22,8 @@ from boston_housing import (
 from constants import (
     DATETIME_STRING_FORMAT, 
     MAIN_CONTENT_WIDTH, 
-    LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
-    RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
+    LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
+    RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     SRC_FOLDER_NAME
 )
 from extensions.model_extensions import load_keras_model, load_pickle_model
@@ -273,14 +273,14 @@ def view_metrics_dialog() -> None:
         st.space("xxsmall")
 
     if tab_choice == "Linear Keras Model Loss Visualization":
-        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
         linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
         
         st.image(linear_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "RELU Keras Model Loss Visualization":
-        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
         relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
         

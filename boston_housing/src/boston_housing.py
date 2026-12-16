@@ -22,8 +22,8 @@ from constants import (
     BOSTON_HOUSING_DATA_FILE_PATH, 
     SRC_FOLDER_NAME, 
     SHAP_PLOT_FILE_PATH, 
-    LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
-    RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH
+    LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
+    RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH
 )
 
 
@@ -220,8 +220,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     EPOCHS = 50
 
     keras_machine_learning_models = [
-        ("Linear Regression", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH),
-        ("RELU", get_relu_keras_model(), RELU_MODEL_KERAS_FILE_NAME, RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+        ("Linear Regression", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
+        ("RELU", get_relu_keras_model(), RELU_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
     ]
 
     keras_model_results = []
