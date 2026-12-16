@@ -11,8 +11,7 @@ import shap
 import streamlit as st
 import pickle
 
-from keras.layers import Input
-from keras.layers import Dense
+from keras.layers import Input, Dense
 from matplotlib import pyplot as plt
 from sklearn.linear_model import LinearRegression, Lasso, Ridge
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score

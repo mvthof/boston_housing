@@ -381,16 +381,16 @@ delete_models_button = st.button(
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if delete_models_button:
-    files_and_models_available = (
-        linear_keras_model_file is not None 
-        and relu_keras_model_file is not None 
-        and linear_scikitlearn_model_file is not None
-        and lasso_scikitlearn_model_file is not None
-        and ridge_scikitlearn_model_file is not None
+    models_available = (
+        linear_keras_model is not None 
+        and relu_keras_model is not None 
+        and linear_scikitlearn_model is not None
+        and lasso_scikitlearn_model is not None
+        and ridge_scikitlearn_model is not None
         and standard_scaler is not None
     )
     
-    if files_and_models_available:
+    if models_available:
         delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:
