@@ -259,7 +259,7 @@ def view_metrics_dialog() -> None:
         ]
 
         for index_i in range(len(machine_learning_model_texts)):
-            st.write(machine_learning_model_texts[index_i])
+            st.markdown(f"#### {machine_learning_model_texts[index_i]}")
 
             columns = st.columns(METRIC_COLUMNS_COUNT)
 
