@@ -333,7 +333,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Keras predictions
 
-    for model_name, model, model_file_name, model_visulaization_file_name in keras_machine_learning_models:
+    for model_name, model, model_file_name, model_visualization_file_name in keras_machine_learning_models:
         print(f"Model name: {model_name}")
         print()
         
