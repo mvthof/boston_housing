@@ -192,6 +192,29 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         return model
 
+    def plot_loss_graph(history, file_path: str) -> None:
+        plt.figure(figsize=(20, 5))
+        
+        plt.plot(history.history['loss'], 'g', label='Training Loss')
+        plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
+        
+        plt.xlim([0, 50])
+        plt.ylim([0, 1000])
+        
+        plt.xlabel('Epoch')
+        plt.ylabel('Loss')
+        
+        plt.legend()
+        
+        plt.grid(True)
+
+        plt.savefig(
+            file_path,
+            bbox_inches="tight"
+        )
+        
+        plt.show()
+
     VALIDATION_SPLIT = 0.2
     EPOCHS = 50
 
@@ -253,29 +276,6 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
             "MAE": keras_mean_absolute_error,
             "R2": r2_score_keras
         })
-
-    def plot_loss_graph(history, file_path: str) -> None:
-        plt.figure(figsize=(20, 5))
-        
-        plt.plot(history.history['loss'], 'g', label='Training Loss')
-        plt.plot(history.history['val_loss'], 'b', label='Validation Loss')
-        
-        plt.xlim([0, 50])
-        plt.ylim([0, 1000])
-        
-        plt.xlabel('Epoch')
-        plt.ylabel('Loss')
-        
-        plt.legend()
-        
-        plt.grid(True)
-
-        plt.savefig(
-            file_path,
-            bbox_inches="tight"
-        )
-        
-        plt.show()
     
     # Scikitlearn
 
@@ -333,7 +333,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Keras predictions
 
-    for model_name, model, model_file_name in keras_machine_learning_models:
+    for model_name, model, model_file_name, model_visulaization_file_name in keras_machine_learning_models:
         print(f"Model name: {model_name}")
         print()
         
