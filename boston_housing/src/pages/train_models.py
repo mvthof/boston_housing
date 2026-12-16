@@ -335,7 +335,7 @@ def delete_models_confirmation_dialog() -> None:
         if no_button:
             st.rerun()
 
-def create_model_zip():
+def create_model_zip() -> BytesIO:
     zip_buffer = BytesIO()
 
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
