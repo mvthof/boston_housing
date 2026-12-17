@@ -23,7 +23,8 @@ from constants import (
     SRC_FOLDER_NAME, 
     SHAP_PLOT_FILE_PATH, 
     LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
-    RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH
+    RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
+    MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH
 )
 
 
@@ -38,6 +39,7 @@ STANDARD_SCALER_FILE_NAME = "standard_scaler.pkl"
 
 LINEAR_MODEL_KERAS_FILE_NAME = "linear_model.keras"
 RELU_MODEL_KERAS_FILE_NAME = "relu_model.keras"
+MLP_MODEL_KERAS_FILE_NAME = "mlp_model.keras"
 
 LINEAR_MODEL_SCIKITLEARN_FILE_NAME = "linear_model.pkl"
 LASSO_MODEL_SCIKITLEARN_FILE_NAME = "lasso_model.pkl"
@@ -163,7 +165,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     LEARNING_RATE = 0.001
 
-    def get_linear_keras_model() -> keras.Sequential:
+    def get_linear_model_keras() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation=None),
@@ -178,10 +180,30 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         return model
 
-    def get_relu_keras_model() -> keras.Sequential:
+    def get_relu_model_keras() -> keras.Sequential:
         model = keras.Sequential([
             Input(shape=(X_train_scaled.shape[1],)),
             Dense(units=64, activation="relu"),
+            Dense(units=1, activation="softplus")
+        ])
+
+        model.compile(
+            optimizer=tf.keras.optimizers.Adam(learning_rate=LEARNING_RATE),
+            loss="mse",
+            metrics=["mae"]
+        )
+
+        return model
+
+    normalization_layer = tf.keras.layers.Normalization(axis=-1)
+    normalization_layer.adapt(X_train)
+
+    def get_mlp_model_keras() -> keras.Sequential:
+        model = keras.Sequential([
+            Input(shape=(X_train_scaled.shape[1],)),
+            normalization_layer,
+            Dense(units=64, activation="relu"),
+            Dense(units=32, activation="relu"),
             Dense(units=1, activation="softplus")
         ])
 
@@ -219,13 +241,14 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     EPOCHS = 50
 
     keras_machine_learning_models = [
-        ("Linear", get_linear_keras_model(), LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
-        ("RELU", get_relu_keras_model(), RELU_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
+        ("Linear", get_linear_model_keras(), True, LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
+        ("RELU", get_relu_model_keras(), True, RELU_MODEL_KERAS_FILE_NAME, RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
+        ("MLP", get_mlp_model_keras(), False, MLP_MODEL_KERAS_FILE_NAME, MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
     ]
 
     keras_model_results = []
 
-    for model_name, model, model_file_name, model_visualization_file_name in keras_machine_learning_models:
+    for model_name, model, needs_standard_scaler, model_file_name, model_visualization_file_name in keras_machine_learning_models:
         print()
         print(model_name)
         
@@ -333,14 +356,21 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     # Keras predictions
 
-    for model_name, model, model_file_name, model_visualization_file_name in keras_machine_learning_models:
+    for model_name, model, needs_standard_scaler, model_file_name, model_visualization_file_name in keras_machine_learning_models:
         print(f"Model name: {model_name}")
         print()
         
         for sample in samples:
-            sample_scaled = standard_scaler.transform(sample)
+            sample_scaled = None
+            
+            prediction = None
+
+            if needs_standard_scaler:
+                sample_scaled = standard_scaler.transform(sample)
     
-            prediction = model.predict(sample_scaled)
+                prediction = model.predict(sample_scaled)
+            else:
+                prediction = model.predict(sample)
 
             prediction_price_rounded = round(prediction[0][0] * 1000, 2)
     
@@ -514,4 +544,4 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     plt.tight_layout()
     plt.show()
 
-    return keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
+    return keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], keras_model_results[2]["MSE"], keras_model_results[2]["MAE"], keras_model_results[2]["R2"], scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
