@@ -287,11 +287,26 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         keras_model_weights = model.layers[0].get_weights()
 
-        print(f"{model_name} Keras weights: ")
+        print(f"{model_name} Keras weights & bias: ")
         
         for value in keras_model_weights:
             print(value)
             print()
+
+        if model_name == "MLP":
+            print(f"{model_name} Keras Normalization layer: ")
+
+            normalization_layer = model.get_layer(name="normalization")
+            print(normalization_layer)
+
+            mean = normalization_layer.mean.numpy()
+            variance = normalization_layer.variance.numpy()
+
+            print(f"{model_name} Keras Normalization Layer Mean: ")
+            print(mean)
+
+            print(f"{model_name} Keras Normalization Layer Variance: ")
+            print(variance)
 
         model.save(filepath=model_file_name)
 
