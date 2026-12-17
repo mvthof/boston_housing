@@ -11,8 +11,8 @@ import shap
 import streamlit as st
 import pickle
 
-from keras.layers import Input, Dense
 from keras.callbacks import EarlyStopping
+from keras.layers import Input, Dense, Normalization
 from matplotlib import pyplot as plt
 from sklearn.linear_model import LinearRegression, Lasso, Ridge
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -56,7 +56,7 @@ def get_boston_housing_data_frame() -> pd.DataFrame:
     return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
-def execute() -> tuple[float, float, float, float, float, float, float, float, float, float, float, float, float, float, float]:    
+def execute() -> tuple[float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float]:    
     python_version = platform.python_version()[:4]
 
     print(f"Python version: {python_version}")
@@ -196,7 +196,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         return model
 
-    normalization_layer = tf.keras.layers.Normalization(axis=-1)
+    normalization_layer = Normalization(axis=-1)
+    
     normalization_layer.adapt(X_train)
 
     def get_mlp_model_keras() -> keras.Sequential:
@@ -267,10 +268,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         keras_model_history = model.fit(
             x=X_train_scaled,
             y=y_train,
-            validation_split=VALIDATION_SPLIT,
-            epochs=EPOCHS,
             batch_size=BATCH_SIZE,
+            epochs=EPOCHS,
             callbacks=[early_stopping_callback],
+            validation_split=VALIDATION_SPLIT,
             verbose=VERBOSE)
 
         if early_stopping_callback.stopped_epoch > 0:
@@ -356,6 +357,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         
         y_pred = model.predict(X_train_scaled)
 
+        print()
         print(model_name)
 
         mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
@@ -414,9 +416,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     
             print("Sample: ")
             print(sample)
-    
-            print("Sample scaled: ")
-            print(sample_scaled)
+            
+            if sample_scaled is not None:
+                print("Sample scaled: ")
+                print(sample_scaled)
     
             print("Linear prediction (Price in Dollars): ")
             print(f"${prediction_price_rounded}")
