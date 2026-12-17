@@ -275,7 +275,7 @@ def view_metrics_dialog() -> None:
         ]
 
         if len(metric_indexes) != len(machine_learning_model_texts):
-            st.error("Setup is incomplete for loading Model Metrics.")
+            st.error("Setup is incomplete for Model Metrics.")
             st.stop()
 
         metric_labels = [
@@ -291,7 +291,7 @@ def view_metrics_dialog() -> None:
         ]
 
         if len(metric_labels) and len(help_parameters) != METRIC_COLUMNS_COUNT:
-            st.error("Setup is incomplete for loading Model Metrics.")
+            st.error("Setup is incomplete for Model Metrics.")
             st.stop()
 
         for index_i in range(len(machine_learning_model_texts)):
