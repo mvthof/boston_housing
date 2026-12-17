@@ -274,7 +274,7 @@ def view_metrics_dialog() -> None:
             "**Ridge Model** (Scikitlearn - Model"
         ]
 
-        if metric_indexes.size != len(machine_learning_model_texts):
+        if len(metric_indexes) != len(machine_learning_model_texts):
             st.error("Setup is incomplete for loading Model Metrics.")
 
         metric_labels = [
