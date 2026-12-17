@@ -94,5 +94,5 @@ def train_models_page_app_with_models(monkeypatch) -> None:
 
     return app_test.run()
 
-def test_train_models_validation_logic(train_models_page_app_with_models): 
+def test_train_models_page_load(train_models_page_app_with_models): 
     assert not train_models_page_app_with_models.exception
