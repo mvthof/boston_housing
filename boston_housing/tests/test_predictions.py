@@ -1,4 +1,6 @@
 import os
+import numpy as np
+import pytest
 
 from pathlib import Path
 from streamlit.testing.v1 import AppTest
@@ -9,7 +11,25 @@ from constants import SOURCE_FOLDER_NAME, PAGES_FOLDER_NAME
 PREDICTIONS_FILE_NAME = "predictions.py"
 
 
-def test_predictions_validation_logic() -> None:
+class DummyModel:
+    def predict(self, X):
+        return np.array([[7.0]])
+
+class DummyScaler:
+    def transform(self, X):
+        return X
+
+@pytest.fixture
+def predictions_app_with_models(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "extensions.model_extensions.get_cached_model",
+        lambda file_path, is_keras_model: DummyModel()
+    )
+    
+    monkeypatch.setattr("os.path.isfile", lambda path: True)
+    
+    monkeypatch.setattr("joblib.load", lambda filename: DummyScaler())
+    
     predictions_file_full_path = os.path.join(os.getcwd(), SOURCE_FOLDER_NAME, PAGES_FOLDER_NAME, PREDICTIONS_FILE_NAME)
     
     predictions_file = None
@@ -19,17 +39,10 @@ def test_predictions_validation_logic() -> None:
   
     app_test = AppTest.from_file(script_path=predictions_file, default_timeout=5)
 
-    app_test.run()
+    return app_test.run()
 
-    assert not app_test.exception
-
-    # print("Exceptions:", app_test.exception)
-    # print("Buttons:", app_test.button)
-    # print("Alle elementen:", app_test)
-
-    print(app_test.warning[0].value)
-
-    # app_test.button[0].click().run()
-
-    # assert len(app_test.error) > 0
-    # assert app_test.error[0].value == "Form fields can't all be equal to 0.0"
+def test_predictions_validation_logic(predictions_app_with_models):
+    predictions_app_with_models.button[0].click().run()
+    
+    assert not predictions_app_with_models.exception
+    assert predictions_app_with_models.error[0].value == "Form fields can't all be equal to 0.0"
