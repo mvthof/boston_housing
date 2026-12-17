@@ -190,13 +190,13 @@ if st.session_state.authenticated:
                 plt.xlabel(
                     xlabel="Feedback Choice",
                     fontdict={
-                        "fontsize": 8,
+                        "fontsize": 8
                         })
 
                 plt.ylabel(
                     ylabel="Count",
                     fontdict={
-                        "fontsize": 8,
+                        "fontsize": 8
                         })
 
                 axes.tick_params(
@@ -229,6 +229,7 @@ if st.session_state.authenticated:
                 axes.set_title("Prediction Value Distribution by Feedback")
                 
                 axes.set_xlabel("Predicted House Price")
+
                 axes.set_ylabel("Density")
 
                 st.pyplot(figure)
