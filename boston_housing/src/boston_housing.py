@@ -12,6 +12,7 @@ import streamlit as st
 import pickle
 
 from keras.layers import Input, Dense
+from keras.callbacks import EarlyStopping
 from matplotlib import pyplot as plt
 from sklearn.linear_model import LinearRegression, Lasso, Ridge
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -257,7 +258,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         
         model.summary()
 
-        early_stopping_callback = tf.keras.callbacks.EarlyStopping(
+        early_stopping_callback = EarlyStopping(
             monitor="val_loss",
             patience=EARLY_STOPPING_CALLBACK_PATIENCE,
             restore_best_weights=True,
@@ -271,6 +272,17 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
             batch_size=BATCH_SIZE,
             callbacks=[early_stopping_callback],
             verbose=VERBOSE)
+
+        if early_stopping_callback.stopped_epoch > 0:
+            print()
+            print(f"Stopped at epoch (0-indexed): {early_stopping_callback.stopped_epoch}.")
+            print(f"Total epochs run: {early_stopping_callback.stopped_epoch + 1}.")
+        else:
+            print()
+            print("Training completed all epochs without early stopping.")
+
+        if hasattr(early_stopping_callback, "best_epoch"):
+            print(f"Best weights were from epoch (0-indexed): {early_stopping_callback.best_epoch} with weights: {early_stopping_callback.best_weights}")
 
         keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
 
