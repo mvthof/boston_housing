@@ -19,7 +19,7 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from src.constants import (
+from constants import (
     BOSTON_HOUSING_DATA_FILE_PATH, 
     SOURCE_FOLDER_NAME, 
     SHAP_PLOT_FILE_PATH, 
