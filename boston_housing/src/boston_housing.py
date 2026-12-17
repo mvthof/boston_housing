@@ -308,6 +308,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
             print(f"{model_name} Keras Normalization layer: ")
 
             normalization_layer = model.get_layer(name="normalization")
+            
             print(normalization_layer)
 
             mean = normalization_layer.mean.numpy()
