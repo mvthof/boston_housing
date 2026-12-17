@@ -274,6 +274,9 @@ def view_metrics_dialog() -> None:
             "**Ridge Model** (Scikitlearn - Model"
         ]
 
+        if metric_indexes.size != len(machine_learning_model_texts):
+            st.error("Setup is incomplete for loading Model Metrics.")
+
         metric_labels = [
             MEAN_SQUARED_ERROR_LABEL,
             MEAN_ABSOLUTE_ERROR_LABEL,
@@ -285,6 +288,9 @@ def view_metrics_dialog() -> None:
             MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER,
             R_SQUARED_METRIC_HELP_PARAMETER
         ]
+
+        if len(metric_labels) and len(help_parameters) != METRIC_COLUMNS_COUNT:
+            st.error("Setup is incomplete for loading Model Metrics.")
 
         for index_i in range(len(machine_learning_model_texts)):
             st.markdown(f"#### {machine_learning_model_texts[index_i]} #{index_i + 1})")
