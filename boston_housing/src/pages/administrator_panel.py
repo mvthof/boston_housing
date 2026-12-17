@@ -186,9 +186,25 @@ if st.session_state.authenticated:
                     palette="Set2")
 
                 plt.title("Model Performance by Feedback Choice")
-                plt.xlabel("Feedback Choice")
-                plt.ylabel("Count")
+                
+                plt.xlabel(
+                    xlabel="Feedback Choice",
+                    fontdict={
+                        "fontsize": 8,
+                        })
+
+                plt.ylabel(
+                    ylabel="Count",
+                    fontdict={
+                        "fontsize": 8,
+                        })
+
+                axes.tick_params(
+                    axis='x', 
+                    labelsize=8)
+                
                 plt.legend(title="Prediction Result")
+                
                 plt.tight_layout()
 
                 st.pyplot(figure)
@@ -211,6 +227,7 @@ if st.session_state.authenticated:
                     warn_singular=False)
 
                 axes.set_title("Prediction Value Distribution by Feedback")
+                
                 axes.set_xlabel("Predicted House Price")
                 axes.set_ylabel("Density")
 
@@ -234,7 +251,9 @@ if st.session_state.authenticated:
                     figure, axes = plt.subplots(figsize=(12, 6))
             
                     axes.imshow(wordcloud, interpolation="bilinear")
+                    
                     axes.axis("off")
+                    
                     axes.set_title("Common Incorrect Feedback Words")
 
                     st.pyplot(figure)
