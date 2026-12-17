@@ -236,7 +236,9 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         )
         
         plt.show()
-
+       
+    VERBOSE = 1
+    EARLY_STOPPING_CALLBACK_PATIENCE = 15
     VALIDATION_SPLIT = 0.2
     EPOCHS = 50
     BATCH_SIZE = 16
@@ -257,9 +259,9 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         early_stopping_callback = tf.keras.callbacks.EarlyStopping(
             monitor="val_loss",
-            patience=15,
+            patience=EARLY_STOPPING_CALLBACK_PATIENCE,
             restore_best_weights=True,
-            verbose=1)
+            verbose=VERBOSE)
 
         keras_model_history = model.fit(
             x=X_train_scaled,
@@ -268,7 +270,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
             epochs=EPOCHS,
             batch_size=BATCH_SIZE,
             callbacks=[early_stopping_callback],
-            verbose=1)
+            verbose=VERBOSE)
 
         keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
 
