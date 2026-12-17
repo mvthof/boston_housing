@@ -163,7 +163,7 @@ if st.session_state.authenticated:
     with tabs[1]:
         visualization_choice = st.segmented_control(
             label=None,
-            options=["Model Performance by Feedback Choice", "Prediction Value Distribution by Feedback", "WordCloud Incorrect Feedback"],
+            options=["Model Performance by Feedback Choice", "Prediction Value Distribution by Feedback", "WordCloud Prediction Feedback"],
             default="Model Performance by Feedback Choice")
         
         feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
@@ -233,15 +233,15 @@ if st.session_state.authenticated:
                 axes.set_ylabel("Density")
 
                 st.pyplot(figure)
-        elif visualization_choice == "WordCloud Incorrect Feedback":
+        elif visualization_choice == "WordCloud Prediction Feedback":
             if feedback_data_frame is not None:
-                incorrect_prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"] == "Incorrect"]["Comment"]
+                prediction_comments = feedback_data_frame.loc[feedback_data_frame["FeedbackChoice"].isin(values=["Incorrect", "Unsure"]), "Comment"]
 
-                if len(incorrect_prediction_comments) == 0:
+                if len(prediction_comments) == 0:
                     st.error("No words to use for the WordCloud. Couldn't generate visualization.", width=MAIN_CONTENT_WIDTH)
 
-                if len(incorrect_prediction_comments) > 0:
-                    text = " ".join(incorrect_comment for incorrect_comment in incorrect_prediction_comments)
+                if len(prediction_comments) > 0:
+                    text = " ".join(prediction_comment for prediction_comment in prediction_comments if prediction_comment != "No Reason Provided")
 
                     wordcloud = WordCloud(
                         width=600,
@@ -255,7 +255,7 @@ if st.session_state.authenticated:
                     
                     axes.axis("off")
                     
-                    axes.set_title("Common Incorrect Feedback Words")
+                    axes.set_title("WordCloud Prediction Feedback")
 
                     st.pyplot(figure)
 
