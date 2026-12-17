@@ -239,6 +239,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     VALIDATION_SPLIT = 0.2
     EPOCHS = 50
+    BATCH_SIZE = 16
 
     keras_machine_learning_models = [
         ("Linear", get_linear_model_keras(), True, LINEAR_MODEL_KERAS_FILE_NAME, LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH),
@@ -254,11 +255,19 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         
         model.summary()
 
+        early_stopping_callback = tf.keras.callbacks.EarlyStopping(
+            monitor="val_loss",
+            patience=15,
+            restore_best_weights=True,
+            verbose=1)
+
         keras_model_history = model.fit(
             x=X_train_scaled,
             y=y_train,
             validation_split=VALIDATION_SPLIT,
             epochs=EPOCHS,
+            batch_size=BATCH_SIZE,
+            callbacks=[early_stopping_callback],
             verbose=1)
 
         keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
