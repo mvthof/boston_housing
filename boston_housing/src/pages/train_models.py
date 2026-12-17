@@ -14,6 +14,7 @@ from boston_housing import execute as train_models
 from boston_housing import (
     LINEAR_MODEL_KERAS_FILE_NAME, 
     RELU_MODEL_KERAS_FILE_NAME, 
+    MLP_MODEL_KERAS_FILE_NAME,
     STANDARD_SCALER_FILE_NAME, 
     LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 
     RIDGE_MODEL_SCIKITLEARN_FILE_NAME, 
@@ -22,15 +23,16 @@ from boston_housing import (
 from constants import (
     DATETIME_STRING_FORMAT, 
     MAIN_CONTENT_WIDTH, 
-    LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
-    RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH, 
+    LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
+    MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
+    RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     SRC_FOLDER_NAME
 )
 from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
 
 
-METRICS_COUNT = 15
+METRICS_COUNT = 18
 METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
@@ -53,23 +55,35 @@ DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 logger = get_logger()
 
-standard_scaler = None
+def load_models():    
+    standard_scaler = None
 
-if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
-    standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
+    if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
+        standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
-linear_keras_model = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
-relu_keras_model = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
+    logger.info("Loading Keras Models...")
 
-linear_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
-lasso_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
-ridge_scikitlearn_model = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
+    linear_model_keras = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
+    relu_model_keras = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
+    mlp_model_keras = load_keras_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME))
 
-linear_keras_model_file = None
-relu_keras_model_file = None
-linear_scikitlearn_model_file = None
-lasso_scikitlearn_model_file = None
-ridge_scikitlearn_model_file = None
+    logger.info("Loading Scikitlearn Models...")
+
+    linear_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
+    lasso_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
+    ridge_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
+
+    return standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn
+
+standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn = load_models()
+
+linear_model_keras_file = None
+relu_model_keras_file = None
+mlp_model_keras_file = None
+
+linear_model_scikitlearn_file = None
+lasso_model_scikitlearn_file = None
+ridge_model_scikitlearn_file = None
 
 if ELAPSED_TIME not in st.session_state:
     st.session_state.elapsed_time = None
@@ -86,76 +100,86 @@ if DISPLAY_DELETE_SUCCESS_MESSAGE not in st.session_state:
 st.title("🖥️ Train Boston Housing Machine Learning Models")
 
 models_not_available = (
-    linear_keras_model is None 
-    and relu_keras_model is None
-    and linear_scikitlearn_model is None
-    and lasso_scikitlearn_model is None
-    and ridge_scikitlearn_model is None
+    linear_model_keras is None 
+    and relu_model_keras is None
+    and mlp_model_keras is None
+    and linear_model_scikitlearn is None
+    and lasso_model_scikitlearn is None
+    and ridge_model_scikitlearn is None
 )
 
 if models_not_available:
     st.warning("No Models have been trained yet! Train the Models!", width=MAIN_CONTENT_WIDTH)
 
 models_available = (
-    linear_keras_model is not None 
-    and relu_keras_model is not None
-    and linear_scikitlearn_model is not None
-    and lasso_scikitlearn_model is not None
-    and ridge_scikitlearn_model is not None
+    linear_model_keras is not None 
+    and relu_model_keras is not None
+    and mlp_model_keras is not None
+    and linear_model_scikitlearn is not None
+    and lasso_model_scikitlearn is not None
+    and ridge_model_scikitlearn is not None
 )
 
 if models_available:
     st.info("Models already trained! No action needed.", width=MAIN_CONTENT_WIDTH)
 
 if os.path.isfile(path=LINEAR_MODEL_KERAS_FILE_NAME):
-    linear_keras_model_file = Path(LINEAR_MODEL_KERAS_FILE_NAME)
+    linear_model_keras_file = Path(LINEAR_MODEL_KERAS_FILE_NAME)
 
 if os.path.isfile(path=RELU_MODEL_KERAS_FILE_NAME):
-    relu_keras_model_file = Path(RELU_MODEL_KERAS_FILE_NAME)
+    relu_model_keras_file = Path(RELU_MODEL_KERAS_FILE_NAME)
+
+if os.path.isfile(path=MLP_MODEL_KERAS_FILE_NAME):
+    mlp_model_keras_file = Path(MLP_MODEL_KERAS_FILE_NAME)
 
 if os.path.isfile(path=LINEAR_MODEL_SCIKITLEARN_FILE_NAME):
-    linear_scikitlearn_model_file = Path(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
+    linear_model_scikitlearn_file = Path(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
 
 if os.path.isfile(path=LASSO_MODEL_SCIKITLEARN_FILE_NAME):
-    lasso_scikitlearn_model_file = Path(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
+    lasso_model_scikitlearn_file = Path(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
 
 if os.path.isfile(path=RIDGE_MODEL_SCIKITLEARN_FILE_NAME):
-    ridge_scikitlearn_model_file = Path(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
+    ridge_model_scikitlearn_file = Path(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
 
 model_files_available = (
-    linear_keras_model_file is not None 
-    and relu_keras_model_file is not None
-    and linear_scikitlearn_model_file is not None
-    and lasso_scikitlearn_model_file is not None
-    and ridge_scikitlearn_model_file is not None
+    linear_model_keras_file is not None 
+    and relu_model_keras_file is not None
+    and mlp_model_keras_file is not None
+    and linear_model_scikitlearn_file is not None
+    and lasso_model_scikitlearn_file is not None
+    and ridge_model_scikitlearn_file is not None
 )
 
 if model_files_available:
-    linear_keras_model_file_last_edited_timestamp       = linear_keras_model_file.stat().st_mtime
-    relu_keras_model_file_last_edited_timestamp         = relu_keras_model_file.stat().st_mtime
-    linear_scikitlearn_model_file_last_edited_timestamp = linear_scikitlearn_model_file.stat().st_mtime
-    lasso_scikitlearn_model_file_last_edited_timestamp  = lasso_scikitlearn_model_file.stat().st_mtime
-    ridge_scikitlearn_model_file_last_edited_timestamp  = ridge_scikitlearn_model_file.stat().st_mtime
+    linear_model_keras_file_last_edited_timestamp       = linear_model_keras_file.stat().st_mtime
+    relu_model_keras_file_last_edited_timestamp         = relu_model_keras_file.stat().st_mtime
+    mlp_model_keras_file_last_edited_timestamp          = mlp_model_keras_file.stat().st_mtime
+    linear_model_scikitlearn_file_last_edited_timestamp = linear_model_scikitlearn_file.stat().st_mtime
+    lasso_model_scikitlearn_file_last_edited_timestamp  = lasso_model_scikitlearn_file.stat().st_mtime
+    ridge_model_scikitlearn_file_last_edited_timestamp  = ridge_model_scikitlearn_file.stat().st_mtime
 
-    linear_keras_model_file_last_edited         = datetime.datetime.fromtimestamp(timestamp=linear_keras_model_file_last_edited_timestamp)
-    relu_keras_model_file_last_edited           = datetime.datetime.fromtimestamp(timestamp=relu_keras_model_file_last_edited_timestamp)
-    linear_scikitlearn_model_file_last_edited   = datetime.datetime.fromtimestamp(timestamp=linear_scikitlearn_model_file_last_edited_timestamp)
-    lasso_scikitlearn_model_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=lasso_scikitlearn_model_file_last_edited_timestamp)
-    ridge_scikitlearn_model_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=ridge_scikitlearn_model_file_last_edited_timestamp)
+    linear_model_keras_file_last_edited         = datetime.datetime.fromtimestamp(timestamp=linear_model_keras_file_last_edited_timestamp)
+    relu_model_keras_file_last_edited           = datetime.datetime.fromtimestamp(timestamp=relu_model_keras_file_last_edited_timestamp)
+    mlp_model_keras_file_last_edited            = datetime.datetime.fromtimestamp(timestamp=mlp_model_keras_file_last_edited_timestamp)
+    linear_model_scikitlearn_file_last_edited   = datetime.datetime.fromtimestamp(timestamp=linear_model_scikitlearn_file_last_edited_timestamp)
+    lasso_model_scikitlearn_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=lasso_model_scikitlearn_file_last_edited_timestamp)
+    ridge_model_scikitlearn_file_last_edited    = datetime.datetime.fromtimestamp(timestamp=ridge_model_scikitlearn_file_last_edited_timestamp)
 
-    linear_keras_model_file_last_edited_date        = linear_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    relu_keras_model_file_last_edited_date          = relu_keras_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    linear_scikitlearn_model_file_last_edited_date  = linear_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    lasso_scikitlearn_model_file_last_edited_date   = lasso_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
-    ridge_scikitlearn_model_file_last_edited_date   = ridge_scikitlearn_model_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_model_keras_file_last_edited_date        = linear_model_keras_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    relu_model_keras_file_last_edited_date          = relu_model_keras_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    mlp_model_keras_file_last_edited_date           = mlp_model_keras_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    linear_model_scikitlearn_file_last_edited_date  = linear_model_scikitlearn_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    lasso_model_scikitlearn_file_last_edited_date   = lasso_model_scikitlearn_file_last_edited.strftime(DATETIME_STRING_FORMAT)
+    ridge_model_scikitlearn_file_last_edited_date   = ridge_model_scikitlearn_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
     st.info(body=f"""
-        Models last trained on: 
-        {linear_keras_model_file_last_edited_date}, 
-        {relu_keras_model_file_last_edited_date},
-        {linear_scikitlearn_model_file_last_edited_date},
-        {lasso_scikitlearn_model_file_last_edited_date},
-        {ridge_scikitlearn_model_file_last_edited_date}.
+        Models trained on: 
+        {linear_model_keras_file_last_edited_date}, 
+        {relu_model_keras_file_last_edited_date},
+        {mlp_model_keras_file_last_edited_date},
+        {linear_model_scikitlearn_file_last_edited_date},
+        {lasso_model_scikitlearn_file_last_edited_date},
+        {ridge_model_scikitlearn_file_last_edited_date}.
         """, 
         width=MAIN_CONTENT_WIDTH)
 
@@ -186,14 +210,15 @@ train_models_button = st.button(
 
 if train_models_button:
     with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
-        linear_keras_model_mean_squared_error, linear_keras_model_mean_absolute_error, linear_r2_score_keras, relu_keras_model_mean_squared_error, relu_keras_model_mean_absolute_error, relu_r2_score_keras, linear_scikitlearn_model_mean_squared_error, linear_scikitlearn_model_mean_absolute_error, linear_r2_score_scikitlearn, lasso_scikitlearn_model_mean_squared_error, lasso_scikitlearn_model_mean_absolute_error, lasso_r2_score_scikitlearn, ridge_scikitlearn_model_mean_squared_error, ridge_scikitlearn_model_mean_absolute_error, ridge_r2_score_scikitlearn = train_models()
+        linear_model_keras_mean_squared_error, linear_model_keras_mean_absolute_error, linear_model_keras_r2_score, relu_model_keras_mean_squared_error, relu_model_keras_mean_absolute_error, relu_model_keras_r2_score, mlp_model_keras_mean_squared_error, mlp_model_keras_mean_absolute_error, mlp_model_keras_r2_score, linear_scikitlearn_model_mean_squared_error, linear_model_scikitlearn_mean_absolute_error, linear_model_scikitlearn_r2_score, lasso_model_scikitlearn_mean_squared_error, lasso_model_scikitlearn_mean_absolute_error, lasso_model_scikitlearn_r2_score, ridge_model_scikitlearn_mean_squared_error, ridge_model_scikitlearn_mean_absolute_error, ridge_model_scikitlearn_r2_score = train_models()
         
         st.session_state.metrics = np.array([
-            round(linear_keras_model_mean_squared_error, 6), round(linear_keras_model_mean_absolute_error, 6), round(linear_r2_score_keras, 6),
-            round(relu_keras_model_mean_squared_error, 6), round(relu_keras_model_mean_absolute_error, 6), round(relu_r2_score_keras, 6),
-            round(linear_scikitlearn_model_mean_squared_error, 6), round(linear_scikitlearn_model_mean_absolute_error, 6), round(linear_r2_score_scikitlearn, 6),
-            round(lasso_scikitlearn_model_mean_squared_error, 6), round(lasso_scikitlearn_model_mean_absolute_error, 6), round(lasso_r2_score_scikitlearn, 6),
-            round(ridge_scikitlearn_model_mean_squared_error, 6), round(ridge_scikitlearn_model_mean_absolute_error, 6), round(ridge_r2_score_scikitlearn, 6),
+            round(linear_model_keras_mean_squared_error, 6), round(linear_model_keras_mean_absolute_error, 6), round(linear_model_keras_r2_score, 6),
+            round(relu_model_keras_mean_squared_error, 6), round(relu_model_keras_mean_absolute_error, 6), round(relu_model_keras_r2_score, 6),
+            round(mlp_model_keras_mean_squared_error, 6), round(mlp_model_keras_mean_absolute_error, 6), round(mlp_model_keras_r2_score, 6),
+            round(linear_scikitlearn_model_mean_squared_error, 6), round(linear_model_scikitlearn_mean_absolute_error, 6), round(linear_model_scikitlearn_r2_score, 6),
+            round(lasso_model_scikitlearn_mean_squared_error, 6), round(lasso_model_scikitlearn_mean_absolute_error, 6), round(lasso_model_scikitlearn_r2_score, 6),
+            round(ridge_model_scikitlearn_mean_squared_error, 6), round(ridge_model_scikitlearn_mean_absolute_error, 6), round(ridge_model_scikitlearn_r2_score, 6),
         ])
         
         st.success(
@@ -201,6 +226,7 @@ if train_models_button:
             Trained Models: 
             {LINEAR_MODEL_KERAS_FILE_NAME},
             {RELU_MODEL_KERAS_FILE_NAME},
+            {MLP_MODEL_KERAS_FILE_NAME},
             {LINEAR_MODEL_SCIKITLEARN_FILE_NAME},
             {LASSO_MODEL_SCIKITLEARN_FILE_NAME},
             {RIDGE_MODEL_SCIKITLEARN_FILE_NAME} successfully!
@@ -230,21 +256,27 @@ def view_metrics_dialog() -> None:
         options=[
             "Metrics", 
             "Linear Keras Model Loss Visualization", 
-            "RELU Keras Model Loss Visualization", 
+            "RELU Keras Model Loss Visualization",
+            "MLP Keras Model Loss Visualization",
             "Scikitlearn Models Loss Visualization"
         ],
         default="Metrics")
 
     if tab_choice == "Metrics":
-        metric_indexes = np.arange(0, 15).reshape(-1, 3)
+        metric_indexes = np.arange(0, METRICS_COUNT).reshape(-1, METRIC_COLUMNS_COUNT)
 
         machine_learning_model_texts = [
-            "**Linear Model** (Keras - Model #1)", 
-            "**RELU Model** (Keras - Model #2)",
-            "**Linear Model** (Scikitlearn - Model #3)",
-            "**Lasso Model** (Scikitlearn - Model #4)",
-            "**Ridge Model** (Scikitlearn - Model #5)"
+            "**Linear Model** (Keras - Model", 
+            "**RELU Model** (Keras - Model",
+            "**MLP Model** (Keras - Model",
+            "**Linear Model** (Scikitlearn - Model",
+            "**Lasso Model** (Scikitlearn - Model",
+            "**Ridge Model** (Scikitlearn - Model"
         ]
+
+        if len(metric_indexes) != len(machine_learning_model_texts):
+            st.error("Setup is incomplete for Model Metrics.")
+            st.stop()
 
         metric_labels = [
             MEAN_SQUARED_ERROR_LABEL,
@@ -258,36 +290,47 @@ def view_metrics_dialog() -> None:
             R_SQUARED_METRIC_HELP_PARAMETER
         ]
 
-        for indexI in range(len(machine_learning_model_texts)):
-            st.write(machine_learning_model_texts[indexI])
+        if len(metric_labels) and len(help_parameters) != METRIC_COLUMNS_COUNT:
+            st.error("Setup is incomplete for Model Metrics.")
+            st.stop()
+
+        for index_i in range(len(machine_learning_model_texts)):
+            st.markdown(f"### {machine_learning_model_texts[index_i]} #{index_i + 1})")
 
             columns = st.columns(METRIC_COLUMNS_COUNT)
 
-            for indexJ in range(len(metric_indexes[indexI])):
-                with columns[indexJ]:
+            for index_j in range(len(metric_indexes[index_i])):
+                with columns[index_j]:
                     st.metric(
-                        label=metric_labels[indexJ], 
-                        value=st.session_state.metrics[metric_indexes[indexI][indexJ]], 
-                        help=help_parameters[indexJ])
+                        label=metric_labels[index_j], 
+                        value=st.session_state.metrics[metric_indexes[index_i][index_j]], 
+                        help=help_parameters[index_j])
 
         st.space("xxsmall")
 
     if tab_choice == "Linear Keras Model Loss Visualization":
-        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+        linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
         linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
         
         st.image(linear_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "RELU Keras Model Loss Visualization":
-        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_KERAS_MODEL_LOSS_PLOT_FILE_PATH)
+        relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
         relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
         
         st.image(relu_keras_model_loss_visulization_full_path, width="content")
 
+    if tab_choice == "MLP Keras Model Loss Visualization":
+        mlp_keras_model_loss_visulization_full_path = os.path.abspath(MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
+
+        mlp_keras_model_loss_visulization_full_path = mlp_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        
+        st.image(mlp_keras_model_loss_visulization_full_path, width="content")
+
     if tab_choice == "Scikitlearn Models Loss Visualization":
-        st.write("Scikitlearn doesn't support a per epoch Loss visulization.")
+        st.write("Scikitlearn doesn't support a per epoch Loss visualization.")
         
 metrics_is_not_empty = np.any(st.session_state.metrics != 0)
 
@@ -316,9 +359,10 @@ def delete_models_confirmation_dialog() -> None:
         if yes_button:
             logger.info("User deleted all Models.")
 
+            os.remove(path=STANDARD_SCALER_FILE_NAME) 
             os.remove(path=LINEAR_MODEL_KERAS_FILE_NAME)
             os.remove(path=RELU_MODEL_KERAS_FILE_NAME)
-            os.remove(path=STANDARD_SCALER_FILE_NAME)
+            os.remove(path=MLP_MODEL_KERAS_FILE_NAME)   
             os.remove(path=LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
             os.remove(path=LASSO_MODEL_SCIKITLEARN_FILE_NAME)
             os.remove(path=RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
@@ -335,13 +379,14 @@ def delete_models_confirmation_dialog() -> None:
         if no_button:
             st.rerun()
 
-def create_model_zip():
+def create_model_zip() -> BytesIO:
     zip_buffer = BytesIO()
 
     with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        zip_file.write(STANDARD_SCALER_FILE_NAME)
         zip_file.write(LINEAR_MODEL_KERAS_FILE_NAME)
         zip_file.write(RELU_MODEL_KERAS_FILE_NAME)
-        zip_file.write(STANDARD_SCALER_FILE_NAME)
+        zip_file.write(MLP_MODEL_KERAS_FILE_NAME)
         zip_file.write(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
         zip_file.write(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
         zip_file.write(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
@@ -350,17 +395,18 @@ def create_model_zip():
 
     return zip_buffer
 
-models_available = (
-    linear_keras_model_file is not None 
-    and relu_keras_model_file is not None 
-    and linear_scikitlearn_model_file is not None 
-and lasso_scikitlearn_model_file is not None
-    and ridge_scikitlearn_model_file is not None 
-and standard_scaler is not None
+model_and_files_available = (
+    linear_model_keras_file is not None 
+    and relu_model_keras_file is not None
+    and mlp_model_keras_file is not None
+    and linear_model_scikitlearn_file is not None 
+    and lasso_model_scikitlearn_file is not None
+    and ridge_model_scikitlearn_file is not None 
+    and standard_scaler is not None
 )
 
 zip_data = (
-    create_model_zip().getvalue() if models_available else b""
+    create_model_zip().getvalue() if model_and_files_available else b""
 )
 
 download_button = st.download_button(
@@ -368,7 +414,7 @@ download_button = st.download_button(
     data=zip_data,
     file_name=BOSTON_HOUSING_MODELS_ZIP_FILE_NAME,
     mime="application/zip",
-    disabled=not models_available,
+    disabled=not model_and_files_available,
     help="Train Models to enable",
     width="content"
 )
@@ -381,16 +427,17 @@ delete_models_button = st.button(
     width=DOWNLOAD_MODELS_BUTTON_WIDTH)
 
 if delete_models_button:
-    files_and_models_available = (
-        linear_keras_model_file is not None 
-        and relu_keras_model_file is not None 
-        and linear_scikitlearn_model_file is not None
-        and lasso_scikitlearn_model_file is not None
-        and ridge_scikitlearn_model_file is not None
+    models_available = (
+        linear_model_keras is not None 
+        and relu_model_keras is not None
+        and mlp_model_keras is not None
+        and linear_model_scikitlearn is not None
+        and lasso_model_scikitlearn is not None
+        and ridge_model_scikitlearn is not None
         and standard_scaler is not None
     )
     
-    if files_and_models_available:
+    if models_available:
         delete_models_confirmation_dialog()
 
 if st.session_state.display_delete_success_message:

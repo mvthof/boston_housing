@@ -14,7 +14,7 @@ from src.constants import TESTS_FOLDER_NAME
 from src.extensions.model_extensions import load_keras_model, load_pickle_model
 
 
-def test_standard_scaler():
+def test_standard_scaler() -> None:
     standard_scaler_file_path = os.path.abspath(STANDARD_SCALER_FILE_NAME)
     standard_scaler_file_path = standard_scaler_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
 
@@ -23,7 +23,7 @@ def test_standard_scaler():
     assert standard_scaler is not None
 
 
-def test_linear_keras_model():
+def test_linear_keras_model() -> None:
     linear_keras_model_file_path = os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME)
     linear_keras_model_file_path = linear_keras_model_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
     
@@ -33,7 +33,7 @@ def test_linear_keras_model():
     assert isinstance(model, tf.keras.Model)
 
 
-def test_relu_keras_model():
+def test_relu_keras_model() -> None:
     relu_keras_model_file_path = os.path.abspath(RELU_MODEL_KERAS_FILE_NAME)
     relu_keras_model_file_path = relu_keras_model_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
     
@@ -43,7 +43,7 @@ def test_relu_keras_model():
     assert isinstance(model, tf.keras.Model)
 
 
-def test_linear_scikitlearn_model():
+def test_linear_scikitlearn_model() -> None:
     linear_scikitlearn_model_file_path = os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
     linear_scikitlearn_model_file_path = linear_scikitlearn_model_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
     
@@ -52,7 +52,7 @@ def test_linear_scikitlearn_model():
     assert model is not None
 
 
-def test_lasso_scikitlearn_model():
+def test_lasso_scikitlearn_model() -> None:
     lasso_scikitlearn_model_file_path = os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME)
     lasso_scikitlearn_model_file_path = lasso_scikitlearn_model_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
     
@@ -61,7 +61,7 @@ def test_lasso_scikitlearn_model():
     assert model is not None
 
 
-def test_ridge_scikitlearn_model():
+def test_ridge_scikitlearn_model() -> None:
     ridge_scikitlearn_model_file_path = os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME)
     ridge_scikitlearn_model_file_path = ridge_scikitlearn_model_file_path.replace(os.sep + TESTS_FOLDER_NAME, "")
     
