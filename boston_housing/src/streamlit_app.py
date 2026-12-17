@@ -2,7 +2,7 @@
 import streamlit as st
 import datetime as datetime
 
-from constants import SRC_FOLDER_NAME, DATA_FOLDER_NAME 
+from constants import SOURCE_FOLDER_NAME, DATA_FOLDER_NAME 
 
 
 STREAMLIT_PAGE_TITLE = "Machine Learning Application"
@@ -11,7 +11,7 @@ STREAMLIT_STYLE_CSS_FILE_NAME = "streamlit_style.css"
 
 CURRENT_WORKING_DIRECTORY_STREAMLIT_STYLE_CSS_FILE_PATH = os.path.join(os.getcwd(), STREAMLIT_STYLE_CSS_FILE_NAME)
 
-DATA_FOLDER_PATH = os.path.join(os.getcwd().replace(SRC_FOLDER_NAME, ""), DATA_FOLDER_NAME)
+DATA_FOLDER_PATH = os.path.join(os.getcwd().replace(SOURCE_FOLDER_NAME, ""), DATA_FOLDER_NAME)
 
 
 st.set_page_config(page_title=STREAMLIT_PAGE_TITLE, layout="wide", initial_sidebar_state="expanded")

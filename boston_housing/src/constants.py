@@ -7,7 +7,7 @@ DATETIME_STRING_FORMAT = "%d-%m-%Y %H:%M:%S"
 
 CSS_FOLDER_NAME = "css"
 DATA_FOLDER_NAME = "data"
-SRC_FOLDER_NAME = "src"
+SOURCE_FOLDER_NAME = "src"
 TESTS_FOLDER_NAME = "tests"
 
 BOSTON_HOUSING_DATA_FILE_NAME = "boston_housing_data.csv"

@@ -26,7 +26,7 @@ from constants import (
     LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
     MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
-    SRC_FOLDER_NAME
+    SOURCE_FOLDER_NAME
 )
 from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
@@ -311,21 +311,21 @@ def view_metrics_dialog() -> None:
     if tab_choice == "Linear Keras Model Loss Visualization":
         linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(linear_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "RELU Keras Model Loss Visualization":
         relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(relu_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "MLP Keras Model Loss Visualization":
         mlp_keras_model_loss_visulization_full_path = os.path.abspath(MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        mlp_keras_model_loss_visulization_full_path = mlp_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        mlp_keras_model_loss_visulization_full_path = mlp_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(mlp_keras_model_loss_visulization_full_path, width="content")
 

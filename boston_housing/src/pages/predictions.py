@@ -14,7 +14,7 @@ from boston_housing import (
     RIDGE_MODEL_SCIKITLEARN_FILE_NAME
 )
 from constants import (
-    SRC_FOLDER_NAME, 
+    SOURCE_FOLDER_NAME, 
     FEEDBACK_DATA_FILE_PATH, 
     MAIN_CONTENT_WIDTH
 )
@@ -333,7 +333,7 @@ def feedback_form() -> None:
 
         feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")   
     
         feedback_data_frame_columns = [
             "CRIM", "ZN", "INDUS", 

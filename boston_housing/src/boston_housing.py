@@ -19,9 +19,9 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from constants import (
+from src.constants import (
     BOSTON_HOUSING_DATA_FILE_PATH, 
-    SRC_FOLDER_NAME, 
+    SOURCE_FOLDER_NAME, 
     SHAP_PLOT_FILE_PATH, 
     LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
@@ -51,7 +51,7 @@ RIDGE_MODEL_SCIKITLEARN_FILE_NAME = "ridge_model.pkl"
 def get_boston_housing_data_frame() -> pd.DataFrame:
     boston_housing_data_full_path = os.path.abspath(BOSTON_HOUSING_DATA_FILE_PATH)
     
-    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")  
 
     return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
@@ -287,7 +287,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
 
-        keras_model_loss_visualization_full_path = keras_model_loss_visualization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        keras_model_loss_visualization_full_path = keras_model_loss_visualization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
 
         plot_loss_graph(
             history=keras_model_history, 
@@ -475,7 +475,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
 
-    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
 
     ax = plt.gca()
     
