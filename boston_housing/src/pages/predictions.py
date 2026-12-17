@@ -39,18 +39,27 @@ REASON_COMMENT_MAXIMUM_LENGTH = 150
 
 logger = get_logger()
 
-standard_scaler = None
+def load_models():    
+    standard_scaler = None
 
-if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
-    standard_scaler = joblib.load(STANDARD_SCALER_FILE_NAME)
+    if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
+        standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
-linear_keras_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME), is_keras_model=True)
-relu_keras_model = get_cached_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME), is_keras_model=True)
-mlp_keras_model = get_cached_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+    logger.info("Getting Cached Keras Models...")
 
-linear_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
-lasso_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
-ridge_scikitlearn_model = get_cached_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+    linear_model_keras = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+    relu_model_keras = get_cached_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+    mlp_model_keras = get_cached_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+
+    logger.info("Getting Cached Scikitlearn Models...")
+
+    linear_model_scikitlearn = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+    lasso_model_scikitlearn = get_cached_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+    ridge_model_scikitlearn = get_cached_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
+
+    return standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn
+
+standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn = load_models()
 
 DEFAULT_FORM_VALUE = 0.0
 FORM_STEP_VALUE = 1.0
@@ -195,11 +204,12 @@ def input_features_form() -> None:
             st.error(f"Value can't be greater than {MAXIMUM_INPUT_VALUE}.", width=MAIN_CONTENT_WIDTH)
         else:                    
             models_available = (
-                linear_keras_model is not None 
-                and relu_keras_model is not None 
-                and linear_scikitlearn_model is not None 
-                and lasso_scikitlearn_model is not None 
-                and ridge_scikitlearn_model is not None 
+                linear_model_keras is not None 
+                and relu_model_keras is not None
+                and mlp_model_keras is not None
+                and linear_model_scikitlearn is not None 
+                and lasso_model_scikitlearn is not None 
+                and ridge_model_scikitlearn is not None 
                 and standard_scaler is not None
             )
 
@@ -209,22 +219,22 @@ def input_features_form() -> None:
                 prediction = None
 
                 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_KERAS:
-                    prediction = linear_keras_model.predict(form_input_data_scaled)[0][0] * 1000  
+                    prediction = linear_model_keras.predict(form_input_data_scaled)[0][0] * 1000  
                 
                 if selected_model == RELU_MACHINE_LEARNING_MODEL_KERAS:
-                    prediction = relu_keras_model.predict(form_input_data_scaled)[0][0] * 1000
+                    prediction = relu_model_keras.predict(form_input_data_scaled)[0][0] * 1000
 
                 if selected_model == MLP_MACHINE_LEARNING_MODEL_KERAS:
-                    prediction = mlp_keras_model.predict(form_input_data)[0][0] * 1000
+                    prediction = mlp_model_keras.predict(form_input_data)[0][0] * 1000
 
                 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN:
-                    prediction = linear_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+                    prediction = linear_model_scikitlearn.predict(form_input_data_scaled)[0] * 1000
 
                 if selected_model == LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN:
-                    prediction = lasso_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+                    prediction = lasso_model_scikitlearn.predict(form_input_data_scaled)[0] * 1000
 
                 if selected_model == RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN:
-                    prediction = ridge_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
+                    prediction = ridge_model_scikitlearn.predict(form_input_data_scaled)[0] * 1000
 
                 machine_learning_model = None
 
@@ -366,12 +376,12 @@ def feedback_form() -> None:
 st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH)
 
 models_not_available = (
-    linear_keras_model is None 
-    and relu_keras_model is None
-    and mlp_keras_model is None
-    and linear_scikitlearn_model is None
-    and lasso_scikitlearn_model is None
-    and ridge_scikitlearn_model is None
+    linear_model_keras is None 
+    and relu_model_keras is None
+    and mlp_model_keras is None
+    and linear_model_scikitlearn is None
+    and lasso_model_scikitlearn is None
+    and ridge_model_scikitlearn is None
 )
 
 if models_not_available:

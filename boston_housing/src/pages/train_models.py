@@ -55,18 +55,27 @@ DISPLAY_DELETE_SUCCESS_MESSAGE = "display_delete_success_message"
 
 logger = get_logger()
 
-standard_scaler = None
+def load_models():    
+    standard_scaler = None
 
-if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
-    standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
+    if os.path.isfile(path=os.path.abspath(STANDARD_SCALER_FILE_NAME)):
+        standard_scaler = joblib.load(filename=os.path.abspath(STANDARD_SCALER_FILE_NAME))
 
-linear_model_keras = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
-relu_model_keras = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
-mlp_model_keras = load_keras_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME))
+    logger.info("Loading Keras Models...")
 
-linear_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
-lasso_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
-ridge_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
+    linear_model_keras = load_keras_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME))
+    relu_model_keras = load_keras_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME))
+    mlp_model_keras = load_keras_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME))
+
+    logger.info("Loading Scikitlearn Models...")
+
+    linear_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME))
+    lasso_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME))
+    ridge_model_scikitlearn = load_pickle_model(file_path=os.path.abspath(RIDGE_MODEL_SCIKITLEARN_FILE_NAME))
+
+    return standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn
+
+standard_scaler, linear_model_keras, relu_model_keras, mlp_model_keras, linear_model_scikitlearn, lasso_model_scikitlearn, ridge_model_scikitlearn = load_models()
 
 linear_model_keras_file = None
 relu_model_keras_file = None
@@ -121,7 +130,7 @@ if os.path.isfile(path=RELU_MODEL_KERAS_FILE_NAME):
     relu_model_keras_file = Path(RELU_MODEL_KERAS_FILE_NAME)
 
 if os.path.isfile(path=MLP_MODEL_KERAS_FILE_NAME):
-    relu_model_keras_file = Path(MLP_MODEL_KERAS_FILE_NAME)
+    mlp_model_keras_file = Path(MLP_MODEL_KERAS_FILE_NAME)
 
 if os.path.isfile(path=LINEAR_MODEL_SCIKITLEARN_FILE_NAME):
     linear_model_scikitlearn_file = Path(LINEAR_MODEL_SCIKITLEARN_FILE_NAME)
@@ -164,7 +173,7 @@ if model_files_available:
     ridge_model_scikitlearn_file_last_edited_date   = ridge_model_scikitlearn_file_last_edited.strftime(DATETIME_STRING_FORMAT)
 
     st.info(body=f"""
-        Models last trained on: 
+        Models trained on: 
         {linear_model_keras_file_last_edited_date}, 
         {relu_model_keras_file_last_edited_date},
         {mlp_model_keras_file_last_edited_date},

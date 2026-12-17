@@ -285,11 +285,13 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         print()
         print(f"{model_name} Keras R squared (R2): ", r2_score_keras)
 
-        keras_model_weights, keras_model_bias = model.layers[0].get_weights()
+        keras_model_weights = model.layers[0].get_weights()
 
-        print()
-        print(f"{model_name} Keras weights: ", keras_model_weights)
-        print(f"{model_name} Keras bias:" , keras_model_bias)
+        print(f"{model_name} Keras weights: ")
+        
+        for value in keras_model_weights:
+            print(value)
+            print()
 
         model.save(filepath=model_file_name)
 
