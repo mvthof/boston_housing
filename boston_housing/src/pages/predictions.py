@@ -7,7 +7,8 @@ import joblib
 from boston_housing import (
     STANDARD_SCALER_FILE_NAME, 
     LINEAR_MODEL_KERAS_FILE_NAME, 
-    RELU_MODEL_KERAS_FILE_NAME, 
+    RELU_MODEL_KERAS_FILE_NAME,
+    MLP_MODEL_KERAS_FILE_NAME,
     LINEAR_MODEL_SCIKITLEARN_FILE_NAME, 
     LASSO_MODEL_SCIKITLEARN_FILE_NAME, 
     RIDGE_MODEL_SCIKITLEARN_FILE_NAME
@@ -45,6 +46,7 @@ if os.path.isfile(path=STANDARD_SCALER_FILE_NAME):
 
 linear_keras_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_KERAS_FILE_NAME), is_keras_model=True)
 relu_keras_model = get_cached_model(file_path=os.path.abspath(RELU_MODEL_KERAS_FILE_NAME), is_keras_model=True)
+mlp_keras_model = get_cached_model(file_path=os.path.abspath(MLP_MODEL_KERAS_FILE_NAME), is_keras_model=True)
 
 linear_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LINEAR_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
 lasso_scikitlearn_model = get_cached_model(file_path=os.path.abspath(LASSO_MODEL_SCIKITLEARN_FILE_NAME), is_keras_model=False)
@@ -107,6 +109,7 @@ def input_features_form() -> None:
             options=[
                 LINEAR_MACHINE_LEARNING_MODEL_KERAS, 
                 RELU_MACHINE_LEARNING_MODEL_KERAS,
+                MLP_MACHINE_LEARNING_MODEL_KERAS,
                 LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN,
                 LASSO_MACHINE_LEARNING_MODEL_SCIKITLEARN,
                 RIDGE_MACHINE_LEARNING_MODEL_SCIKITLEARN
@@ -211,6 +214,9 @@ def input_features_form() -> None:
                 if selected_model == RELU_MACHINE_LEARNING_MODEL_KERAS:
                     prediction = relu_keras_model.predict(form_input_data_scaled)[0][0] * 1000
 
+                if selected_model == MLP_MACHINE_LEARNING_MODEL_KERAS:
+                    prediction = mlp_keras_model.predict(form_input_data)[0][0] * 1000
+
                 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN:
                     prediction = linear_scikitlearn_model.predict(form_input_data_scaled)[0] * 1000
 
@@ -227,6 +233,9 @@ def input_features_form() -> None:
 
                 if selected_model == RELU_MACHINE_LEARNING_MODEL_KERAS:
                     machine_learning_model = RELU_MACHINE_LEARNING_MODEL_KERAS
+
+                if selected_model == MLP_MACHINE_LEARNING_MODEL_KERAS:
+                    machine_learning_model = MLP_MACHINE_LEARNING_MODEL_KERAS
 
                 if selected_model == LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN:
                     machine_learning_model = LINEAR_MACHINE_LEARNING_MODEL_SCIKITLEARN
@@ -359,6 +368,7 @@ st.title("🏡 Boston Housing House Price Predictions", width=MAIN_CONTENT_WIDTH
 models_not_available = (
     linear_keras_model is None 
     and relu_keras_model is None
+    and mlp_keras_model is None
     and linear_scikitlearn_model is None
     and lasso_scikitlearn_model is None
     and ridge_scikitlearn_model is None
@@ -390,9 +400,10 @@ st.header("Model Guide")
 st.write("""
 1. Linear Model (Keras) is a linear regression model with the framework Keras.
 2. RELU Model (Keras) is a (non-)linear regression model with the framework Keras.
-3. Linear Model (Scikitlearn) is a linear regression model with the framework Scikitlearn.
-4. Lasso Model (Scikitlearn) is a linear Lasso regression model with the framework Scikitlearn.
-5. Ridge Model (Scikitlearn) is a linear Ridge regression model with the framework Scikitlearn.
+3. MLP Model (Keras) is a multilayer perceptron model with the framework Keras.
+4. Linear Model (Scikitlearn) is a linear regression model with the framework Scikitlearn.
+5. Lasso Model (Scikitlearn) is a linear Lasso regression model with the framework Scikitlearn.
+6. Ridge Model (Scikitlearn) is a linear Ridge regression model with the framework Scikitlearn.
 """)
 
 st.header("Input Features")

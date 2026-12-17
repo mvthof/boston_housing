@@ -257,11 +257,12 @@ def view_metrics_dialog() -> None:
         metric_indexes = np.arange(0, METRICS_COUNT).reshape(-1, METRIC_COLUMNS_COUNT)
 
         machine_learning_model_texts = [
-            "**Linear Model** (Keras - Model #1)", 
-            "**RELU Model** (Keras - Model #2)",
-            "**Linear Model** (Scikitlearn - Model #3)",
-            "**Lasso Model** (Scikitlearn - Model #4)",
-            "**Ridge Model** (Scikitlearn - Model #5)"
+            "**Linear Model** (Keras - Model", 
+            "**RELU Model** (Keras - Model",
+            "**MLP Model** (Keras - Model"
+            "**Linear Model** (Scikitlearn - Model",
+            "**Lasso Model** (Scikitlearn - Model",
+            "**Ridge Model** (Scikitlearn - Model"
         ]
 
         metric_labels = [
@@ -277,7 +278,7 @@ def view_metrics_dialog() -> None:
         ]
 
         for index_i in range(len(machine_learning_model_texts)):
-            st.markdown(f"#### {machine_learning_model_texts[index_i]}")
+            st.markdown(f"#### {machine_learning_model_texts[index_i]} #{index_i + 1})")
 
             columns = st.columns(METRIC_COLUMNS_COUNT)
 
