@@ -318,17 +318,14 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         y_pred = model.predict(X_train_scaled)
 
         print(model_name)
-        print()
 
         mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
 
         print(f"{model_name} Mean squared error: ", mean_squared_error_scikitlearn)
-        print()
 
         mean_absolute_error_scikitlearn = mean_absolute_error(y_train, y_pred)
         
         print(f"{model_name} Mean absolute error: ", mean_absolute_error_scikitlearn)
-        print()
    
         r_squared_scikitlearn = r2_score(y_train, y_pred)
 

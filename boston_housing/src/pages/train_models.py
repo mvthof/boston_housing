@@ -268,7 +268,7 @@ def view_metrics_dialog() -> None:
         machine_learning_model_texts = [
             "**Linear Model** (Keras - Model", 
             "**RELU Model** (Keras - Model",
-            "**MLP Model** (Keras - Model"
+            "**MLP Model** (Keras - Model",
             "**Linear Model** (Scikitlearn - Model",
             "**Lasso Model** (Scikitlearn - Model",
             "**Ridge Model** (Scikitlearn - Model"
