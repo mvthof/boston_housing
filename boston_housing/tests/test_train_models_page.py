@@ -87,7 +87,6 @@ def train_models_page_app_with_models(monkeypatch) -> None:
     monkeypatch.setattr(model_ext, "load_keras_model", lambda file_path: DummyModel())
     monkeypatch.setattr(model_ext, "load_pickle_model", lambda file_path: DummyModel())
     monkeypatch.setattr(joblib, "load", lambda filename: DummyScaler())
-    monkeypatch.setattr(os.path, "isfile", mock_isfile)
     monkeypatch.setattr(Path, "stat", mock_os_stat)
     monkeypatch.setattr(zipfile, "ZipFile", DummyZipFile)
 
