@@ -40,6 +40,7 @@
     <Compile Include="src\pages\train_models.py" />
     <Compile Include="src\pages\visualizations.py" />
     <Compile Include="tests\test_model.py" />
+    <Compile Include="tests\test_predictions.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".dockerignore" />
