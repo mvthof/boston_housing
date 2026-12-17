@@ -20,7 +20,7 @@ class DummyScaler:
         return X
 
 @pytest.fixture
-def predictions_app_with_models(monkeypatch) -> None:
+def predictions_page_app_with_models(monkeypatch) -> None:
     monkeypatch.setattr(
         "extensions.model_extensions.get_cached_model",
         lambda file_path, is_keras_model: DummyModel()
@@ -41,8 +41,8 @@ def predictions_app_with_models(monkeypatch) -> None:
 
     return app_test.run()
 
-def test_predictions_validation_logic(predictions_app_with_models):
-    predictions_app_with_models.button[0].click().run()
+def test_predictions_validation_logic(predictions_page_app_with_models):
+    predictions_page_app_with_models.button[0].click().run()
     
-    assert not predictions_app_with_models.exception
-    assert predictions_app_with_models.error[0].value == "Form fields can't all be equal to 0.0"
+    assert not predictions_page_app_with_models.exception
+    assert predictions_page_app_with_models.error[0].value == "Form fields can't all be equal to 0.0"
