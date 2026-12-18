@@ -56,7 +56,7 @@ def get_boston_housing_data_frame() -> pd.DataFrame:
     return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
-def execute() -> tuple[float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float]:    
+def execute() -> list[float]:    
     python_version = platform.python_version()[:4]
 
     print(f"Python version: {python_version}")
@@ -585,4 +585,11 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     plt.tight_layout()
     plt.show()
 
-    return keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], keras_model_results[2]["MSE"], keras_model_results[2]["MAE"], keras_model_results[2]["R2"], scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
+    return [
+        keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], 
+        keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], 
+        keras_model_results[2]["MSE"], keras_model_results[2]["MAE"], keras_model_results[2]["R2"], 
+        scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], 
+        scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], 
+        scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
+    ]

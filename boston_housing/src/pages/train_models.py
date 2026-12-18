@@ -37,7 +37,7 @@ METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
-R_SQUARED_LABEL = "R-squared (R²)"
+R_SQUARED_LABEL = "R² (R-squared)"
 
 MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machine learning metric that measures the average squared difference between a model's predicted values and the actual values, where lower values indicate better model performance."
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
@@ -210,17 +210,12 @@ train_models_button = st.button(
 
 if train_models_button:
     with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
-        linear_model_keras_mean_squared_error, linear_model_keras_mean_absolute_error, linear_model_keras_r2_score, relu_model_keras_mean_squared_error, relu_model_keras_mean_absolute_error, relu_model_keras_r2_score, mlp_model_keras_mean_squared_error, mlp_model_keras_mean_absolute_error, mlp_model_keras_r2_score, linear_scikitlearn_model_mean_squared_error, linear_model_scikitlearn_mean_absolute_error, linear_model_scikitlearn_r2_score, lasso_model_scikitlearn_mean_squared_error, lasso_model_scikitlearn_mean_absolute_error, lasso_model_scikitlearn_r2_score, ridge_model_scikitlearn_mean_squared_error, ridge_model_scikitlearn_mean_absolute_error, ridge_model_scikitlearn_r2_score = train_models()
+        machine_learning_model_metrics = train_models()
         
         st.session_state.metrics = np.array([
-            round(linear_model_keras_mean_squared_error, 6), round(linear_model_keras_mean_absolute_error, 6), round(linear_model_keras_r2_score, 6),
-            round(relu_model_keras_mean_squared_error, 6), round(relu_model_keras_mean_absolute_error, 6), round(relu_model_keras_r2_score, 6),
-            round(mlp_model_keras_mean_squared_error, 6), round(mlp_model_keras_mean_absolute_error, 6), round(mlp_model_keras_r2_score, 6),
-            round(linear_scikitlearn_model_mean_squared_error, 6), round(linear_model_scikitlearn_mean_absolute_error, 6), round(linear_model_scikitlearn_r2_score, 6),
-            round(lasso_model_scikitlearn_mean_squared_error, 6), round(lasso_model_scikitlearn_mean_absolute_error, 6), round(lasso_model_scikitlearn_r2_score, 6),
-            round(ridge_model_scikitlearn_mean_squared_error, 6), round(ridge_model_scikitlearn_mean_absolute_error, 6), round(ridge_model_scikitlearn_r2_score, 6),
+            [round(value, 6) for value in machine_learning_model_metrics]
         ])
-        
+
         st.success(
             body=f"""
             Trained Models: 
