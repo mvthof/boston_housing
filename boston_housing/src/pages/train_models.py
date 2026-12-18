@@ -37,7 +37,7 @@ METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
-R_SQUARED_LABEL = "R squared (R2)"
+R_SQUARED_LABEL = "R-squared (R2)"
 
 MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machine learning metric that measures the average squared difference between a model's predicted values and the actual values, where lower values indicate better model performance."
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
