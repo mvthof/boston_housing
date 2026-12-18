@@ -212,9 +212,7 @@ if train_models_button:
     with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
         machine_learning_model_metrics = train_models()
         
-        st.session_state.metrics = np.array([
-            [round(value, 6) for value in machine_learning_model_metrics]
-        ])
+        st.session_state.metrics = np.array([machine_learning_model_metrics])
 
         st.success(
             body=f"""
