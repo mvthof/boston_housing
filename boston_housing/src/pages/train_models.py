@@ -26,7 +26,7 @@ from constants import (
     LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
     MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
-    SRC_FOLDER_NAME
+    SOURCE_FOLDER_NAME
 )
 from extensions.model_extensions import load_keras_model, load_pickle_model
 from extensions.logger_extensions import get_logger
@@ -37,7 +37,7 @@ METRIC_COLUMNS_COUNT = 3
 
 MEAN_SQUARED_ERROR_LABEL = "Mean Squared Error"
 MEAN_ABSOLUTE_ERROR_LABEL = "Mean Absolute Error"
-R_SQUARED_LABEL = "R squared (R2)"
+R_SQUARED_LABEL = "R² (R-squared)"
 
 MEAN_SQUARED_ERROR_METRIC_HELP_PARAMETER = "Mean Squared Error (MSE) is a machine learning metric that measures the average squared difference between a model's predicted values and the actual values, where lower values indicate better model performance."
 MEAN_ABSOLUTE_ERROR_METRIC_HELP_PARAMETER = "Mean Absolute Error (MAE) measures the average absolute difference between a model's predictions and the actual values, with lower values indicating more accurate predictions."
@@ -210,17 +210,10 @@ train_models_button = st.button(
 
 if train_models_button:
     with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
-        linear_model_keras_mean_squared_error, linear_model_keras_mean_absolute_error, linear_model_keras_r2_score, relu_model_keras_mean_squared_error, relu_model_keras_mean_absolute_error, relu_model_keras_r2_score, mlp_model_keras_mean_squared_error, mlp_model_keras_mean_absolute_error, mlp_model_keras_r2_score, linear_scikitlearn_model_mean_squared_error, linear_model_scikitlearn_mean_absolute_error, linear_model_scikitlearn_r2_score, lasso_model_scikitlearn_mean_squared_error, lasso_model_scikitlearn_mean_absolute_error, lasso_model_scikitlearn_r2_score, ridge_model_scikitlearn_mean_squared_error, ridge_model_scikitlearn_mean_absolute_error, ridge_model_scikitlearn_r2_score = train_models()
+        machine_learning_model_metrics = train_models()
         
-        st.session_state.metrics = np.array([
-            round(linear_model_keras_mean_squared_error, 6), round(linear_model_keras_mean_absolute_error, 6), round(linear_model_keras_r2_score, 6),
-            round(relu_model_keras_mean_squared_error, 6), round(relu_model_keras_mean_absolute_error, 6), round(relu_model_keras_r2_score, 6),
-            round(mlp_model_keras_mean_squared_error, 6), round(mlp_model_keras_mean_absolute_error, 6), round(mlp_model_keras_r2_score, 6),
-            round(linear_scikitlearn_model_mean_squared_error, 6), round(linear_model_scikitlearn_mean_absolute_error, 6), round(linear_model_scikitlearn_r2_score, 6),
-            round(lasso_model_scikitlearn_mean_squared_error, 6), round(lasso_model_scikitlearn_mean_absolute_error, 6), round(lasso_model_scikitlearn_r2_score, 6),
-            round(ridge_model_scikitlearn_mean_squared_error, 6), round(ridge_model_scikitlearn_mean_absolute_error, 6), round(ridge_model_scikitlearn_r2_score, 6),
-        ])
-        
+        st.session_state.metrics = np.array([machine_learning_model_metrics])
+
         st.success(
             body=f"""
             Trained Models: 
@@ -311,21 +304,21 @@ def view_metrics_dialog() -> None:
     if tab_choice == "Linear Keras Model Loss Visualization":
         linear_keras_model_loss_visulization_full_path = os.path.abspath(LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        linear_keras_model_loss_visulization_full_path = linear_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(linear_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "RELU Keras Model Loss Visualization":
         relu_keras_model_loss_visulization_full_path = os.path.abspath(RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        relu_keras_model_loss_visulization_full_path = relu_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(relu_keras_model_loss_visulization_full_path, width="content")
 
     if tab_choice == "MLP Keras Model Loss Visualization":
         mlp_keras_model_loss_visulization_full_path = os.path.abspath(MLP_MODEL_KERAS_LOSS_PLOT_FILE_PATH)
 
-        mlp_keras_model_loss_visulization_full_path = mlp_keras_model_loss_visulization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        mlp_keras_model_loss_visulization_full_path = mlp_keras_model_loss_visulization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
         
         st.image(mlp_keras_model_loss_visulization_full_path, width="content")
 

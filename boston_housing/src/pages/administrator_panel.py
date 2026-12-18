@@ -8,7 +8,7 @@ import seaborn as sns
 from wordcloud import WordCloud
 
 from constants import (
-    SRC_FOLDER_NAME, 
+    SOURCE_FOLDER_NAME, 
     FEEDBACK_DATA_FILE_PATH, 
     MAIN_CONTENT_WIDTH, 
     CONTACT_US_DATA_FILE_PATH
@@ -85,7 +85,7 @@ if st.session_state.authenticated:
     
         feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")
 
         if os.path.isfile(path=feedback_file_full_path):
             feedback_data_frame = pd.read_csv(filepath_or_buffer=feedback_file_full_path, sep=",", header=0)
@@ -131,7 +131,7 @@ if st.session_state.authenticated:
 
         contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 
-        contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+        contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")  
     
         if os.path.isfile(path=contact_us_data_full_path):
             contact_us_data_frame = pd.read_csv(filepath_or_buffer=contact_us_data_full_path, sep=",", header=0)
@@ -168,7 +168,7 @@ if st.session_state.authenticated:
         
         feedback_file_full_path = os.path.abspath(FEEDBACK_DATA_FILE_PATH)
 
-        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SRC_FOLDER_NAME, "")
+        feedback_file_full_path = feedback_file_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")
 
         feedback_data_frame = None
 

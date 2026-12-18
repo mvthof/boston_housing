@@ -11,7 +11,8 @@ import shap
 import streamlit as st
 import pickle
 
-from keras.layers import Input, Dense
+from keras.callbacks import EarlyStopping
+from keras.layers import Input, Dense, Normalization
 from matplotlib import pyplot as plt
 from sklearn.linear_model import LinearRegression, Lasso, Ridge
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
@@ -20,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 
 from constants import (
     BOSTON_HOUSING_DATA_FILE_PATH, 
-    SRC_FOLDER_NAME, 
+    SOURCE_FOLDER_NAME, 
     SHAP_PLOT_FILE_PATH, 
     LINEAR_MODEL_KERAS_LOSS_PLOT_FILE_PATH, 
     RELU_MODEL_KERAS_LOSS_PLOT_FILE_PATH,
@@ -50,12 +51,12 @@ RIDGE_MODEL_SCIKITLEARN_FILE_NAME = "ridge_model.pkl"
 def get_boston_housing_data_frame() -> pd.DataFrame:
     boston_housing_data_full_path = os.path.abspath(BOSTON_HOUSING_DATA_FILE_PATH)
     
-    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")  
+    boston_housing_data_full_path = boston_housing_data_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")  
 
     return pd.read_csv(filepath_or_buffer=os.path.join(boston_housing_data_full_path), sep=",", header=0)
 
 
-def execute() -> tuple[float, float, float, float, float, float, float, float, float, float, float, float, float, float, float]:    
+def execute() -> list[float]:    
     python_version = platform.python_version()[:4]
 
     print(f"Python version: {python_version}")
@@ -195,7 +196,8 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
         return model
 
-    normalization_layer = tf.keras.layers.Normalization(axis=-1)
+    normalization_layer = Normalization(axis=-1)
+    
     normalization_layer.adapt(X_train)
 
     def get_mlp_model_keras() -> keras.Sequential:
@@ -257,7 +259,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         
         model.summary()
 
-        early_stopping_callback = tf.keras.callbacks.EarlyStopping(
+        early_stopping_callback = EarlyStopping(
             monitor="val_loss",
             patience=EARLY_STOPPING_CALLBACK_PATIENCE,
             restore_best_weights=True,
@@ -266,15 +268,26 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         keras_model_history = model.fit(
             x=X_train_scaled,
             y=y_train,
-            validation_split=VALIDATION_SPLIT,
-            epochs=EPOCHS,
             batch_size=BATCH_SIZE,
+            epochs=EPOCHS,
             callbacks=[early_stopping_callback],
+            validation_split=VALIDATION_SPLIT,
             verbose=VERBOSE)
+
+        if early_stopping_callback.stopped_epoch > 0:
+            print()
+            print(f"Stopped at epoch (0-indexed): {early_stopping_callback.stopped_epoch}.")
+            print(f"Total epochs run: {early_stopping_callback.stopped_epoch + 1}.")
+        else:
+            print()
+            print("Training completed all epochs without early stopping.")
+
+        if hasattr(early_stopping_callback, "best_epoch"):
+            print(f"Best weights were from epoch (0-indexed): {early_stopping_callback.best_epoch} with weights: {early_stopping_callback.best_weights}")
 
         keras_model_loss_visualization_full_path = os.path.abspath(model_visualization_file_name)
 
-        keras_model_loss_visualization_full_path = keras_model_loss_visualization_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+        keras_model_loss_visualization_full_path = keras_model_loss_visualization_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
 
         plot_loss_graph(
             history=keras_model_history, 
@@ -344,6 +357,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
         
         y_pred = model.predict(X_train_scaled)
 
+        print()
         print(model_name)
 
         mean_squared_error_scikitlearn = mean_squared_error(y_train, y_pred)
@@ -402,9 +416,10 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     
             print("Sample: ")
             print(sample)
-    
-            print("Sample scaled: ")
-            print(sample_scaled)
+            
+            if sample_scaled is not None:
+                print("Sample scaled: ")
+                print(sample_scaled)
     
             print("Linear prediction (Price in Dollars): ")
             print(f"${prediction_price_rounded}")
@@ -460,7 +475,7 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
 
     shap_plot_full_path = os.path.abspath(SHAP_PLOT_FILE_PATH)
 
-    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SRC_FOLDER_NAME, "") 
+    shap_plot_full_path = shap_plot_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "") 
 
     ax = plt.gca()
     
@@ -570,4 +585,11 @@ def execute() -> tuple[float, float, float, float, float, float, float, float, f
     plt.tight_layout()
     plt.show()
 
-    return keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], keras_model_results[2]["MSE"], keras_model_results[2]["MAE"], keras_model_results[2]["R2"], scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
+    return [
+        keras_model_results[0]["MSE"], keras_model_results[0]["MAE"], keras_model_results[0]["R2"], 
+        keras_model_results[1]["MSE"], keras_model_results[1]["MAE"], keras_model_results[1]["R2"], 
+        keras_model_results[2]["MSE"], keras_model_results[2]["MAE"], keras_model_results[2]["R2"], 
+        scikitlearn_model_results[0]["MSE"], scikitlearn_model_results[0]["MAE"], scikitlearn_model_results[0]["R2"], 
+        scikitlearn_model_results[1]["MSE"], scikitlearn_model_results[1]["MAE"], scikitlearn_model_results[1]["R2"], 
+        scikitlearn_model_results[2]["MSE"], scikitlearn_model_results[2]["MAE"], scikitlearn_model_results[2]["R2"]
+    ]

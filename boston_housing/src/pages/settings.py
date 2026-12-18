@@ -6,7 +6,7 @@ import pandas as pd
 from constants import (
     CONTACT_US_DATA_FILE_PATH, 
     MAIN_CONTENT_WIDTH, 
-    SRC_FOLDER_NAME
+    SOURCE_FOLDER_NAME
 )
 
 
@@ -86,7 +86,7 @@ def contact_us_dialog() -> None:
 
             contact_us_data_full_path = os.path.abspath(CONTACT_US_DATA_FILE_PATH)
 
-            contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SRC_FOLDER_NAME, "")   
+            contact_us_data_full_path = contact_us_data_full_path.replace(os.sep + SOURCE_FOLDER_NAME, "")   
     
             contact_us_data_frame = None
 
