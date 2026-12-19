@@ -210,24 +210,25 @@ train_models_button = st.button(
 
 if train_models_button:
     with st.spinner("Training Models..."), track_elapsed_time("Training Models"):
-        machine_learning_model_metrics = train_models()
+        machine_learning_model_metric_scores = train_models()
         
-        st.session_state.metrics = np.array([machine_learning_model_metrics])
+        st.session_state.metrics = np.array([round(value, 6) for value in machine_learning_model_metric_scores])
 
-        st.success(
-            body=f"""
-            Trained Models: 
-            {LINEAR_MODEL_KERAS_FILE_NAME},
-            {RELU_MODEL_KERAS_FILE_NAME},
-            {MLP_MODEL_KERAS_FILE_NAME},
-            {LINEAR_MODEL_SCIKITLEARN_FILE_NAME},
-            {LASSO_MODEL_SCIKITLEARN_FILE_NAME},
-            {RIDGE_MODEL_SCIKITLEARN_FILE_NAME} successfully!
-            """,
-            width=MAIN_CONTENT_WIDTH)
+    st.success(
+        body=f"""
+        Trained Models: 
+        {LINEAR_MODEL_KERAS_FILE_NAME},
+        {RELU_MODEL_KERAS_FILE_NAME},
+        {MLP_MODEL_KERAS_FILE_NAME},
+        {LINEAR_MODEL_SCIKITLEARN_FILE_NAME},
+        {LASSO_MODEL_SCIKITLEARN_FILE_NAME},
+        {RIDGE_MODEL_SCIKITLEARN_FILE_NAME} successfully!
+        """,
+        width=MAIN_CONTENT_WIDTH)    
 
 if st.session_state.display_elapsed_time_message:
-    st.info(f"""
+    st.info(
+        body=f"""
         Trained Models in hours: {st.session_state.elapsed_time[0][0]},
         minutes: {st.session_state.elapsed_time[0][1]} and 
         seconds: {st.session_state.elapsed_time[0][2]}.
@@ -258,18 +259,18 @@ def view_metrics_dialog() -> None:
     if tab_choice == "Metrics":
         metric_indexes = np.arange(0, METRICS_COUNT).reshape(-1, METRIC_COLUMNS_COUNT)
 
-        machine_learning_model_texts = [
-            "**Linear Model** (Keras - Model", 
-            "**RELU Model** (Keras - Model",
-            "**MLP Model** (Keras - Model",
-            "**Linear Model** (Scikitlearn - Model",
-            "**Lasso Model** (Scikitlearn - Model",
-            "**Ridge Model** (Scikitlearn - Model"
-        ]
+        metric_scores = st.session_state.metrics.reshape(-1, METRIC_COLUMNS_COUNT)
 
-        if len(metric_indexes) != len(machine_learning_model_texts):
-            st.error("Setup is incomplete for Model Metrics.")
-            st.stop()
+        metric_indexes_and_scores = list(zip(metric_indexes.tolist(), metric_scores.tolist()))
+
+        machine_learning_model_texts = [
+            "**Linear Model** (Keras)", 
+            "**RELU Model** (Keras)",
+            "**MLP Model** (Keras)",
+            "**Linear Model** (Scikitlearn)",
+            "**Lasso Model** (Scikitlearn)",
+            "**Ridge Model** (Scikitlearn)"
+        ]
 
         metric_labels = [
             MEAN_SQUARED_ERROR_LABEL,
@@ -283,20 +284,16 @@ def view_metrics_dialog() -> None:
             R_SQUARED_METRIC_HELP_PARAMETER
         ]
 
-        if len(metric_labels) and len(help_parameters) != METRIC_COLUMNS_COUNT:
-            st.error("Setup is incomplete for Model Metrics.")
-            st.stop()
-
         for index_i in range(len(machine_learning_model_texts)):
-            st.markdown(f"### {machine_learning_model_texts[index_i]} #{index_i + 1})")
+            st.markdown(f"### {machine_learning_model_texts[index_i]}")
 
             columns = st.columns(METRIC_COLUMNS_COUNT)
 
             for index_j in range(len(metric_indexes[index_i])):
                 with columns[index_j]:
                     st.metric(
-                        label=metric_labels[index_j], 
-                        value=st.session_state.metrics[metric_indexes[index_i][index_j]], 
+                        label=metric_labels[index_j],
+                        value=st.session_state.metrics[metric_indexes[index_i][index_j]],
                         help=help_parameters[index_j])
 
         st.space("xxsmall")
