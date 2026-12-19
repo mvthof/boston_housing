@@ -259,7 +259,7 @@ def view_metrics_dialog() -> None:
     if tab_choice == "Metrics":
         metric_indexes = np.arange(0, METRICS_COUNT).reshape(-1, METRIC_COLUMNS_COUNT)
 
-        metric_scores = np.array([st.session_state.metrics]).reshape(-1, METRIC_COLUMNS_COUNT)
+        metric_scores = st.session_state.metrics.reshape(-1, METRIC_COLUMNS_COUNT)
 
         metric_indexes_and_scores = list(zip(metric_indexes.tolist(), metric_scores.tolist()))
 
