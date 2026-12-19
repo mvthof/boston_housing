@@ -58,3 +58,9 @@ def test_predictions_input_features_form_input_data_exceeds_upperbound(predictio
     
     assert not predictions_page_app_with_models.exception
     assert predictions_page_app_with_models.error[0].value == "Value can't be greater than 10000.0"
+
+def test_predictions_feedback_form_form_cant_be_submitted_before_making_predictions(predictions_page_app_with_models):
+    predictions_page_app_with_models.button[1].click().run()
+    
+    assert not predictions_page_app_with_models.exception
+    assert predictions_page_app_with_models.error[0].value == "First make a prediction above. Then you can submit your feedback."
